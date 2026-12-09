@@ -384,11 +384,12 @@ describe('Flat-generator sigils (S6)', () => {
   });
 
   it('Decarabia #69 generates influence/s on a log curve matching the sheet', () => {
-    // Sheet rev 2026-06-12: base coeff 0.5, N=100000 → 0.5 × ln(100001) ≈ 5.756 influence/s.
+    // Player tuning rev 2026-12-09: coeff 0.25 (half the sheet's 0.5), N=100000 → 0.25 ×
+    // ln(100001) ≈ 2.878 influence/s.
     const strength = sigilStrength(sigilById(69)!, bn(100_000));
-    expect(strength).toBeCloseTo(0.5 * Math.log(100_001), 6);
+    expect(strength).toBeCloseTo(0.25 * Math.log(100_001), 6);
     const m = computeModifiers(bound(69, 100_000));
-    expect(m.flatInfluencePerSecond).toBeCloseTo(0.5 * Math.log(100_001), 6);
+    expect(m.flatInfluencePerSecond).toBeCloseTo(0.25 * Math.log(100_001), 6);
     expect(m.flatGoldPerSecond).toBe(0);
   });
 
