@@ -856,7 +856,6 @@ export function OrbisTenebrarum({
                 <span className="orbis-detail-coord">{formatCoord(coordForFind(selected))}</span>
               </span>
             </div>
-            <p className="orbis-detail-desc">{selected.desc}</p>
             {selected.boon && <p className="orbis-detail-boon">{selected.boon}</p>}
             {selected.effect && <p className="orbis-detail-effect">{selected.effect}</p>}
             <div className="orbis-detail-buy">

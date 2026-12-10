@@ -451,7 +451,7 @@ export function IndagatioEmptioProgram(): ReactElement {
       !stackable && owned.includes(id)
         ? true
         : stackable && countCopies(owned, id) >= (def.stackMax ?? Infinity);
-    // The Loculi's copy for the detail: flavour apart from the effect clause (no art: the ledger
+    // The Loculi's effect clause for the detail, without the flavour (lore) line (no art: the ledger
     // marks a relic by its rarity alone).
     const view = maleficiumView(id);
     const coord = scatter.get(id);
@@ -462,7 +462,6 @@ export function IndagatioEmptioProgram(): ReactElement {
         rarity: def.rarity,
         // The invoking-power line ("+4 invoking power"); a relic that grants none shows no line.
         effect: invokingPowerText(def.invokingPower),
-        desc: view?.effect ? view.desc : def.description,
         ...(view?.effect ? { boon: view.effect } : {}),
         costLabel: `${formatBigNum(bn(price))} g`,
         acquired,

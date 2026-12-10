@@ -18,13 +18,9 @@ export interface OrbisFind {
   /** One-line effect — REAL, from the sim catalog. Empty string when the relic grants no effect to show. */
   effect: string;
   /**
-   * Grimoire flavour line — REAL, from the sim catalog. When `boon` is given this is the flavour
-   * alone; otherwise it is the whole description (flavour and effect together).
-   */
-  desc: string;
-  /**
-   * The relic's effect clause, split from its description (e.g. `'+25% Desidia gain rate.'`), set
-   * apart in the detail panel. Omit to show `desc` as one block.
+   * The relic's effect clause, split from its catalog description (e.g. `'+25% Desidia gain
+   * rate.'`), shown in the detail panel. The description's flavour (lore) is not shown here. Omit
+   * when the relic has no effect clause.
    */
   boon?: string;
   /** Price, PRE-FORMATTED by the app's bignum formatter, e.g. `'220 g'`. The component never formats numbers. */
