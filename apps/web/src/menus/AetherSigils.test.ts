@@ -92,8 +92,8 @@ describe('effectDisplay — real per-seal magnitude (pending #2)', () => {
     // decimals printed it as "+0" (and every binding below ~22k souls as "+0" or "+0.01").
     expect(effectDisplay(sigilById(43), bn(100))).toBe('+0.0046 suicides/reprobate\u00b7s');
     expect(effectDisplay(sigilById(25), bn(1_000))).toBe('+0.0069 murders/reprobate\u00b7s');
-    // Larger flat amounts read as before: Decarabia #69 at 1k souls, 0.5 × ln(1001) ≈ 3.45.
-    expect(effectDisplay(sigilById(69), bn(1_000))).toBe('+3.45 influence/s');
+    // Larger flat amounts read as before: Decarabia #69 at 1k souls, 0.25 × ln(1001) ≈ 1.73.
+    expect(effectDisplay(sigilById(69), bn(1_000))).toBe('+1.73 influence/s');
   });
 
   it('scales the magnitude by the live sigil-effect stack it is given (relics, Gaap, Semet)', () => {

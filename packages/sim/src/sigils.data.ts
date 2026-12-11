@@ -569,7 +569,7 @@ export const SIGILS: Readonly<Record<number, SigilDef>> = {
     id: 69,
     name: 'Decarabia',
     curve: 'log',
-    coefficient: 0.5,
+    coefficient: 0.25, // player tuning (rev 2026-12-09): half the sheet's 0.5
     // Sigils sheet (rev 2026-06-12): generates influence/s (flat).
     effect: { kind: 'flatGen', resource: 'influence' },
   },

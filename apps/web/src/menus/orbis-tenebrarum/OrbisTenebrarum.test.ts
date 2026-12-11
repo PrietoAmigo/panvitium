@@ -51,7 +51,6 @@ const MOCK_FINDS: OrbisFind[] = [
     name: 'Ars Serpens',
     rarity: 'common',
     effect: '+2 invoking power',
-    desc: 'A serpent coiled in ink.',
     costLabel: '120 g',
     acquired: false,
     affordable: true,
@@ -61,7 +60,6 @@ const MOCK_FINDS: OrbisFind[] = [
     name: 'Obsidian Mirror',
     rarity: 'rare',
     effect: '+5 invoking power',
-    desc: 'It reflects nothing.',
     costLabel: '900 g',
     acquired: false,
     affordable: false,
@@ -155,7 +153,9 @@ describe('OrbisTenebrarum — globe Search + Emptio ledger', () => {
     // Detail panel reflects the selected find.
     const detail = container!.querySelector('.orbis-detail');
     expect(detail).not.toBeNull();
-    expect(detail!.textContent ?? '').toContain('A serpent coiled in ink.');
+    expect((detail!.querySelector('.orbis-detail-name')?.textContent ?? '').trim()).toBe(
+      'Ars Serpens',
+    );
 
     // Affordable → the Acquire button is enabled and reports the cost.
     const acquire = container!.querySelector<HTMLButtonElement>('.orbis-acquire');
@@ -461,7 +461,6 @@ describe('maleficia are placed on land', () => {
       name: 'Ars Serpens',
       rarity: 'rare',
       effect: '',
-      desc: '',
       costLabel: '',
       acquired: false,
       affordable: true,
@@ -485,7 +484,6 @@ describe('maleficia are placed on land', () => {
       name: id,
       rarity: 'common',
       effect: '',
-      desc: '',
       costLabel: '',
       acquired: false,
       affordable: true,
@@ -613,7 +611,6 @@ describe('OrbisTenebrarum — enhanced ledger', () => {
     const finds: OrbisFind[] = [
       {
         ...MOCK_FINDS[0]!,
-        desc: 'Smooth to the touch and ear.',
         boon: '+33% Logos efficiency.',
       },
     ];
@@ -624,9 +621,6 @@ describe('OrbisTenebrarum — enhanced ledger', () => {
     );
     expect((detail.querySelector('.orbis-detail-price-value')?.textContent ?? '').trim()).toBe(
       '120 g',
-    );
-    expect((detail.querySelector('.orbis-detail-desc')?.textContent ?? '').trim()).toBe(
-      'Smooth to the touch and ear.',
     );
     expect((detail.querySelector('.orbis-detail-boon')?.textContent ?? '').trim()).toBe(
       '+33% Logos efficiency.',
@@ -757,7 +751,7 @@ describe('orbis helpers', () => {
 });
 
 describe('IndagatioEmptioProgram — enhanced wiring', () => {
-  it("passes a relic's rarity and split copy into the ledger, and the odds as bars", () => {
+  it("passes a relic's rarity and effect clause into the ledger, and the odds as bars", () => {
     const s = store().state!;
     useGameStore.setState({
       state: { ...s, lifetime: { ...s.lifetime, emptioList: ['voynich_manuscript'] } },
@@ -765,12 +759,11 @@ describe('IndagatioEmptioProgram — enhanced wiring', () => {
     mount(createElement(IndagatioEmptioProgram));
     click(container!.querySelector('.orbis-row')!);
     const detail = container!.querySelector('.orbis-detail')!;
-    expect((detail.querySelector('.orbis-detail-desc')?.textContent ?? '').trim()).toBe(
-      'Unreadable to the faithful; fluent to the fallen.',
-    );
     expect((detail.querySelector('.orbis-detail-boon')?.textContent ?? '').trim()).toBe(
       '+25% Desidia gain rate.',
     );
+    // The catalog description's flavour (lore) line stays out of the detail: only the effect shows.
+    expect(detail.textContent).not.toContain('Unreadable to the faithful');
     // The relic is marked by its rarity (profane), with no art in its row or its detail.
     expect(container!.querySelector('.orbis-row .orbis-dot--profane')).not.toBeNull();
     expect(container!.querySelector('.orbis-ledger')!.querySelectorAll('canvas, img').length).toBe(
