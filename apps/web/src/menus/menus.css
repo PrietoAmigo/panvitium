@@ -3183,32 +3183,6 @@ body {
   border-radius: 48% 48% 12% 12% / 56% 56% 10% 10%;
   cursor: pointer;
 }
-.katabasis-flow .statue-tag {
-  position: absolute;
-  bottom: -2.2rem;
-  left: 50%;
-  transform: translateX(-50%);
-  white-space: nowrap;
-  font-family: var(--font-inscribe);
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-  font-size: 0.76rem;
-  color: #e7dcec;
-  text-shadow:
-    0 0 12px rgba(120, 80, 170, 0.95),
-    0 1px 3px #000;
-  opacity: 0;
-  transition: opacity 0.25s ease;
-  pointer-events: none;
-}
-.katabasis-flow .statue:hover .statue-tag {
-  opacity: 1;
-}
-.katabasis-flow .statue-tag .pip {
-  display: block;
-  margin-top: 0.15rem;
-  font-size: 0.72rem;
-}
 /* The end-state hold target: an invisible column over the painted obelisk (centred at 50% at any
    aspect, 11.5% wide), from the top down to the hell floor (11vh, at least 80px) so the floor
    never takes the press. No hover visual: the cloud thinning is the only response. */
@@ -3327,7 +3301,16 @@ body {
     opacity: 0;
   }
 }
-/* Behind the statues: a click anywhere off the chosen Prince turns away from him. */
+/* While a Prince speaks, a click anywhere off him only turns away from him: the field rises over the
+   hell floor (40), the other Princes let their clicks through to the turn-away layer, and that
+   layer's floor strip lies even over the chosen statue, whose hotspot reaches down into the floor:
+   a click meant for the floor must never pour souls into him. */
+.katabasis-flow .statue-field--chosen {
+  z-index: 45;
+}
+.katabasis-flow .statue-field--chosen .statue:not(.statue--chosen) {
+  pointer-events: none;
+}
 .katabasis-flow .statue-away {
   position: absolute;
   inset: 0;
@@ -3335,6 +3318,17 @@ body {
   padding: 0;
   background: transparent;
   cursor: default;
+}
+/* The floor strip, the hell floor's own height (.floor). */
+.katabasis-flow .statue-away::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 1;
+  height: 11vh;
+  min-height: 80px;
 }
 /* The chosen statue is held to pour: keep the press from scrolling or zooming. */
 .katabasis-flow .statue--chosen {

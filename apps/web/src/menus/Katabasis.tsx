@@ -479,8 +479,10 @@ function StatuesPlace({
         </div>
       )}
 
-      <div className="statue-field">
-        {/* Behind the statues: a click anywhere off the chosen Prince turns away from him. */}
+      {/* While a Prince speaks the field rises over the whole flow, the hell floor included. */}
+      <div className={`statue-field${chosen !== null ? ' statue-field--chosen' : ''}`}>
+        {/* Over everything but the chosen Prince: a click anywhere off him turns away from him, and
+            does nothing else (no other Prince is chosen, no way out is taken). */}
         {chosen !== null && (
           <button type="button" className="statue-away" aria-label="Turn away" onClick={turnAway} />
         )}
@@ -503,7 +505,10 @@ function StatuesPlace({
                 type="button"
                 className={`statue${lvl >= MAX_SIN_LEVEL ? ' statue--maxed' : ''}${isChosen ? ' statue--chosen' : ''}`}
                 style={style}
-                onClick={() => setSel(sin)}
+                onClick={() => {
+                  if (chosen === null) setSel(sin);
+                  else if (!isChosen) turnAway();
+                }}
                 onPointerDown={() => {
                   if (isChosen) begin();
                 }}
@@ -512,16 +517,7 @@ function StatuesPlace({
                 }}
                 aria-label={`${info.prince} \u2014 ${info.english}`}
                 aria-pressed={isChosen}
-              >
-                {!isChosen && (
-                  <span className="statue-tag">
-                    {info.prince}
-                    <span className="pip">
-                      <Pips level={lvl} max={MAX_SIN_LEVEL} />
-                    </span>
-                  </span>
-                )}
-              </button>
+              />
             );
           })}
 
@@ -1000,9 +996,16 @@ export const SCORE_RESUME_MS = 1500;
  * moment the Princes appear; it falls across the whole Anabasis, from full at the rise, and is gone
  * the moment the room returns (the flow closes and the score stops with it). A descent reopened
  * from a save (`openedOn` the Princes) has no transit, so the score rises there over
- * `SCORE_RESUME_MS`. The Ledger (pre-commit) is silent.
+ * `SCORE_RESUME_MS`. The Ledger (pre-commit) is silent, and so is the whole flow while the title
+ * menu stands over it: a save closed mid-Katabasis mounts it beneath the title, whose own music
+ * plays alone until the title is dismissed.
  */
-function scoreCourse(screen: Screen, openedOn: Screen): { target: number; ms: number } {
+function scoreCourse(
+  screen: Screen,
+  openedOn: Screen,
+  titleOpen: boolean,
+): { target: number; ms: number } {
+  if (titleOpen) return { target: 0, ms: 0 };
   switch (screen) {
     case 'descending':
       return { target: KATABASIS_MUSIC_VOLUME, ms: TRANSIT_HOLD_MS };
@@ -1033,6 +1036,7 @@ export function Katabasis(): ReactElement {
   const entry = useGameStore((s) => s.katabasisEntry);
   const confirm = useGameStore((s) => s.confirmKatabasis);
   const close = useGameStore((s) => s.closeKatabasis);
+  const titleOpen = useGameStore((s) => s.titleOpen);
 
   // Before the commit (`inKatabasis === false`) the only screen is the Ledger. Once committed, the
   // altar sigil's descent plays the Exstinctio transition first; a save written mid-Katabasis and
@@ -1048,7 +1052,7 @@ export function Katabasis(): ReactElement {
   // Ambient score: it plays the whole time you are down in Katabasis, rising with the descent and
   // falling with the Anabasis (see `scoreCourse`).
   const [openedOn] = useState(screen);
-  const course = scoreCourse(screen, openedOn);
+  const course = scoreCourse(screen, openedOn, titleOpen);
   useAmbientScore(audioRef, course.target, course.ms);
 
   // Auto-disarm the rise after the two-press window.

@@ -509,6 +509,34 @@ describe('Katabasis flow — orchestrator', () => {
     }
   });
 
+  it('a descent reopened from a save keeps its score silent until the title is dismissed', () => {
+    fakeClock();
+    const play = vi.spyOn(window.HTMLMediaElement.prototype, 'play').mockResolvedValue(undefined);
+    try {
+      patch({ inKatabasis: true });
+      useGameStore.setState({ katabasisPhase: 'menu', katabasisEntry: null, titleOpen: true });
+      render();
+      const score = (): HTMLAudioElement => container!.querySelector('audio')!;
+      act(() => {
+        vi.advanceTimersByTime(SCORE_RESUME_MS * 2);
+      });
+      // The flow waits beneath the title, whose own music plays alone.
+      expect(play).not.toHaveBeenCalled();
+      expect(score().volume).toBe(0);
+      // Continue: the score comes up from silence on the Princes.
+      act(() => store().dismissTitle());
+      expect(play).toHaveBeenCalled();
+      expect(score().volume).toBe(0);
+      act(() => {
+        vi.advanceTimersByTime(SCORE_RESUME_MS + 16);
+      });
+      expect(score().volume).toBe(KATABASIS_MUSIC_VOLUME);
+    } finally {
+      play.mockRestore();
+      vi.useRealTimers();
+    }
+  });
+
   it('the Ledger is silent', () => {
     act(() => store().openKatabasis());
     render();
@@ -694,6 +722,7 @@ describe('The Princes speak (the carved inscription, no menu)', () => {
       expect(inscription()!.textContent).toContain(inscribe(info.prince));
       expect(inscription()!.textContent).toContain(inscribe(info.latin));
       expect(inscription()!.textContent).not.toContain(info.english);
+      click('Turn away');
     }
     // The four on the left of the Court speak to their right; the four on the right, to their left.
     expect(SINS.map(inscriptionSide)).toEqual([
@@ -740,7 +769,7 @@ describe('The Princes speak (the carved inscription, no menu)', () => {
       });
       expect(devotion('gula')).toBe(8);
       expect(container!.querySelector('.ins-dev.is-pour')).toBeNull();
-      // A press on another Prince only turns to him; nothing pours until he is chosen.
+      // A press on another Prince pours nothing.
       act(() => {
         statue('luxuria').dispatchEvent(new Event('pointerdown', { bubbles: true }));
       });
@@ -788,6 +817,28 @@ describe('The Princes speak (the carved inscription, no menu)', () => {
     } finally {
       vi.useRealTimers();
     }
+  });
+
+  it('the statues carry no label: a Prince is named only once he is chosen', () => {
+    princes();
+    for (const sin of SINS) {
+      expect(statue(sin).textContent).toBe('');
+      expect(statue(sin).getAttribute('aria-label')).toContain(strings.sins[sin].prince);
+    }
+  });
+
+  it('a click on another Prince only turns away from the chosen one; the next click chooses', () => {
+    princes();
+    act(() => statue('gula').click());
+    act(() => statue('luxuria').click());
+    expect(inscription()).toBeNull();
+    expect(container!.querySelector('.kat-darkness')).toBeNull();
+    expect(container!.querySelector('.statue--chosen')).toBeNull();
+    act(() => statue('luxuria').click());
+    expect(inscription()!.dataset.sin).toBe('luxuria');
+    // A click on the chosen Prince himself keeps him.
+    act(() => statue('luxuria').click());
+    expect(inscription()!.dataset.sin).toBe('luxuria');
   });
 
   it('turning away, by a click off the statue or Escape, lets the words go and the dark lift', () => {
