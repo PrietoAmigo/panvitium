@@ -509,6 +509,34 @@ describe('Katabasis flow — orchestrator', () => {
     }
   });
 
+  it('a descent reopened from a save keeps its score silent until the title is dismissed', () => {
+    fakeClock();
+    const play = vi.spyOn(window.HTMLMediaElement.prototype, 'play').mockResolvedValue(undefined);
+    try {
+      patch({ inKatabasis: true });
+      useGameStore.setState({ katabasisPhase: 'menu', katabasisEntry: null, titleOpen: true });
+      render();
+      const score = (): HTMLAudioElement => container!.querySelector('audio')!;
+      act(() => {
+        vi.advanceTimersByTime(SCORE_RESUME_MS * 2);
+      });
+      // The flow waits beneath the title, whose own music plays alone.
+      expect(play).not.toHaveBeenCalled();
+      expect(score().volume).toBe(0);
+      // Continue: the score comes up from silence on the Princes.
+      act(() => store().dismissTitle());
+      expect(play).toHaveBeenCalled();
+      expect(score().volume).toBe(0);
+      act(() => {
+        vi.advanceTimersByTime(SCORE_RESUME_MS + 16);
+      });
+      expect(score().volume).toBe(KATABASIS_MUSIC_VOLUME);
+    } finally {
+      play.mockRestore();
+      vi.useRealTimers();
+    }
+  });
+
   it('the Ledger is silent', () => {
     act(() => store().openKatabasis());
     render();
