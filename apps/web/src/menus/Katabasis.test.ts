@@ -819,6 +819,14 @@ describe('The Princes speak (the carved inscription, no menu)', () => {
     }
   });
 
+  it('the statues carry no label: a Prince is named only once he is chosen', () => {
+    princes();
+    for (const sin of SINS) {
+      expect(statue(sin).textContent).toBe('');
+      expect(statue(sin).getAttribute('aria-label')).toContain(strings.sins[sin].prince);
+    }
+  });
+
   it('a click on another Prince only turns away from the chosen one; the next click chooses', () => {
     princes();
     act(() => statue('gula').click());

@@ -517,16 +517,7 @@ function StatuesPlace({
                 }}
                 aria-label={`${info.prince} \u2014 ${info.english}`}
                 aria-pressed={isChosen}
-              >
-                {!isChosen && (
-                  <span className="statue-tag">
-                    {info.prince}
-                    <span className="pip">
-                      <Pips level={lvl} max={MAX_SIN_LEVEL} />
-                    </span>
-                  </span>
-                )}
-              </button>
+              />
             );
           })}
 
