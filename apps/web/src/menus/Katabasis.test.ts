@@ -722,6 +722,7 @@ describe('The Princes speak (the carved inscription, no menu)', () => {
       expect(inscription()!.textContent).toContain(inscribe(info.prince));
       expect(inscription()!.textContent).toContain(inscribe(info.latin));
       expect(inscription()!.textContent).not.toContain(info.english);
+      click('Turn away');
     }
     // The four on the left of the Court speak to their right; the four on the right, to their left.
     expect(SINS.map(inscriptionSide)).toEqual([
@@ -768,7 +769,7 @@ describe('The Princes speak (the carved inscription, no menu)', () => {
       });
       expect(devotion('gula')).toBe(8);
       expect(container!.querySelector('.ins-dev.is-pour')).toBeNull();
-      // A press on another Prince only turns to him; nothing pours until he is chosen.
+      // A press on another Prince pours nothing.
       act(() => {
         statue('luxuria').dispatchEvent(new Event('pointerdown', { bubbles: true }));
       });
@@ -816,6 +817,20 @@ describe('The Princes speak (the carved inscription, no menu)', () => {
     } finally {
       vi.useRealTimers();
     }
+  });
+
+  it('a click on another Prince only turns away from the chosen one; the next click chooses', () => {
+    princes();
+    act(() => statue('gula').click());
+    act(() => statue('luxuria').click());
+    expect(inscription()).toBeNull();
+    expect(container!.querySelector('.kat-darkness')).toBeNull();
+    expect(container!.querySelector('.statue--chosen')).toBeNull();
+    act(() => statue('luxuria').click());
+    expect(inscription()!.dataset.sin).toBe('luxuria');
+    // A click on the chosen Prince himself keeps him.
+    act(() => statue('luxuria').click());
+    expect(inscription()!.dataset.sin).toBe('luxuria');
   });
 
   it('turning away, by a click off the statue or Escape, lets the words go and the dark lift', () => {

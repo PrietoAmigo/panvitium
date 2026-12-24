@@ -3327,7 +3327,16 @@ body {
     opacity: 0;
   }
 }
-/* Behind the statues: a click anywhere off the chosen Prince turns away from him. */
+/* While a Prince speaks, a click anywhere off him only turns away from him: the field rises over the
+   hell floor (40), the other Princes let their clicks through to the turn-away layer, and that
+   layer's floor strip lies even over the chosen statue, whose hotspot reaches down into the floor:
+   a click meant for the floor must never pour souls into him. */
+.katabasis-flow .statue-field--chosen {
+  z-index: 45;
+}
+.katabasis-flow .statue-field--chosen .statue:not(.statue--chosen) {
+  pointer-events: none;
+}
 .katabasis-flow .statue-away {
   position: absolute;
   inset: 0;
@@ -3335,6 +3344,17 @@ body {
   padding: 0;
   background: transparent;
   cursor: default;
+}
+/* The floor strip, the hell floor's own height (.floor). */
+.katabasis-flow .statue-away::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 1;
+  height: 11vh;
+  min-height: 80px;
 }
 /* The chosen statue is held to pour: keep the press from scrolling or zooming. */
 .katabasis-flow .statue--chosen {

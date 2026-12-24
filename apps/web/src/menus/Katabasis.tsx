@@ -479,8 +479,10 @@ function StatuesPlace({
         </div>
       )}
 
-      <div className="statue-field">
-        {/* Behind the statues: a click anywhere off the chosen Prince turns away from him. */}
+      {/* While a Prince speaks the field rises over the whole flow, the hell floor included. */}
+      <div className={`statue-field${chosen !== null ? ' statue-field--chosen' : ''}`}>
+        {/* Over everything but the chosen Prince: a click anywhere off him turns away from him, and
+            does nothing else (no other Prince is chosen, no way out is taken). */}
         {chosen !== null && (
           <button type="button" className="statue-away" aria-label="Turn away" onClick={turnAway} />
         )}
@@ -503,7 +505,10 @@ function StatuesPlace({
                 type="button"
                 className={`statue${lvl >= MAX_SIN_LEVEL ? ' statue--maxed' : ''}${isChosen ? ' statue--chosen' : ''}`}
                 style={style}
-                onClick={() => setSel(sin)}
+                onClick={() => {
+                  if (chosen === null) setSel(sin);
+                  else if (!isChosen) turnAway();
+                }}
                 onPointerDown={() => {
                   if (isChosen) begin();
                 }}
