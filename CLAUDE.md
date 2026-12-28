@@ -136,7 +136,9 @@ toggles `activeToggles` / `toggleDurations` and strip the `the_long_burn` achiev
   the PC window, Katabasis, Magna Goetia, etc. Backdrops render through a framework-free degradation
   canvas engine (`DegradePass`, the "cursed CD-ROM" look — ADR-021). Anything diegetic that must
   pixelate with the room (bound figures) is drawn _into_ the pass, never laid over the canvas as
-  DOM; the room's clickable spots are invisible DOM hotspots on top. The altar's Katabasis sigil is
+  DOM; the room's clickable spots are invisible DOM hotspots on top. Everything a room can draw is
+  loaded at launch and held as decoded bitmaps (`menus/roomArt.ts`), so no room change waits or drops
+  frames: a new plate or bound figure must be reachable from `roomArtUrls`. The altar's Katabasis sigil is
   chrome, not diegetic: a crisp DOM layer over the canvas, outside the pass (see `AltarSigil`). The
   light it and its STATUS QUO label cast is the room's, though: `DegradePass.setGlows` paints it
   into the pass from hidden DOM anchors it samples every frame (`menus/altarGlow.ts`), so the CSS

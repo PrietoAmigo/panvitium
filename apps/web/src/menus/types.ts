@@ -29,7 +29,7 @@ export interface Hotspot {
 export interface RoomDef {
   id: RoomId;
   title: string;
-  sceneClass: string; // maps to .scene-invocation / -altar / -studio in menus.css
+  sceneClass: string; // maps to .scene-invocation / -altar / -studio in index.css
   hotspots: Hotspot[];
 }
 
