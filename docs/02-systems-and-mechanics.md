@@ -427,7 +427,7 @@ Lesser practitioners who do the work's lower offices (`00-lore-bible.md` §9). M
 - **Count is Ira's level** (ADR-042): each level of Ira grants one acolyte, so a fresh game has
   none and Ira IV commands four. Devotion offered to the other Sins grants none. Recruitment is
   automatic, free and immediate. Devotion PERSISTS across Katabasis, so the capacity does too: the
-  lifetime's retinue is cleared at rebirth but re-recruited to this cap on the next tick.
+  lifetime's retinue is cleared at rebirth and re-recruited to this cap at once.
 - **Delegation.** Each acolyte runs at most one delegated action at the acolyte efficiency (base
   fraction in `Globals`, raised by Tristitia's Resignation skill and Bathin #18). Delegation
   **loops**: the acolyte runs its action cycle after cycle — for free, consuming no gold/influence —

@@ -345,18 +345,26 @@ describe('tick — acolyte system end-to-end', () => {
 });
 
 describe('Katabasis — the acolyte list resets but Ira (the cap) persists', () => {
-  it('rebirth clears the acolyte list; the next tick re-recruits to the persistent Ira cap', () => {
+  it('rebirth dismisses the retinue and recruits it anew, idle, to the persistent Ira cap', () => {
     let s = recruited(3); // Ira III → 3 acolytes
     const r = assignAcolyteToAction(s, 'indagatio');
     if (!r.ok) throw new Error('assign');
     s = r.state;
+    // Devotion carries across Katabasis, so Ira's level (the cap) is unchanged. The commit itself
+    // seats all three, idle again: no tick runs before the player sees the Altar Room.
     const { state: after } = commitKatabasis(s);
-    expect(after.lifetime.acolytes).toHaveLength(0); // the lifetime list is wiped at rebirth
-    // Devotion carries across Katabasis, so Ira's level (the cap) is unchanged: the next tick
-    // re-recruits all three acolytes, idle again.
-    const ticked = tick(after, 0.1).state;
-    expect(ticked.lifetime.acolytes).toHaveLength(3);
-    expect(ticked.lifetime.acolytes.every((a) => a.assignedAction === null)).toBe(true);
+    expect(after.lifetime.acolytes).toHaveLength(3);
+    expect(after.lifetime.acolytes.every((a) => a.assignedAction === null)).toBe(true);
+    expect(tick(after, 0.1).state.lifetime.acolytes).toHaveLength(3);
+  });
+
+  it('Ira levels gained in the descent are seated by the commit', () => {
+    const before = recruited(1);
+    const raised = {
+      ...before,
+      devotion: { ...before.devotion, ira: recruited(4).devotion.ira },
+    };
+    expect(commitKatabasis(raised).state.lifetime.acolytes).toHaveLength(4);
   });
 });
 

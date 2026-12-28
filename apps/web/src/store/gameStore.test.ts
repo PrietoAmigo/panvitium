@@ -12,6 +12,7 @@ import {
   type GameState,
 } from '@panvitium/sim';
 import { SEARCH_LOG_CAP, useGameStore } from './gameStore.js';
+import { loadGame } from './persistence.js';
 import { DEFAULT_PREFERENCES } from './preferences.js';
 import { FAUSTO_SUBLIMINALS } from '../game/subliminals.js';
 
@@ -427,6 +428,7 @@ describe('gameStore — Indagatio search log', () => {
     store().beginKatabasis();
     store().confirmKatabasis();
     expect(store().searchLog).toHaveLength(0);
+    store().landAnabasis();
 
     search();
     expect(store().searchLog).toHaveLength(1);
@@ -610,12 +612,23 @@ describe('gameStore — title & descent are frozen (no offline progression, ADR-
       const soulsAtRise = floor((store().state as GameState).souls).toNumber();
       store().confirmKatabasis(); // rise: the descent's 30 min mint nothing (freeze)
       expect(floor((store().state as GameState).souls).toNumber()).toBe(soulsAtRise);
+      // The Katabasis ends at the rise: the lifetime is reset and saved before the Anabasis plays.
+      expect(store().katabasisPhase).toBe('anabasis');
+      expect(store().katabasisEntry).toBeNull(); // the descent's entry is spent
+      const committed = store().state as GameState;
+      expect(committed.inKatabasis).not.toBe(true);
+      expect(committed.katabasisCount).toBe(1);
+      expect(committed.lastTickAt).toBe(t0 + 1800_000);
+      expect(loadGame(Date.now()).state.katabasisCount).toBe(1);
+      // The new lifetime waits for the landing: nothing ticks behind the Anabasis.
+      store().advance(1);
+      expect(store().state).toBe(committed);
+      vi.setSystemTime(t0 + 1805_000);
+      store().landAnabasis();
       // No recap screen (ADR-043): the flow closes and the new lifetime's clock stands at now.
       expect(store().katabasisPhase).toBeNull();
-      expect(store().katabasisEntry).toBeNull(); // the descent's entry is spent
       const risen = store().state as GameState;
-      expect(risen.inKatabasis).not.toBe(true);
-      expect(risen.lastTickAt).toBe(t0 + 1800_000);
+      expect(risen.lastTickAt).toBe(t0 + 1805_000);
       // …so the live tick resumes at once from there.
       store().advance(1);
       expect((store().state as GameState).lastTickAt).toBeGreaterThan(risen.lastTickAt);

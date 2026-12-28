@@ -586,16 +586,11 @@ function Transition({
     const snap = snapRef.current;
     if (!snap) return;
     setRect(snap.rect);
-    // Going down, the player reads the room once more after the pass has repainted it without the
-    // seal's light, and runs the extinction on that.
-    return playExstinctio(
-      canvas,
-      snap.image,
-      dir,
-      still,
-      down ? () => snapshotRoom()?.image ?? null : undefined,
-    );
-  }, [dir, down, still]);
+    // The player reads the room once more after the pass has repainted it, and runs on that: going
+    // down, the room without the seal's light; going up, the room of the lifetime just begun (its
+    // acolytes), which the rise has only now put under the flow.
+    return playExstinctio(canvas, snap.image, dir, still, () => snapshotRoom()?.image ?? null);
+  }, [dir, still]);
 
   const frameStyle: CSSProperties | null = rect
     ? { left: rect.left, top: rect.top, width: rect.width, height: rect.height, transform: 'none' }
@@ -1027,14 +1022,15 @@ function scoreCourse(
  * wired to the real live model. It opens from the Altar Room's sigil ("Altar sigil" handoff): on the
  * Ledger (STATUS QUO, pre-commit), or already committed on the descent. The internal screen
  * (`descending → statues ⇄ sigils → ascending`) is local; offering pours Devotion through the store
- * immediately, binding moves souls to the seals (recoverable until you rise), and the ascent
- * transition commits the lifetime via `confirmKatabasis`, which lands straight back in the room (no
- * recap screen, ADR-043). Rendered for the `menu` phase.
+ * immediately, binding moves souls to the seals (recoverable until you rise), and the rise ends the
+ * Katabasis: it commits the lifetime via `confirmKatabasis`, then the ascent transition plays over
+ * the new lifetime's room and `landAnabasis` lands in it (no recap screen, ADR-043).
  */
 export function Katabasis(): ReactElement {
   const state = useGameStore((s) => s.state);
   const entry = useGameStore((s) => s.katabasisEntry);
   const confirm = useGameStore((s) => s.confirmKatabasis);
+  const land = useGameStore((s) => s.landAnabasis);
   const close = useGameStore((s) => s.closeKatabasis);
   const titleOpen = useGameStore((s) => s.titleOpen);
 
@@ -1079,7 +1075,9 @@ export function Katabasis(): ReactElement {
     setRiseArmed(false);
     setScreen('statues');
   };
+  // The Katabasis ends here, before the Anabasis plays, so the room it relights is the new one.
   const rise = (): void => {
+    confirm();
     setRiseArmed(false);
     setScreen('ascending');
   };
@@ -1125,7 +1123,7 @@ export function Katabasis(): ReactElement {
 
       {screen === 'ledger' && <Ledger state={state} onBack={() => close()} />}
       {screen === 'descending' && <Transition kind="descending" onDone={arrive} />}
-      {screen === 'ascending' && <Transition kind="ascending" onDone={() => confirm()} />}
+      {screen === 'ascending' && <Transition kind="ascending" onDone={() => land()} />}
 
       {screen === 'statues' && (
         <StatuesPlace state={state} ended={ended} showCaption={caption} onAccept={rise} />

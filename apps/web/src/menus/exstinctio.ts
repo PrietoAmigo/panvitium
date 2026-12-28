@@ -337,7 +337,8 @@ export function prefersReducedMotion(): boolean {
  *
  * `settle` reads the room again on the first animation frame, once the pass has repainted it without
  * the seal's light (the descent's snapshot is taken the instant the seal is pressed, its crimson
- * glow still in the room). The seal's light then leaves the frame in the glyph's own three steps,
+ * glow still in the room; the ascent's, the instant the lifetime resets, the old room still painted).
+ * The seal's light then leaves the frame in the glyph's own three steps,
  * and the extinction runs on the bare room, so the altar candles, not that glow, burn last. Without
  * it (or when it reads nothing of the same size) everything runs on `src`.
  */

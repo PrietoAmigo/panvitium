@@ -7,7 +7,7 @@
  *     resolves at the acolyte's efficiency and the timer is reset for the next cycle.
  *
  * Acolytes are not lost to outcomes (per the user's correction: no Bad-tier loss). They are
- * lost only at Katabasis, where the lifetime acolyte list is reset to empty (see `katabasis.ts`),
+ * lost only at Katabasis, where the retinue is dismissed and recruited anew (see `katabasis.ts`),
  * and a save from before ADR-042 sheds any surplus above its Ira level on its first tick.
  *
  * Delegation covers Indagatio (time-mode) plus Logos (cost-outcome). Acolytes carry
@@ -27,8 +27,8 @@ import type { OutcomeEvent } from './events.js';
  * Maximum acolytes given the current state: Ira's level (ADR-042). Each level of Ira grants one
  * acolyte, so the retinue runs 0..MAX_SIN_LEVEL (0 at a fresh game, four at Ira IV) and its size
  * matches the Altar's per-count plates exactly. Devotion PERSISTS across Katabasis, so the cap does
- * too: the lifetime's acolyte list is cleared at rebirth but re-recruited to the cap on the next
- * tick. `sinLevel` floors Devotion against floored thresholds, so an exact 180^N never drifts below
+ * too: the lifetime's acolyte list is cleared at rebirth and re-recruited to the cap in the same
+ * commit (`commitKatabasis`). `sinLevel` floors Devotion against floored thresholds, so an exact 180^N never drifts below
  * its level (the bignum gotcha, ADR-005).
  */
 export function maxAcolytes(state: GameState): number {

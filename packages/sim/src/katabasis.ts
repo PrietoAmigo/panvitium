@@ -23,6 +23,7 @@ import {
   REMAINING_MALEFICIA_PER_SUPERBIA_LEVEL,
   REMAINING_REPROBATE_PER_TRISTITIA_LEVEL,
 } from './constants.js';
+import { autoRecruitAcolytes } from './acolytes.js';
 import { sinLevel } from './progression.js';
 import { makeRng } from './rng.js';
 import { type GameState, type LifetimeState, type Sin, type SigilId } from './state.js';
@@ -285,7 +286,7 @@ export function commitKatabasis(
     influence: ZERO,
     maxInfluence: bn(BASE_MAX_INFLUENCE), // sin/sigil/maleficia modifiers raise this once they exist
     reprobates,
-    acolytes: [], // re-recruited to the Ira cap on the next tick (ADR-042)
+    acolytes: [], // the old retinue goes; the new one is recruited below (ADR-042)
     invocations: {}, // all invocations dispelled (02 §7)
     invocationDurations: {}, // …and any apex duration counters (Aurevora) clear
     maleficia: maleficiaKept,
@@ -324,7 +325,9 @@ export function commitKatabasis(
   };
 
   return {
-    state: {
+    // The new lifetime opens with its retinue already at the Ira cap, not a tick later, so the Altar
+    // Room the player rises into shows the acolytes it will have.
+    state: autoRecruitAcolytes({
       ...state,
       lifetime,
       inKatabasis: false, // descent complete — the new lifetime ticks again
@@ -336,7 +339,7 @@ export function commitKatabasis(
       ...(pendingErinyes
         ? { erinyesEfficiencyStacks: (state.erinyesEfficiencyStacks ?? 0) + 1 }
         : {}),
-    },
+    }),
     recap: {
       goldKept,
       reprobatesKept: reprobates,
