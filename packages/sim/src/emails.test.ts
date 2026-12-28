@@ -126,6 +126,29 @@ describe("emails — Reuben's final warning", () => {
     expect(deliverEmails(dead, 600 * MIN).delivered).not.toContain('reuben-4');
   });
 
+  /** A delivery pass at `now`, with the save's clock there too (as `tick` runs it). */
+  const passAt = (s: GameState, now: number): ReturnType<typeof deliverEmails> =>
+    deliverEmails({ ...s, lastTickAt: now }, now);
+
+  it("comes before Fausto's knock, which follows it by seven minutes", () => {
+    for (const mad of [false, true]) {
+      const rich: GameState = { ...afterThird(2e9), flagFatherMad: mad };
+      const waiting = passAt(rich, 40 * MIN);
+      expect(waiting.delivered).not.toContain('fausto-5'); // a billion alone no longer brings him
+      const warned = passAt(waiting.state, 79 * MIN);
+      expect(warned.delivered).toContain('reuben-4');
+      expect(warned.delivered).not.toContain('fausto-5');
+      expect(passAt(warned.state, 86 * MIN - 1).delivered).not.toContain('fausto-5');
+      expect(passAt(warned.state, 86 * MIN).delivered).toContain('fausto-5');
+    }
+  });
+
+  it('with him dead, the mad priest alone brings the knock, and nobody else does', () => {
+    const dead: GameState = { ...afterThird(2e9), flagReubenDead: true };
+    expect(passAt(dead, 600 * MIN).delivered).not.toContain('fausto-5');
+    expect(passAt({ ...dead, flagFatherMad: true }, 40 * MIN).delivered).toContain('fausto-5');
+  });
+
   it('waits for his third letter when a hoard passes a billion souls first', () => {
     const hoard: GameState = { ...createInitialState('seed', 0), totalSoulsObtained: bn(2e9) };
     const later = deliverEmails(deliverEmails(hoard, 0).state, 600 * MIN);
@@ -151,7 +174,13 @@ describe('emails — the moment a letter is earned (triggered)', () => {
 
   it('reports an immediate email on the pass it delivers (Fausto #5), once', () => {
     const base = createInitialState('seed', 0);
-    const rich: GameState = { ...base, totalSoulsObtained: bn(2e9) };
+    // Reuben dead and the priest mad: the knock waits on no warning.
+    const rich: GameState = {
+      ...base,
+      totalSoulsObtained: bn(2e9),
+      flagReubenDead: true,
+      flagFatherMad: true,
+    };
     const r1 = deliverEmails(rich, 1);
     expect(r1.delivered).toContain('fausto-5');
     expect(r1.triggered).toContain('fausto-5');

@@ -591,8 +591,10 @@ built. None carry mechanical effects unless stated.
 - **Body:**
   > Then I'll huff, and I'll puff...
 - **Answers:** none.
-- **Trigger:** reaching 1,000,000,000 `totalSoulsObtained` and (`flagFatherMad = 1` or
-  `flagReubenDead = 0`, either or both).
+- **Trigger:** `totalSoulsObtained >= 1,000,000,000`, then by Reuben Marsh's fate:
+  - `flagReubenDead = 0`: 7 minutes after Reuben Marsh #4 arrives, so his warning always comes before
+    the knock.
+  - `flagReubenDead = 1`: at once if `flagFatherMad = 1`, otherwise never.
 - **Effect:** on receipt, play a door-knocking sound once.
 
 ---

@@ -70,6 +70,11 @@ const fatherMad = (state: GameState): boolean => state.flagFatherMad === true;
 /** True once an email has arrived (a deleted one still counts: it was received). */
 const received = (state: GameState, id: string): boolean =>
   state.lifetime.inbox.some((e) => e.id === id);
+/** True once an email arrived at least `seconds` ago, by the save's clock. */
+const receivedSince = (state: GameState, id: string, seconds: number): boolean =>
+  state.lifetime.inbox.some(
+    (e) => e.id === id && state.lastTickAt >= e.receivedAt + seconds * 1000,
+  );
 const reubenDead = (state: GameState): boolean => state.flagReubenDead === true;
 const fcThreatSent = (state: GameState): boolean => state.lifetime.flagFCThreatSent === true;
 
@@ -237,8 +242,13 @@ export const EMAIL_DEFS: readonly EmailDef[] = [
     delaySeconds: 7 * MIN,
   },
   {
+    // The knock. While Reuben lives it follows his final warning ("I wrote off to the other fella to
+    // come and stop you"), seven minutes on; with him dead no warning comes, and the mad priest is
+    // enough to bring Fausto the moment the billion is reached.
     id: 'fausto-5',
-    eligible: (s) => soulsAtLeast(s, 1e9) && (fatherMad(s) || !reubenDead(s)),
+    eligible: (s) =>
+      soulsAtLeast(s, 1e9) &&
+      (reubenDead(s) ? fatherMad(s) : receivedSince(s, 'reuben-4', 7 * MIN)),
   },
 
   // ── The madman — Reuben Marsh ──
