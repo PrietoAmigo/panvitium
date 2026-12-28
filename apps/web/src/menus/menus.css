@@ -1,7 +1,6 @@
 /* Panvitium menu + room styles — ported from the prototype's styles.css.
-   Texture url()s point at apps/web/public/assets/panvitium/. Room backgrounds are
-   appended at the bottom referencing the real PNGs (clean + .furnished variants).
-   The prototype used inlined data-URIs (backgrounds.css) — not needed here. */
+   Texture url()s point at apps/web/public/assets/panvitium/. The room plates are not
+   here: the room's canvas paints them (RoomView). */
 
 /* Panvitium — playspace styling, ported from the app's grimoire-baroque system.
    Real photoreal room art now drives the .scene backdrops (ADR-021 fulfilled). */
@@ -125,8 +124,6 @@ body {
   background-repeat: no-repeat;
   transition: filter 0.6s ease;
 }
-
-/* Real photoreal backdrops live in backgrounds.css (clean + furnished, inlined). */
 
 /* Soft vignette to seat any plate into the candlelit mood */
 .scene::before {
@@ -4453,24 +4450,9 @@ body {
   }
 }
 
-/* ---------- Room backdrops (real files; prototype inlined these as data-URIs) ---------- */
-.scene-invocation {
-  background-image: url('/assets/panvitium/backgrounds/invocation.png');
-}
-/* The Altar deliberately has NO static background-image: its plate is acolyte-dependent
-   (altar_by_acolytes/…{0–4}acolytes.png) and is painted by the canvas (altarPlateForAcolytes,
-   RoomView). The index.css gradient is the non-image base behind that canvas. */
-.scene-studio {
-  /* Use the complete plate so the desk PC and the Chthonic Logos are actually drawn — the clean plate
-     left the PC and scroll hotspots sitting over empty space. */
-  background-image: url('/assets/panvitium/backgrounds/studio_complete.png');
-}
-.furnished .scene-invocation {
-  background-image: url('/assets/panvitium/backgrounds/invocation_complete.png');
-}
-.furnished .scene-studio {
-  background-image: url('/assets/panvitium/backgrounds/studio_complete.png');
-}
+/* The rooms have NO static background-image: their plates are painted by the canvas that covers them
+   (RoomView), and an image here would only be fetched and decoded a second time, out of sight, as
+   the player walks in. The index.css gradients are the non-image base behind that canvas. */
 
 /* Unread/attention badge on a PC program tile (Phase 5.2 emails). */
 .pc-file-badge {

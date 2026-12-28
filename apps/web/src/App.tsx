@@ -6,7 +6,6 @@ import { buildCallInView, buildCallOutView, eligibleCallIds } from './game/callI
 import { ROOMS } from './menus/menus.data.js';
 import { RoomView } from './menus/RoomView.js';
 import { SmartphoneCallIn } from './menus/SmartphoneCallIn.js';
-import { CALL_PLATE_ANSWERING } from './menus/calls-in.data.js';
 import { boundVisualsFor } from './menus/degrade.data.js';
 import { MagnaGoetiaBook } from './menus/MagnaGoetiaBook.js';
 import type { RoomId, PanelId, HotspotAction } from './menus/types.js';
@@ -305,11 +304,6 @@ export function App(): ReactElement {
       setPlacedCall(null);
     }
   }, [onCall, callInView]);
-  // Decode the answered plate while a call is ringing or the dialer is open, so the degraded answering
-  // scene paints on its first frame when the player picks up or a dialled number connects.
-  useEffect(() => {
-    if (ringing !== null || panel === 'phone') preloadImage(CALL_PLATE_ANSWERING);
-  }, [ringing, panel]);
 
   const handleAction = (action: HotspotAction): void => {
     // While armed, the player's very next interaction is replaced by the one-time Doppelgänger scare

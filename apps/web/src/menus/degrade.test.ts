@@ -1,5 +1,5 @@
-import { describe, it, expect } from 'vitest';
-import { DEFAULT_DEGRADE, applySpriteTint, spriteArtSize } from './degrade.js';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { DEFAULT_DEGRADE, DegradePass, applySpriteTint, spriteArtSize } from './degrade.js';
 
 // The Fausto-curse "Vertigo" layer is an additive pass gated on `curseVertigo`. The no-curse
 // invariant: the shipped recipe leaves the layer off, so a frame with no curse is byte-for-byte the
@@ -78,6 +78,11 @@ describe('spriteArtSize', () => {
     expect(spriteArtSize(c)).toBeNull();
   });
 
+  it('sizes a decoded bitmap by its pixels, and skips one already closed', () => {
+    expect(spriteArtSize({ width: 1680, height: 936 } as ImageBitmap)).toEqual({ w: 1680, h: 936 });
+    expect(spriteArtSize({ width: 0, height: 0 } as ImageBitmap)).toBeNull();
+  });
+
   it('sizes a decoded image by its natural size, and skips one still loading', () => {
     const im = new Image();
     expect(spriteArtSize(im)).toBeNull();
@@ -85,5 +90,65 @@ describe('spriteArtSize', () => {
     Object.defineProperty(im, 'naturalWidth', { value: 1672 });
     Object.defineProperty(im, 'naturalHeight', { value: 941 });
     expect(spriteArtSize(im)).toEqual({ w: 1672, h: 941 });
+  });
+});
+
+// The room-change curtain: closes on the old room, opens on the new one, and never opens on a room
+// whose art is still loading. jsdom has no 2D canvas, so the context is a stub that records the art
+// drawn into the scene.
+describe('the room-change curtain', () => {
+  const plate = (): ImageBitmap => ({ width: 1680, height: 936 }) as ImageBitmap;
+  let drawn: unknown[] = [];
+
+  function makePass(): DegradePass {
+    const ctx = new Proxy({} as Record<string | symbol, unknown>, {
+      get: (target, prop) => {
+        if (prop === 'drawImage') return (art: unknown) => void drawn.push(art);
+        if (prop === 'getImageData' || prop === 'createImageData')
+          return () => ({ data: new Uint8ClampedArray(4), width: 1, height: 1 });
+        if (prop in target) return target[prop];
+        return () => ({ addColorStop: () => undefined });
+      },
+    });
+    vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue(ctx as never);
+    return new DegradePass(document.createElement('canvas'));
+  }
+
+  /** Run the pass for `seconds` and say which art its last frame drew. */
+  let now = 0;
+  function run(pass: DegradePass, seconds: number): unknown[] {
+    for (let t = 0; t < seconds; t += 0.05) {
+      now += 50;
+      drawn = [];
+      pass.render(now);
+    }
+    return drawn;
+  }
+
+  beforeEach(() => {
+    now = performance.now();
+    vi.spyOn(performance, 'now').mockImplementation(() => now);
+  });
+  afterEach(() => {
+    vi.restoreAllMocks();
+  });
+
+  it('swaps to the new room at full black', () => {
+    const pass = makePass();
+    const [altar, studio] = [plate(), plate()];
+    pass.setScene({ bg: altar, sprites: [] }, false);
+    pass.setScene({ bg: studio, sprites: [] }, true);
+    expect(run(pass, 0.2)).toContain(altar);
+    expect(run(pass, 0.4)).toContain(studio);
+  });
+
+  it('stays closed while the new room is loading, and opens once it has loaded', () => {
+    const pass = makePass();
+    const [altar, studio] = [plate(), plate()];
+    pass.setScene({ bg: altar, sprites: [] }, false);
+    pass.setScene({ bg: null, sprites: [], loading: true }, true);
+    expect(run(pass, 3)).toContain(altar); // under full black: nothing has been revealed
+    pass.setScene({ bg: studio, sprites: [], loading: false }, false);
+    expect(run(pass, 0.1)).toContain(studio);
   });
 });

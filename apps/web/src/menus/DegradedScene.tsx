@@ -6,9 +6,9 @@
    Presentational + prop-driven: it holds no game state. A `roomId` change plays
    the fade-to-black room transition. */
 
-import { useEffect, useMemo, useRef, useState } from 'react';
-import { DegradePass, DEFAULT_DEGRADE } from './degrade.js';
-import type { EngineScene, EngineSprite, SpriteTint } from './degrade.js';
+import { useEffect, useMemo, useReducer, useRef } from 'react';
+import { DegradePass, DEFAULT_DEGRADE, spriteArtSize } from './degrade.js';
+import type { EngineScene, EngineSprite, SpriteArt, SpriteTint } from './degrade.js';
 import type { BoundInvocationVisual, DegradedSceneProps, SceneSprite } from './types.js';
 
 // The composited stage is 16:9 (matches the engine's VW×VH buffer). A bound figure's `height` is a
@@ -30,17 +30,18 @@ function frac(pct: string): number {
  *  `tint` when it has one. */
 function figureToSprite(
   v: BoundInvocationVisual,
-  img: HTMLImageElement,
+  img: SpriteArt,
   tint: SpriteTint | null,
 ): EngineSprite | null {
-  if (!img.complete || !img.naturalWidth) return null;
+  const size = spriteArtSize(img);
+  if (!size) return null;
   const heightFrac = frac(v.height);
   return {
     img,
     x: frac(v.left),
     // Baseline (feet) sits at the bottom of the figure box: its top edge plus its height.
     y: frac(v.top) + heightFrac,
-    w: heightFrac * STAGE_ASPECT * (img.naturalWidth / img.naturalHeight),
+    w: heightFrac * STAGE_ASPECT * (size.w / size.h),
     phase: 0,
     float: v.float === true,
     shadow: v.float ? FLOAT_SHADOW : 0,
@@ -65,8 +66,8 @@ function figureToSprite(
   };
 }
 
-// Module-level cache of already-decoded images, keyed by url. `useImages` seeds its initial state
-// from this synchronously, so a backdrop that was preloaded (see `preloadImage`) is present on the
+// Module-level cache of already-decoded images, keyed by url. `useSceneArt` reads it synchronously
+// as it renders, so a backdrop that was preloaded (see `preloadImage`) is present on the
 // component's FIRST render — the scene composes WITH the plate on its very first frame instead of
 // painting one empty (dark) frame first. This is what makes the jumpscare plate appear instantly
 // rather than flashing black for a beat while it decodes (it is preloaded the moment the scare arms).
@@ -75,7 +76,7 @@ const DECODED_IMAGES = new Map<string, HTMLImageElement>();
 /** Preload + decode an image into the module cache ahead of time, so a later `DegradedScene` that
  *  uses it shows it on its first frame (no black flash). Idempotent; safe to call repeatedly. */
 export function preloadImage(url: string): void {
-  if (!url || DECODED_IMAGES.has(url) || typeof Image === 'undefined') return;
+  if (!url || cachedArt(url) || typeof Image === 'undefined') return;
   const im = new Image();
   im.onload = (): void => {
     DECODED_IMAGES.set(url, im);
@@ -105,46 +106,81 @@ export function decodeImage(url: string): Promise<HTMLImageElement> {
   });
 }
 
-/** Small image cache — loads urls once, re-renders when each decodes. */
-function useImages(urls: string[]): Record<string, HTMLImageElement> {
-  // Stored in state (not a ref): each decode yields a NEW object, so consumers that depend on the
-  // returned map actually re-run when an image loads. (A mutated ref keeps the same identity, which
-  // left the first visit to a room black — the scene never recomposed once the plate decoded.)
-  // Seeded synchronously from the module-level decoded cache so a preloaded plate is on screen the
-  // first frame (no empty-canvas flash) — see DECODED_IMAGES / preloadImage.
-  const [cache, setCache] = useState<Record<string, HTMLImageElement>>(() => {
-    const seed: Record<string, HTMLImageElement> = {};
-    for (const u of urls) {
-      const decoded = DECODED_IMAGES.get(u);
-      if (decoded) seed[u] = decoded;
-    }
-    return seed;
-  });
+// The rooms' own art (see roomArt.ts), held as pixels. A loaded, even `decode()`d, image element is
+// only a promise of pixels: the browser decodes it on its first draw, on the main thread (20 to
+// 40 ms for a plate, several dropped frames), and may throw the pixels away and do it again later.
+// An ImageBitmap is decoded off the main thread, once, and stays decoded.
+const PINNED_ART = new Map<string, ImageBitmap>();
+const PINNING = new Map<string, Promise<void>>();
+
+/** The art for `url` if it can be drawn right now. */
+function cachedArt(url: string): SpriteArt | undefined {
+  return PINNED_ART.get(url) ?? DECODED_IMAGES.get(url);
+}
+
+async function fetchBitmap(url: string): Promise<ImageBitmap> {
+  const res = await fetch(url);
+  if (!res.ok) throw new Error(`failed to load ${url}`);
+  return createImageBitmap(await res.blob());
+}
+
+/** Load an image and hold its decoded pixels for the rest of the session, so no later draw of it
+ *  ever stalls a frame. It costs four bytes per pixel for good (about 6 MB a plate), so it is for
+ *  art that is on screen again and again; one-off plates use `preloadImage`. Falls back to a plain
+ *  image where bitmaps are unavailable. Idempotent; rejects if the image cannot be loaded. */
+export function pinImage(url: string): Promise<void> {
+  if (PINNED_ART.has(url)) return Promise.resolve();
+  const inFlight = PINNING.get(url);
+  if (inFlight) return inFlight;
+  const pinning = fetchBitmap(url)
+    .then(
+      (bitmap) => void PINNED_ART.set(url, bitmap),
+      () => decodeImage(url).then(() => undefined),
+    )
+    .finally(() => PINNING.delete(url));
+  PINNING.set(url, pinning);
+  return pinning;
+}
+
+/** The art for each url: drawable once loaded, `null` if it failed to load, absent while it is still
+ *  on its way. Re-renders as each one lands. Whatever is already cached is there on the very render
+ *  that first asks for it, so a preloaded plate never costs an empty frame. The map's identity
+ *  changes only with its contents, so the scene re-composes exactly when it has something new. */
+function useSceneArt(urls: string[]): ReadonlyMap<string, SpriteArt | null> {
+  const [landed, onLanded] = useReducer((n: number) => n + 1, 0);
+  const failed = useRef(new Set<string>());
   const key = urls.join('|');
+  const art = useMemo(() => {
+    const map = new Map<string, SpriteArt | null>();
+    for (const u of urls) {
+      const cached = u ? cachedArt(u) : null;
+      if (cached !== undefined) map.set(u, cached);
+      else if (failed.current.has(u)) map.set(u, null);
+    }
+    return map;
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [key, landed]);
   useEffect(() => {
     let alive = true;
     for (const u of urls) {
-      if (!u || cache[u]) continue;
-      // Already decoded elsewhere (e.g. preloaded): take it now rather than waiting on a reload.
-      const decoded = DECODED_IMAGES.get(u);
-      if (decoded) {
-        setCache((prev) => (prev[u] ? prev : { ...prev, [u]: decoded }));
-        continue;
-      }
-      const im = new Image();
-      im.onload = (): void => {
-        DECODED_IMAGES.set(u, im);
-        if (!alive) return;
-        setCache((prev) => (prev[u] ? prev : { ...prev, [u]: im }));
-      };
-      im.src = u;
+      if (!u || cachedArt(u)) continue;
+      // Art being pinned is waited for rather than fetched twice.
+      (PINNING.get(u) ?? decodeImage(u)).then(
+        () => {
+          if (alive) onLanded();
+        },
+        () => {
+          failed.current.add(u);
+          if (alive) onLanded();
+        },
+      );
     }
     return () => {
       alive = false;
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [key]);
-  return cache;
+  return art;
 }
 
 // Stable empties, so an omitted list doesn't read as a new scene on every render.
@@ -165,12 +201,14 @@ export function DegradedScene({
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const passRef = useRef<DegradePass | null>(null);
   const prevRoom = useRef<string | null>(null);
+  // The last plate drawn, and the room it belongs to.
+  const lastPlate = useRef<{ roomId: string; plate: SpriteArt } | null>(null);
 
   const urls = useMemo(
     () => [backdrop, ...sprites.map((s) => s.src), ...figures.map((f) => f.src)],
     [backdrop, sprites, figures],
   );
-  const images = useImages(urls);
+  const art = useSceneArt(urls);
 
   // Build + start the engine once.
   useEffect(() => {
@@ -209,10 +247,14 @@ export function DegradedScene({
   useEffect(() => {
     const pass = passRef.current;
     if (!pass) return;
-    const bg = images[backdrop] ?? null;
+    let bg = art.get(backdrop) ?? null;
+    if (bg) lastPlate.current = { roomId, plate: bg };
+    // A plate that changes under the player (the phone rings, an acolyte arrives) before its art has
+    // loaded: the room keeps the plate it has until then, rather than going dark.
+    else if (lastPlate.current?.roomId === roomId) bg = lastPlate.current.plate;
     const engineSprites: EngineSprite[] = sprites
       .map((sp): EngineSprite | null => {
-        const img = images[sp.src];
+        const img = art.get(sp.src);
         return img ? { img, x: sp.x, y: sp.y, w: sp.w, phase: 0 } : null;
       })
       .filter((sp): sp is EngineSprite => sp !== null);
@@ -220,7 +262,7 @@ export function DegradedScene({
     // through the degradation recipe (pixelate / grade / scanlines / grain) at one uniform fidelity.
     const figureSprites: EngineSprite[] = figures
       .map((v): EngineSprite | null => {
-        const img = images[v.src];
+        const img = art.get(v.src);
         return img ? figureToSprite(v, img, figureTint) : null;
       })
       .filter((sp): sp is EngineSprite => sp !== null);
@@ -229,11 +271,12 @@ export function DegradedScene({
       bg,
       sprites: [...engineSprites, ...figureSprites],
       focalVignette,
+      loading: urls.some((u) => !art.has(u)),
     };
     const animate = prevRoom.current !== null && prevRoom.current !== roomId;
     prevRoom.current = roomId;
     pass.setScene(scene, animate);
-  }, [roomId, backdrop, sprites, figures, figureTint, images]);
+  }, [roomId, backdrop, sprites, figures, figureTint, urls, art]);
 
   return (
     <canvas

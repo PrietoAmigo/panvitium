@@ -140,19 +140,20 @@ export function applySpriteTint(d: Uint8ClampedArray, tint: SpriteTint): void {
   }
 }
 
-/** A sprite's art: a decoded image, or a canvas painted ahead of time (the first-descent
+/** Art the engine draws (a backdrop plate or a sprite): an image, a bitmap already decoded to
+    pixels (the rooms' art, see `pinImage`), or a canvas painted ahead of time (the first-descent
     cinematic's pre-baked dissolve frames, which skip an encode/decode round trip per frame). */
-export type SpriteArt = HTMLImageElement | HTMLCanvasElement;
+export type SpriteArt = HTMLImageElement | ImageBitmap | HTMLCanvasElement;
 
 /** The art's pixel size, or null while it has nothing to draw (an image not yet decoded, an empty
     canvas). */
 export function spriteArtSize(art: SpriteArt): { w: number; h: number } | null {
-  if (art instanceof HTMLCanvasElement) {
-    return art.width > 0 && art.height > 0 ? { w: art.width, h: art.height } : null;
+  if (art instanceof HTMLImageElement) {
+    return art.complete && art.naturalWidth > 0
+      ? { w: art.naturalWidth, h: art.naturalHeight }
+      : null;
   }
-  return art.complete && art.naturalWidth > 0
-    ? { w: art.naturalWidth, h: art.naturalHeight }
-    : null;
+  return art.width > 0 && art.height > 0 ? { w: art.width, h: art.height } : null;
 }
 
 /** A diegetic sprite the engine composites into the scene before degrading. */
@@ -277,8 +278,11 @@ const NO_GLOWS: EngineGlowSource = () => [];
 
 /** A composed scene: one backdrop plate + any sprites. */
 export interface EngineScene {
-  bg: HTMLImageElement | null;
+  bg: SpriteArt | null;
   sprites: EngineSprite[];
+  /** Some of the scene's art is still loading: a closed room-change curtain stays closed on it
+      until the scene is sent again without this, rather than opening on a half-drawn room. */
+  loading?: boolean;
   /** Focal-vignette ink alpha (0..1): darkens the room edges so a bound figure reads as the light
       source. Drawn between the backdrop and the sprites, BEFORE the pass — so it degrades too. */
   focalVignette?: number;
@@ -465,7 +469,8 @@ export class DegradePass {
   /**
    * Swap the composed scene. When `animate` is true and a scene is already
    * showing, the current room fades out to black, the scene swaps at full
-   * black, then fades back in — the room-change curtain.
+   * black, then fades back in — the room-change curtain. It stays at full black
+   * while the scene it is to reveal is still `loading`.
    */
   setScene(scene: EngineScene, animate: boolean): void {
     if (animate && this.scene.bg) {
@@ -568,7 +573,7 @@ export class DegradePass {
     withSprites: boolean,
   ): void {
     ctx.clearRect(0, 0, w, h);
-    if (scene.bg && scene.bg.complete && scene.bg.naturalWidth) {
+    if (scene.bg && spriteArtSize(scene.bg)) {
       ctx.drawImage(scene.bg, 0, 0, w, h);
     } else {
       ctx.fillStyle = '#0a0807';
@@ -908,11 +913,13 @@ export class DegradePass {
       this._fade += dt * FADE_RATE;
       if (this._fade >= 1) {
         this._fade = 1;
-        if (this._pending) {
-          this.scene = this._pending;
-          this._pending = null;
+        if (!this._pending?.loading) {
+          if (this._pending) {
+            this.scene = this._pending;
+            this._pending = null;
+          }
+          this._phase = 'in';
         }
-        this._phase = 'in';
       }
     } else if (this._phase === 'in') {
       this._fade -= dt * FADE_RATE;
