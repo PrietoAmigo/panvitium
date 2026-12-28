@@ -103,26 +103,34 @@ describe("emails — Reuben's final warning", () => {
     return { ...s, devotion };
   }
 
-  it('follows his third letter by 39 minutes, with no Sin level of its own', () => {
-    expect(totalSinLevel(atThird())).toBe(21);
-    const armed = deliverEmails(atThird(), 0).state;
-    expect(armed.lifetime.emailArmedAt['reuben-4']).toBeUndefined();
-    const third = deliverEmails(armed, 39 * MIN);
+  /** His third letter received, with `souls` ever taken. */
+  function afterThird(souls: number): GameState {
+    const third = deliverEmails(deliverEmails(atThird(), 0).state, 39 * MIN);
     expect(third.delivered).toContain('reuben-3');
-    const waiting = deliverEmails(third.state, 40 * MIN).state;
-    expect(deliverEmails(waiting, 78 * MIN).delivered).not.toContain('reuben-4');
-    expect(deliverEmails(waiting, 79 * MIN).delivered).toContain('reuben-4');
+    return { ...third.state, totalSoulsObtained: bn(souls) };
+  }
+
+  it('comes 39 minutes after a billion souls, with no Sin level of its own', () => {
+    expect(totalSinLevel(atThird())).toBe(21);
+    const short = deliverEmails(afterThird(1e9 - 1), 40 * MIN).state;
+    expect(short.lifetime.emailArmedAt['reuben-4']).toBeUndefined();
+    const rich: GameState = { ...short, totalSoulsObtained: bn(1e9) };
+    const waiting = deliverEmails(rich, 100 * MIN).state;
+    expect(deliverEmails(waiting, 138 * MIN).delivered).not.toContain('reuben-4');
+    expect(deliverEmails(waiting, 139 * MIN).delivered).toContain('reuben-4');
   });
 
-  it('never comes before the third, nor once he is dead or a billion souls are taken', () => {
-    const fresh = deliverEmails(createInitialState('seed', 0), 0).state;
-    expect(deliverEmails(fresh, 600 * MIN).state.lifetime.emailArmedAt['reuben-4']).toBeUndefined();
-    const third = deliverEmails(deliverEmails(atThird(), 0).state, 39 * MIN).state;
-    const waiting = deliverEmails(third, 40 * MIN).state;
+  it('never comes once he is dead', () => {
+    const waiting = deliverEmails(afterThird(2e9), 40 * MIN).state;
     const dead: GameState = { ...waiting, flagReubenDead: true };
-    expect(deliverEmails(dead, 90 * MIN).delivered).not.toContain('reuben-4');
-    const rich: GameState = { ...waiting, totalSoulsObtained: bn(1e9) };
-    expect(deliverEmails(rich, 90 * MIN).delivered).not.toContain('reuben-4');
+    expect(deliverEmails(dead, 600 * MIN).delivered).not.toContain('reuben-4');
+  });
+
+  it('waits for his third letter when a hoard passes a billion souls first', () => {
+    const hoard: GameState = { ...createInitialState('seed', 0), totalSoulsObtained: bn(2e9) };
+    const later = deliverEmails(deliverEmails(hoard, 0).state, 600 * MIN);
+    expect(later.delivered).not.toContain('reuben-4');
+    expect(later.state.lifetime.emailArmedAt['reuben-4']).toBeUndefined();
   });
 });
 

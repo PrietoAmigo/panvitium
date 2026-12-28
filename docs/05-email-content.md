@@ -678,8 +678,9 @@ built. None carry mechanical effects unless stated.
   > me head one more night, God keep the three of us.
   > Reuben
 - **Answers:** none.
-- **Trigger:** 39 minutes after Reuben Marsh #3 arrives, while `totalSoulsObtained < 1,000,000,000`
-  and `flagReubenDead = 0`. No Sin-level requirement of its own.
+- **Trigger:** 39 minutes after `totalSoulsObtained >= 1,000,000,000`, while `flagReubenDead = 0` and
+  once Reuben Marsh #3 has arrived (a hoard can pass a billion souls before it does; the 39 minutes
+  then run from its arrival). No Sin-level requirement of its own.
 - *Author note: the first letters of the sentences spell **WAKE UP**, the one sanctioned and
   deniable brush at the fourth wall (he could mean himself). The content states the obsidian gnawing,
   the eight Princes, and the ninth that is the player (Semet), all on the surface, never confirmed.*

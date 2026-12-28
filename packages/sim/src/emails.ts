@@ -104,7 +104,7 @@ const NEWSLETTER_WINDOW: readonly [number, number] = [1 * MIN, 10 * MIN];
  * (Fausto) and 5/15/25/35 (Reuben), assuming a higher Sin cap; the live MAX_SIN_LEVEL is 4, so the
  * eight Cardinal Sins sum to at most 32. We rescale the ladders to fit that ceiling while preserving
  * the staging (each beat strictly later than the last, the finale near — not beyond — the cap).
- * Reuben's last letter has no gate of its own: it follows his third.
+ * Reuben's last letter has no Sin gate: it keys to a billion souls.
  */
 const FAUSTO_SIN_GATE = { one: 10, two: 18, three: 25, four: 31 } as const;
 const REUBEN_SIN_GATE = { one: 5, two: 13, three: 21 } as const;
@@ -258,9 +258,11 @@ export const EMAIL_DEFS: readonly EmailDef[] = [
     delaySeconds: 39 * MIN,
   },
   {
-    // His final warning: no Sin-level gate, only his third letter before it, so it stays the last.
+    // His final warning: a billion souls taken, and he is still alive. That tally does not by itself
+    // mean his third letter has come (it keys to souls OFFERED, and a hoard offers none), so that is
+    // checked too: this one stays the last.
     id: 'reuben-4',
-    eligible: (s) => received(s, 'reuben-3') && !soulsAtLeast(s, 1e9) && !reubenDead(s),
+    eligible: (s) => soulsAtLeast(s, 1e9) && !reubenDead(s) && received(s, 'reuben-3'),
     delaySeconds: 39 * MIN,
   },
 ];
