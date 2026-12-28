@@ -94,6 +94,69 @@ describe('emails — timed triggers', () => {
   });
 });
 
+describe("emails — Reuben's final warning", () => {
+  /** Total Sin level 21, the gate of his third letter: well short of the old 28. */
+  function atThird(): GameState {
+    const s = withAllSins(createInitialState('seed', 0), 2); // 16
+    const devotion = { ...s.devotion };
+    for (const sin of SINS.slice(0, 5)) devotion[sin] = devotionForLevel(3);
+    return { ...s, devotion };
+  }
+
+  /** His third letter received, with `souls` ever taken. */
+  function afterThird(souls: number): GameState {
+    const third = deliverEmails(deliverEmails(atThird(), 0).state, 39 * MIN);
+    expect(third.delivered).toContain('reuben-3');
+    return { ...third.state, totalSoulsObtained: bn(souls) };
+  }
+
+  it('comes 39 minutes after a billion souls, with no Sin level of its own', () => {
+    expect(totalSinLevel(atThird())).toBe(21);
+    const short = deliverEmails(afterThird(1e9 - 1), 40 * MIN).state;
+    expect(short.lifetime.emailArmedAt['reuben-4']).toBeUndefined();
+    const rich: GameState = { ...short, totalSoulsObtained: bn(1e9) };
+    const waiting = deliverEmails(rich, 100 * MIN).state;
+    expect(deliverEmails(waiting, 138 * MIN).delivered).not.toContain('reuben-4');
+    expect(deliverEmails(waiting, 139 * MIN).delivered).toContain('reuben-4');
+  });
+
+  it('never comes once he is dead', () => {
+    const waiting = deliverEmails(afterThird(2e9), 40 * MIN).state;
+    const dead: GameState = { ...waiting, flagReubenDead: true };
+    expect(deliverEmails(dead, 600 * MIN).delivered).not.toContain('reuben-4');
+  });
+
+  /** A delivery pass at `now`, with the save's clock there too (as `tick` runs it). */
+  const passAt = (s: GameState, now: number): ReturnType<typeof deliverEmails> =>
+    deliverEmails({ ...s, lastTickAt: now }, now);
+
+  it("comes before Fausto's knock, which follows it by seven minutes", () => {
+    for (const mad of [false, true]) {
+      const rich: GameState = { ...afterThird(2e9), flagFatherMad: mad };
+      const waiting = passAt(rich, 40 * MIN);
+      expect(waiting.delivered).not.toContain('fausto-5'); // a billion alone no longer brings him
+      const warned = passAt(waiting.state, 79 * MIN);
+      expect(warned.delivered).toContain('reuben-4');
+      expect(warned.delivered).not.toContain('fausto-5');
+      expect(passAt(warned.state, 86 * MIN - 1).delivered).not.toContain('fausto-5');
+      expect(passAt(warned.state, 86 * MIN).delivered).toContain('fausto-5');
+    }
+  });
+
+  it('with him dead, the mad priest alone brings the knock, and nobody else does', () => {
+    const dead: GameState = { ...afterThird(2e9), flagReubenDead: true };
+    expect(passAt(dead, 600 * MIN).delivered).not.toContain('fausto-5');
+    expect(passAt({ ...dead, flagFatherMad: true }, 40 * MIN).delivered).toContain('fausto-5');
+  });
+
+  it('waits for his third letter when a hoard passes a billion souls first', () => {
+    const hoard: GameState = { ...createInitialState('seed', 0), totalSoulsObtained: bn(2e9) };
+    const later = deliverEmails(deliverEmails(hoard, 0).state, 600 * MIN);
+    expect(later.delivered).not.toContain('reuben-4');
+    expect(later.state.lifetime.emailArmedAt['reuben-4']).toBeUndefined();
+  });
+});
+
 describe('emails — the moment a letter is earned (triggered)', () => {
   it('reports a timed email on the pass it arms, never on its later delivery', () => {
     const base = createInitialState('seed', 1_000_000);
@@ -111,7 +174,13 @@ describe('emails — the moment a letter is earned (triggered)', () => {
 
   it('reports an immediate email on the pass it delivers (Fausto #5), once', () => {
     const base = createInitialState('seed', 0);
-    const rich: GameState = { ...base, totalSoulsObtained: bn(2e9) };
+    // Reuben dead and the priest mad: the knock waits on no warning.
+    const rich: GameState = {
+      ...base,
+      totalSoulsObtained: bn(2e9),
+      flagReubenDead: true,
+      flagFatherMad: true,
+    };
     const r1 = deliverEmails(rich, 1);
     expect(r1.delivered).toContain('fausto-5');
     expect(r1.triggered).toContain('fausto-5');

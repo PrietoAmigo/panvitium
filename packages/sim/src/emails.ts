@@ -67,6 +67,14 @@ const soulsAtLeast = (state: GameState, threshold: number): boolean =>
   gte(state.totalSoulsObtained, bn(threshold));
 
 const fatherMad = (state: GameState): boolean => state.flagFatherMad === true;
+/** True once an email has arrived (a deleted one still counts: it was received). */
+const received = (state: GameState, id: string): boolean =>
+  state.lifetime.inbox.some((e) => e.id === id);
+/** True once an email arrived at least `seconds` ago, by the save's clock. */
+const receivedSince = (state: GameState, id: string, seconds: number): boolean =>
+  state.lifetime.inbox.some(
+    (e) => e.id === id && state.lastTickAt >= e.receivedAt + seconds * 1000,
+  );
 const reubenDead = (state: GameState): boolean => state.flagReubenDead === true;
 const fcThreatSent = (state: GameState): boolean => state.lifetime.flagFCThreatSent === true;
 
@@ -101,9 +109,10 @@ const NEWSLETTER_WINDOW: readonly [number, number] = [1 * MIN, 10 * MIN];
  * (Fausto) and 5/15/25/35 (Reuben), assuming a higher Sin cap; the live MAX_SIN_LEVEL is 4, so the
  * eight Cardinal Sins sum to at most 32. We rescale the ladders to fit that ceiling while preserving
  * the staging (each beat strictly later than the last, the finale near — not beyond — the cap).
+ * Reuben's last letter has no Sin gate: it keys to a billion souls.
  */
 const FAUSTO_SIN_GATE = { one: 10, two: 18, three: 25, four: 31 } as const;
-const REUBEN_SIN_GATE = { one: 5, two: 13, three: 21, four: 28 } as const;
+const REUBEN_SIN_GATE = { one: 5, two: 13, three: 21 } as const;
 
 /**
  * The authored email catalog (05). Ordered roughly by the arc — household, world newsletters, the
@@ -233,8 +242,13 @@ export const EMAIL_DEFS: readonly EmailDef[] = [
     delaySeconds: 7 * MIN,
   },
   {
+    // The knock. While Reuben lives it follows his final warning ("I wrote off to the other fella to
+    // come and stop you"), seven minutes on; with him dead no warning comes, and the mad priest is
+    // enough to bring Fausto the moment the billion is reached.
     id: 'fausto-5',
-    eligible: (s) => soulsAtLeast(s, 1e9) && (fatherMad(s) || !reubenDead(s)),
+    eligible: (s) =>
+      soulsAtLeast(s, 1e9) &&
+      (reubenDead(s) ? fatherMad(s) : receivedSince(s, 'reuben-4', 7 * MIN)),
   },
 
   // ── The madman — Reuben Marsh ──
@@ -254,9 +268,11 @@ export const EMAIL_DEFS: readonly EmailDef[] = [
     delaySeconds: 39 * MIN,
   },
   {
+    // His final warning: a billion souls taken, and he is still alive. That tally does not by itself
+    // mean his third letter has come (it keys to souls OFFERED, and a hoard offers none), so that is
+    // checked too: this one stays the last.
     id: 'reuben-4',
-    eligible: (s) =>
-      totalSinLevel(s) >= REUBEN_SIN_GATE.four && !soulsAtLeast(s, 1e9) && !reubenDead(s),
+    eligible: (s) => soulsAtLeast(s, 1e9) && !reubenDead(s) && received(s, 'reuben-3'),
     delaySeconds: 39 * MIN,
   },
 ];
