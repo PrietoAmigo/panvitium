@@ -678,8 +678,8 @@ built. None carry mechanical effects unless stated.
   > me head one more night, God keep the three of us.
   > Reuben
 - **Answers:** none.
-- **Trigger:** 39 minutes after `totalSinLevel >= 35`, while `totalSoulsObtained <= 1,000,000,000`
-  and `flagReubenDead = 0`.
+- **Trigger:** 39 minutes after Reuben Marsh #3 arrives, while `totalSoulsObtained < 1,000,000,000`
+  and `flagReubenDead = 0`. No Sin-level requirement of its own.
 - *Author note: the first letters of the sentences spell **WAKE UP**, the one sanctioned and
   deniable brush at the fourth wall (he could mean himself). The content states the obsidian gnawing,
   the eight Princes, and the ninth that is the player (Semet), all on the surface, never confirmed.*

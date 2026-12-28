@@ -94,6 +94,38 @@ describe('emails — timed triggers', () => {
   });
 });
 
+describe("emails — Reuben's final warning", () => {
+  /** Total Sin level 21, the gate of his third letter: well short of the old 28. */
+  function atThird(): GameState {
+    const s = withAllSins(createInitialState('seed', 0), 2); // 16
+    const devotion = { ...s.devotion };
+    for (const sin of SINS.slice(0, 5)) devotion[sin] = devotionForLevel(3);
+    return { ...s, devotion };
+  }
+
+  it('follows his third letter by 39 minutes, with no Sin level of its own', () => {
+    expect(totalSinLevel(atThird())).toBe(21);
+    const armed = deliverEmails(atThird(), 0).state;
+    expect(armed.lifetime.emailArmedAt['reuben-4']).toBeUndefined();
+    const third = deliverEmails(armed, 39 * MIN);
+    expect(third.delivered).toContain('reuben-3');
+    const waiting = deliverEmails(third.state, 40 * MIN).state;
+    expect(deliverEmails(waiting, 78 * MIN).delivered).not.toContain('reuben-4');
+    expect(deliverEmails(waiting, 79 * MIN).delivered).toContain('reuben-4');
+  });
+
+  it('never comes before the third, nor once he is dead or a billion souls are taken', () => {
+    const fresh = deliverEmails(createInitialState('seed', 0), 0).state;
+    expect(deliverEmails(fresh, 600 * MIN).state.lifetime.emailArmedAt['reuben-4']).toBeUndefined();
+    const third = deliverEmails(deliverEmails(atThird(), 0).state, 39 * MIN).state;
+    const waiting = deliverEmails(third, 40 * MIN).state;
+    const dead: GameState = { ...waiting, flagReubenDead: true };
+    expect(deliverEmails(dead, 90 * MIN).delivered).not.toContain('reuben-4');
+    const rich: GameState = { ...waiting, totalSoulsObtained: bn(1e9) };
+    expect(deliverEmails(rich, 90 * MIN).delivered).not.toContain('reuben-4');
+  });
+});
+
 describe('emails — the moment a letter is earned (triggered)', () => {
   it('reports a timed email on the pass it arms, never on its later delivery', () => {
     const base = createInitialState('seed', 1_000_000);

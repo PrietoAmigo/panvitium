@@ -67,6 +67,9 @@ const soulsAtLeast = (state: GameState, threshold: number): boolean =>
   gte(state.totalSoulsObtained, bn(threshold));
 
 const fatherMad = (state: GameState): boolean => state.flagFatherMad === true;
+/** True once an email has arrived (a deleted one still counts: it was received). */
+const received = (state: GameState, id: string): boolean =>
+  state.lifetime.inbox.some((e) => e.id === id);
 const reubenDead = (state: GameState): boolean => state.flagReubenDead === true;
 const fcThreatSent = (state: GameState): boolean => state.lifetime.flagFCThreatSent === true;
 
@@ -101,9 +104,10 @@ const NEWSLETTER_WINDOW: readonly [number, number] = [1 * MIN, 10 * MIN];
  * (Fausto) and 5/15/25/35 (Reuben), assuming a higher Sin cap; the live MAX_SIN_LEVEL is 4, so the
  * eight Cardinal Sins sum to at most 32. We rescale the ladders to fit that ceiling while preserving
  * the staging (each beat strictly later than the last, the finale near — not beyond — the cap).
+ * Reuben's last letter has no gate of its own: it follows his third.
  */
 const FAUSTO_SIN_GATE = { one: 10, two: 18, three: 25, four: 31 } as const;
-const REUBEN_SIN_GATE = { one: 5, two: 13, three: 21, four: 28 } as const;
+const REUBEN_SIN_GATE = { one: 5, two: 13, three: 21 } as const;
 
 /**
  * The authored email catalog (05). Ordered roughly by the arc — household, world newsletters, the
@@ -254,9 +258,9 @@ export const EMAIL_DEFS: readonly EmailDef[] = [
     delaySeconds: 39 * MIN,
   },
   {
+    // His final warning: no Sin-level gate, only his third letter before it, so it stays the last.
     id: 'reuben-4',
-    eligible: (s) =>
-      totalSinLevel(s) >= REUBEN_SIN_GATE.four && !soulsAtLeast(s, 1e9) && !reubenDead(s),
+    eligible: (s) => received(s, 'reuben-3') && !soulsAtLeast(s, 1e9) && !reubenDead(s),
     delaySeconds: 39 * MIN,
   },
 ];
