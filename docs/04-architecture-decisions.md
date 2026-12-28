@@ -1462,7 +1462,7 @@ from Katabasis at once.
 - **The Semet screen rises.** The pour that crosses the threshold leaves the Court clear; a beat
   later (1.2 s, then a 1.4 s fade) the Semet screen (Semet, *Peccatum Æternum*, the runtime) rises
   over it, with the hell floor withdrawn. Its one control is *Accept* (`strings.eternal.accept`),
-  which starts the Anabasis at once; the rise commits after its hold as any other. The "You Rise"
+  which rises at once, as any other rise does (it commits, then the Anabasis plays: ADR-043). The "You Rise"
   recap does not mention the naming (its "The Ninth: Named" line is removed [2026-10-27], player
   request). A descent reopened after the naming resumes on the Semet screen.
 
@@ -1493,7 +1493,7 @@ while Ira's levels did nothing at all since *Decimatio* retired.
 - **The cap is Ira's level.** `maxAcolytes(state) = sinLevel(devotion.ira)`: none at a fresh game,
   one at Ira I (180 Ira Devotion), four at Ira IV. Devotion offered to the other Sins grants none.
   Recruitment is unchanged: automatic, free, immediate, on the tick; the list clears at Katabasis
-  and is re-recruited on the next tick, since Devotion persists.
+  and is re-recruited at once (in the commit itself [2026-12-28]), since Devotion persists.
 - **No modifier.** The grant is a count, not a multiplier, so it lives in `acolytes.ts`, not in
   `computeModifiers` (ADR-022); the Retribution skill still lifts invocation efficiency alone.
 - **A surplus is dismissed.** `autoRecruitAcolytes` brings the list *to* the cap rather than only
@@ -1530,10 +1530,16 @@ click.
 
 **Decision.**
 
-- **The recap is removed.** The Anabasis' hold commits the lifetime (`confirmKatabasis`) and the
-  flow closes at once: the player is back in the room, the live tick running from the risen clock.
+- **The recap is removed.** The flow closes as the Anabasis' hold ends: the player is back in the
+  room, the live tick running from the risen clock.
+- **The Katabasis ends at the rise** [2026-12-28, player request]. "Fall upwards" (or Semet's
+  *Accept*) commits and saves the lifetime (`confirmKatabasis`), and only then does the Anabasis play
+  (`katabasisPhase: 'anabasis'`), so the light comes back into the room of the new lifetime, its
+  acolytes included. It used to commit after the hold, relighting the old room and swapping its plate
+  on landing. The live tick waits for the landing (`landAnabasis`); a reload mid-Anabasis opens in
+  the room, already risen.
 - The store's `recap` phase, its `recap` field and `closeRecap` go; `KatabasisPhase` is `'menu' |
-  null`. The recap's view, its CSS (`.recap*` in both stylesheets) and its strings (`recapTitle`,
+  'anabasis' | null`. The recap's view, its CSS (`.recap*` in both stylesheets) and its strings (`recapTitle`,
   with the already orphaned `soulsCarried` / `goldKept` / `reprobatesKept` / `maleficiaKept` /
   `maleficiaLost` / `rise`) are deleted.
 

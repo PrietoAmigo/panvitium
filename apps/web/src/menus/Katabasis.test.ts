@@ -6,8 +6,9 @@
  * read-only Ledger (Cardinal-Sin standing + bound-sigil effects), whose way back returns to the
  * room; left alone, the sigil fades away. The first commit of a playthrough made with no souls in
  * hand plays the empty-handed warning instead of descending; the first commit that does descend
- * plays the first-descent cinematic, whose hand-off begins the descent. The Anabasis commits the
- * lifetime and lands straight back in the room: there is no recap screen (ADR-043).
+ * plays the first-descent cinematic, whose hand-off begins the descent. The rise commits the
+ * lifetime, then the Anabasis plays over the new one's room and lands straight in it: there is no
+ * recap screen (ADR-043).
  * Once every Prince is mastered the ended scene is the feeding screen (the "Red Cloud" handoff): no
  * statue opens, and holding the obelisk thins the cloud; the pour that crosses the threshold raises
  * the Semet screen, whose Accept rises at once through Anabasis. Before that, a statue raises no
@@ -19,7 +20,14 @@ import { describe, it, expect, afterEach, beforeEach, vi } from 'vitest';
 import { act, createElement, type FunctionComponent } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
 import { strings } from '@panvitium/shared';
-import { bn, ETERNAL_SIN_THRESHOLD, SINS, type GameState, type Sin } from '@panvitium/sim';
+import {
+  bn,
+  devotionForLevel,
+  ETERNAL_SIN_THRESHOLD,
+  SINS,
+  type GameState,
+  type Sin,
+} from '@panvitium/sim';
 import { useGameStore } from '../store/gameStore.js';
 import { KatabasisModal } from '../ui/KatabasisModal.js';
 import { App } from '../App.js';
@@ -40,6 +48,7 @@ import {
 } from './Katabasis.js';
 import { KATABASIS_MUSIC_VOLUME } from './katabasisMusic.js';
 import { boonLabel } from './katabasisShared.js';
+import { altarPlateForAcolytes } from './degrade.data.js';
 import type { DegradedSceneProps } from './types.js';
 
 // The room's canvas pass needs a real 2D context (none under jsdom): stub it, keeping the props the
@@ -144,6 +153,7 @@ describe('Katabasis flow — orchestrator', () => {
     render();
     expect(container!.querySelector('.katabasis-flow')).not.toBeNull();
     act(() => store().confirmKatabasis());
+    act(() => store().landAnabasis());
     expect(store().katabasisPhase).toBeNull();
     expect((store().state as GameState).inKatabasis).not.toBe(true);
     // Nothing of the flow is left on screen: no recap, no Acknowledge.
@@ -255,10 +265,10 @@ describe('Katabasis flow — orchestrator', () => {
       expect(container!.querySelector('.floor')).toBeNull();
       expect(container!.textContent).not.toContain('Iam pridem');
       click('Accept');
-      // Accept rises at once: the Anabasis, then the commit after its hold.
+      // Accept rises at once: the lifetime is committed, and the Anabasis plays.
       expect(container!.querySelector('.transit')?.getAttribute('data-dir')).toBe('up');
       expect(container!.querySelector('.transit-word')?.textContent).toBe('Anabasis');
-      expect(store().katabasisPhase).toBe('menu');
+      expect(store().katabasisPhase).toBe('anabasis');
       act(() => {
         vi.advanceTimersByTime(TRANSIT_HOLD_MS);
       });
@@ -370,7 +380,7 @@ describe('Katabasis flow — orchestrator', () => {
     }
   });
 
-  it('rises through Anabasis over "Auctus ex imis", committing after exactly 5 s, unskippable', () => {
+  it('rises through Anabasis over "Auctus ex imis", committing at the click, landing after exactly 5 s, unskippable', () => {
     vi.useFakeTimers();
     try {
       act(() => store().beginKatabasis());
@@ -399,9 +409,10 @@ describe('Katabasis flow — orchestrator', () => {
       act(() => {
         vi.advanceTimersByTime(TRANSIT_HOLD_MS - 1);
       });
-      // Still on the way up: the lifetime is not yet committed.
-      expect(store().katabasisPhase).toBe('menu');
-      expect((store().state as GameState).inKatabasis).toBe(true);
+      // Still on the way up, though the Katabasis ended (and was committed, once) at the click.
+      expect(store().katabasisPhase).toBe('anabasis');
+      expect((store().state as GameState).inKatabasis).not.toBe(true);
+      expect((store().state as GameState).katabasisCount).toBe(1);
       act(() => {
         vi.advanceTimersByTime(1);
       });
@@ -409,6 +420,36 @@ describe('Katabasis flow — orchestrator', () => {
       expect(store().katabasisPhase).toBeNull();
       expect((store().state as GameState).inKatabasis).not.toBe(true);
       expect(container!.querySelector('.katabasis-flow')).toBeNull();
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it('the Anabasis plays over the Altar Room of the new lifetime, its acolytes already there', () => {
+    vi.useFakeTimers();
+    try {
+      const s = store().state as GameState;
+      patch({ devotion: { ...s.devotion, ira: bn(devotionForLevel(1)) }, souls: bn(5) });
+      act(() => store().advance(0.1));
+      act(() => store().beginKatabasis());
+      render(App);
+      act(() => {
+        vi.advanceTimersByTime(TRANSIT_HOLD_MS);
+      });
+      expect(scene.last?.backdrop).toBe(altarPlateForAcolytes(1));
+      // Ira is raised down there; the room above is still the old lifetime's.
+      act(() => patch({ devotion: { ...s.devotion, ira: bn(devotionForLevel(3)) } }));
+      expect(scene.last?.backdrop).toBe(altarPlateForAcolytes(1));
+      click(/^Fall upwards/);
+      click(/^Fall upwards/);
+      // From the click itself, not from the landing.
+      expect(container!.querySelector('.transit')?.getAttribute('data-dir')).toBe('up');
+      expect(scene.last?.backdrop).toBe(altarPlateForAcolytes(3));
+      act(() => {
+        vi.advanceTimersByTime(TRANSIT_HOLD_MS);
+      });
+      expect(container!.querySelector('.transit')).toBeNull();
+      expect(scene.last?.backdrop).toBe(altarPlateForAcolytes(3));
     } finally {
       vi.useRealTimers();
     }
@@ -470,7 +511,7 @@ describe('Katabasis flow — orchestrator', () => {
         vi.advanceTimersByTime(TRANSIT_HOLD_MS / 2 - 1);
       });
       // ...all but silent as the room returns...
-      expect(store().katabasisPhase).toBe('menu');
+      expect(store().katabasisPhase).toBe('anabasis');
       expect(score().volume).toBeLessThan(KATABASIS_MUSIC_VOLUME * 0.001);
       pause.mockClear();
       act(() => {
@@ -1103,6 +1144,7 @@ describe('The altar sigil (the Katabasis trigger in the Altar Room)', () => {
       });
       // Rise into the next lifetime, straight back in the Altar Room.
       act(() => store().confirmKatabasis());
+      act(() => store().landAnabasis());
       expect((store().state as GameState).katabasisCount).toBe(1);
       patch({ souls: bn(5) });
       click('The Altar');

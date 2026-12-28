@@ -97,8 +97,12 @@ export const SEARCH_LOG_CAP = 3;
 /** The rites the Indagatio menu's log records. */
 const SEARCH_LOG_ACTIONS: ReadonlySet<string> = new Set(['indagatio', 'emptio']);
 
-/** Which Katabasis screen is showing: the flow (the Ledger or the descent), or neither. */
-export type KatabasisPhase = 'menu' | null;
+/**
+ * Where the Katabasis flow stands: `menu` while it is open (the Ledger or the descent), `anabasis`
+ * once the player has risen (the lifetime is already committed; the ascent is playing over the new
+ * one's room), or closed.
+ */
+export type KatabasisPhase = 'menu' | 'anabasis' | null;
 
 /**
  * How the Katabasis flow was entered from the Altar Room, read once as the flow mounts: the altar
@@ -342,8 +346,13 @@ interface GameStore {
    * reveal threshold names Semet (derived, `eternalSinRevealed`); no screen of its own (ADR-040).
    */
   offerEternal: (amount: BigNum | number) => void;
-  /** Commit the descent: reset the lifetime (clock risen to now) and return to the room. */
+  /**
+   * Rise: the Katabasis ends here. Resets the lifetime, saves it, and hands over to the Anabasis
+   * (phase `anabasis`), which plays over the new lifetime's room. The live tick waits for the landing.
+   */
   confirmKatabasis: () => void;
+  /** The Anabasis has played: close the flow on the room and let the new lifetime run from now. */
+  landAnabasis: () => void;
   /** Close the Katabasis menu without descending. */
   closeKatabasis: () => void;
   /** Persist the current state to localStorage, bumping the save version. */
@@ -501,7 +510,9 @@ export const useGameStore = create<GameStore>((set, get) => ({
     // accrues (no suicides, no interest, no soul minting); the RAF accumulator drains harmlessly
     // through these no-op calls, so there is no catch-up burst when the screen closes.
     const phase = get().katabasisPhase;
-    const suspended = (phase === 'menu' && current.inKatabasis === true) || get().titleOpen;
+    // So does the Anabasis: the new lifetime is committed, but it starts when the player lands in it.
+    const suspended =
+      (phase === 'menu' && current.inKatabasis === true) || phase === 'anabasis' || get().titleOpen;
     if (suspended) return;
     const { state, events, notices, achievementsUnlocked, emailsDelivered, emailsTriggered } = tick(
       current,
@@ -757,12 +768,12 @@ export const useGameStore = create<GameStore>((set, get) => ({
     const current = get().state;
     if (!current) return;
     // Rise the new lifetime's clock to wall-clock NOW (not the descent-frozen `lastTickAt`): the
-    // committed descent was a freeze, so its duration is intentionally lost. The Anabasis lands
-    // straight back in the room (ADR-043): the live tick resumes from this clock on the next frame.
+    // committed descent was a freeze, so its duration is intentionally lost. The room beneath the
+    // flow is the new lifetime's from here, so it is what the Anabasis brings the light back into.
     const { state } = commitKatabasis(current, Date.now());
     set({
       state,
-      katabasisPhase: null,
+      katabasisPhase: 'anabasis',
       katabasisEntry: null,
       log: [],
       searchLog: [],
@@ -770,6 +781,15 @@ export const useGameStore = create<GameStore>((set, get) => ({
       notice: null,
     });
     get().persist();
+  },
+  landAnabasis: () => {
+    const { state, katabasisPhase } = get();
+    if (!state || katabasisPhase !== 'anabasis') return;
+    // Straight back in the room (ADR-043): the live tick resumes from this clock on the next frame.
+    set({
+      state: { ...state, lastTickAt: Math.max(state.lastTickAt, Date.now()) },
+      katabasisPhase: null,
+    });
   },
 
   openKatabasis: () => set({ katabasisPhase: 'menu', katabasisEntry: 'ledger', notice: null }),
