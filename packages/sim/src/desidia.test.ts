@@ -27,11 +27,11 @@ describe('desidiaMax — base 120, doubled per Acedia tier (ADR-033)', () => {
   });
 });
 
-describe('grantDesidiaForOffline — 0.2 per minute, clamped (ADR-033)', () => {
-  it('grants 0.2/min and caps at the (Acedia-scaled) maximum', () => {
+describe('grantDesidiaForOffline — 1 per minute, clamped (ADR-033)', () => {
+  it('grants 1/min and caps at the (Acedia-scaled) maximum', () => {
     const s = fresh();
-    // 10 minutes away = 600 s → 600 × 0.2/60 = 2 desidia.
-    expect(grantDesidiaForOffline(s, 600).desidia).toBeCloseTo(2, 6);
+    // 10 minutes away = 600 s → 600 × 1/60 = 10 desidia.
+    expect(grantDesidiaForOffline(s, 600).desidia).toBeCloseTo(10, 6);
     // An enormous span saturates at the cap (120 base).
     expect(grantDesidiaForOffline(s, 1e9).desidia).toBe(120);
     // Acedia raises the ceiling the grant clamps to.

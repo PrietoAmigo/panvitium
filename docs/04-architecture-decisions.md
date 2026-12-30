@@ -1060,7 +1060,9 @@ ADR builds that system and gives Acedia and the Lemure invocation a purpose agai
 **Decision.**
 
 - **Desidia** is a top-level, permanent `number` (bounded, so not a BigNum — ADR-005). It is
-  granted only on resume: `DESIDIA_PER_SECOND (0.2/60) × secondsAway`, clamped to `desidiaMax`.
+  granted only on resume: `DESIDIA_PER_SECOND (1/60) × secondsAway`, clamped to `desidiaMax`.
+  (Originally 0.2 per minute; raised fivefold to 1 per minute on 2026-12-30. Offline only: what
+  invocations generate during live play has its own rates.)
   It is **top-level and carries across Katabasis** (like Devotion): real-world time away is not a
   per-lifetime quantity, and its cap scales with the persistent Acedia total, so a per-lifetime reset
   would make offline accrual pointless for anyone who descends. `desidiaMax = 120 × 2^(Acedia

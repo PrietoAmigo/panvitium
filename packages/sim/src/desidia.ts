@@ -20,8 +20,8 @@ import { type GameState } from './state.js';
 /** Base desidia cap before Acedia tiers double it (design: 120). */
 export const DESIDIA_BASE_MAX = 120;
 
-/** Desidia gained per second offline: 0.2 per minute (design). */
-export const DESIDIA_PER_SECOND = 0.2 / 60;
+/** Desidia gained per second offline: 1 per minute (design; fivefold the original 0.2). */
+export const DESIDIA_PER_SECOND = 1 / 60;
 
 /** Base desidia drained per second while Desidia is active (design: 1/s; modified by effects). */
 export const DESIDIA_BASE_COST_PER_SECOND = 1;
