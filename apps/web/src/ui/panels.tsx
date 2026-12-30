@@ -31,6 +31,7 @@ import {
   thesaurusRecoveryFraction,
   vestingPerSecond,
   assignedCount,
+  idleAcolyteCount,
   isDelegatable,
   isAutoRepeatable,
   isAutoRepeating,
@@ -116,7 +117,7 @@ function AcolyteControls({ actionId }: { actionId: string }): ReactElement | nul
   const delegatable = isDelegatable(state, actionId);
   const total = state.lifetime.acolytes.length;
   const assigned = assignedCount(state, actionId);
-  const idle = total - assigned;
+  const idle = idleAcolyteCount(state);
   const noAcolytes = delegatable && total === 0;
   const locked = !delegatable;
   const line = locked

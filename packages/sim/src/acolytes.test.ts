@@ -7,6 +7,7 @@
  *   - assignAcolyteToAction takes the LOWEST-id idle acolyte and starts its timer
  *   - unassignAcolyteFromAction takes the HIGHEST-id assigned (LIFO)
  *   - assignedCount accurately reflects current assignments
+ *   - idleAcolyteCount counts only the acolytes on no action at all, whichever rites hold the rest
  *   - tick advances acolyte timers and resolves their action at acolyte efficiency
  *   - a non-toggle delegated task runs ONCE, then the acolyte retires to idle (no looping)
  *   - acolyte work does NOT occupy the player's actionQueue
@@ -31,6 +32,7 @@ import {
   makeRng,
   maxAcolytes,
   depositThesaurus,
+  idleAcolyteCount,
   startAction,
   tick,
   unassignAcolyteFromAction,
@@ -264,6 +266,24 @@ describe('assignedCount', () => {
     if (!r2.ok) throw new Error('a2');
     s = r2.state;
     expect(assignedCount(s, 'indagatio')).toBe(2);
+  });
+});
+
+describe('idleAcolyteCount', () => {
+  it('leaves out acolytes assigned to ANY action, and reaches 0 exactly when assignment fails', () => {
+    let s = recruited(3);
+    expect(idleAcolyteCount(s)).toBe(3);
+    for (const [i, actionId] of (['indagatio', 'suggestion', 'indagatio'] as const).entries()) {
+      const r = assignAcolyteToAction(s, actionId);
+      if (!r.ok) throw new Error(r.reason);
+      s = r.state;
+      expect(idleAcolyteCount(s)).toBe(2 - i);
+    }
+    expect(assignAcolyteToAction(s, 'suggestion').ok).toBe(false);
+
+    const back = unassignAcolyteFromAction(s, 'indagatio');
+    if (!back.ok) throw new Error(back.reason);
+    expect(idleAcolyteCount(back.state)).toBe(1);
   });
 });
 

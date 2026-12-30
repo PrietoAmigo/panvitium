@@ -4,12 +4,13 @@
  * wrapper introduces: the heading + empty state before anything resolves, a real Logos outcome
  * surfacing as a tier chip beside its soul yield, and a reprobate loss naming its fate. Which
  * outcomes reach the ledger (Logos only, the last five) is the store's: see gameStore.test.ts.
+ * Also pins the acolyte controls across rites: acolytes on one rite are not idle for another.
  */
 import { describe, it, expect, afterEach, beforeEach } from 'vitest';
 import { act, createElement } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
 import { strings } from '@panvitium/shared';
-import { bn } from '@panvitium/sim';
+import { autoRecruitAcolytes, bn } from '@panvitium/sim';
 import { useGameStore } from '../store/gameStore.js';
 import { ChthonicLogos } from './panels.js';
 
@@ -201,5 +202,46 @@ describe('ChthonicLogos — sealed action names', () => {
 
     act(() => useGameStore.setState({ state: initial }));
     expectRites(sealedNames, [false, true, true]);
+  });
+});
+
+describe('ChthonicLogos: acolyte controls', () => {
+  /** Ira II: two acolytes, with Suggestion and Logismoi both open to delegation. */
+  function withTwoAcolytes(): void {
+    const s = store().state!;
+    useGameStore.setState({
+      state: autoRecruitAcolytes({ ...s, devotion: { ...s.devotion, ira: bn(180 ** 2) } }),
+    });
+  }
+
+  const controls = (): HTMLElement[] =>
+    Array.from(container!.querySelectorAll<HTMLElement>('.acolyte-controls'));
+  const addButton = (group: HTMLElement): HTMLButtonElement =>
+    group.querySelector<HTMLButtonElement>(`[aria-label="${strings.acolytes.assign}"]`)!;
+  const idleLabel = (n: number): string =>
+    `${strings.acolytes.label}: ${strings.acolytes.idle.replace('{n}', String(n))}`;
+
+  it('counts acolytes on another rite as busy, and bars adding once none are idle', () => {
+    withTwoAcolytes();
+    render();
+    const [suggestion, logismoi] = controls() as [HTMLElement, HTMLElement];
+    expect(logismoi.getAttribute('aria-label')).toBe(idleLabel(2));
+
+    act(() => addButton(suggestion).click());
+    expect(logismoi.getAttribute('aria-label')).toBe(idleLabel(1));
+    expect(addButton(logismoi).disabled).toBe(false);
+
+    act(() => addButton(suggestion).click());
+    expect(logismoi.getAttribute('aria-label')).toBe(idleLabel(0));
+    expect(addButton(logismoi).disabled).toBe(true);
+
+    // Recalling one from the first rite frees it for the other.
+    act(() =>
+      suggestion
+        .querySelector<HTMLButtonElement>(`[aria-label="${strings.acolytes.unassign}"]`)!
+        .click(),
+    );
+    expect(logismoi.getAttribute('aria-label')).toBe(idleLabel(1));
+    expect(addButton(logismoi).disabled).toBe(false);
   });
 });
