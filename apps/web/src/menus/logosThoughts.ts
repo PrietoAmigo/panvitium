@@ -1,4 +1,3 @@
-import { strings } from '@panvitium/shared';
 import { hashSeed, makeRng } from '@panvitium/sim';
 
 /**
@@ -8,27 +7,24 @@ import { hashSeed, makeRng } from '@panvitium/sim';
  * opens. The motion itself is a CSS animation (`.logos-mote` riding one of the `logos-path-N`
  * keyframes built by `logosPathKeyframes`), so a fragment never re-renders while it drifts.
  *
- * The Latin is the voice and stays untranslated (ADR-020), so it lives here; the English fragments
- * are player-facing copy and live in strings.ts.
+ * The Latin is the voice and stays untranslated (ADR-020), so the words live here, not in strings.ts.
  */
-export const LOGOS_LATIN: readonly string[] = [
+
+/** The fragments that drift behind the rites: the field holds exactly one of each. */
+export const LOGOS_THOUGHTS: readonly string[] = [
   'iterum',
-  'iterum iterum',
-  'semper',
-  'mea culpa',
+  'ore alieno',
+  'intus',
+  'sponte',
+  'ipse volui',
+  'pare',
   'non possum tacere',
-  'vox clamantis',
-  'legio nomen mihi',
+  'volens nolens',
   'obsessio',
-  'da mihi animas',
-  'memento mori',
   'svadeo tibi',
   'qvi tacet consentire videtvr',
-  'tenebrae',
+  'da mihi animas',
 ];
-
-/** How many fragments drift behind the rites. */
-export const LOGOS_THOUGHT_COUNT = 33;
 
 /** The whole field's faintness, applied to every fragment's colour (on top of its own opacity). It
  *  never changes, whatever the rites are doing: the field looks and moves the same throughout. */
@@ -203,9 +199,8 @@ export const LOGOS_STAGE_H = 720;
 /** One drifting fragment, in design px on the stage. */
 export interface LogosThought {
   text: string;
-  /** Latin (Cinzel caps) or the player's English (Garamond italic). */
-  latin: boolean;
-  /** The point its path is centred on. Spills past the stage so letterboxing still drifts. */
+  /** The point its path is centred on: always on the stage, so the only one of each word is seen
+   *  (the path itself runs on past the edges, into any letterboxing). */
   x: number;
   y: number;
   /** Heading of its path, in degrees (never past ±75°, so the words stay readable). */
@@ -240,7 +235,7 @@ export interface LogosThought {
 /** One letter of a slithering fragment (see `logosVertebrae`). */
 export interface LogosVertebra {
   ch: string;
-  /** The `logos-slither-*` keyframes it rides: its voice, its heading and its share of the swing. */
+  /** The `logos-slither-*` keyframes it rides: its heading and its share of the swing. */
   keyframes: string;
   /** Its size in ems of the fragment: the body narrows toward the tail. */
   size: number;
@@ -269,30 +264,27 @@ export const LOGOS_SERPENT = {
  *  Quantised to these levels so every vertebra rides one of a few fixed keyframe sets. */
 export const LOGOS_SWAY_LEVELS: readonly number[] = [0.35, 0.675, 1];
 
-/** A letter's advance in ems, which sets how steep the wave runs through it: Latin capitals carry
- *  wide tracking, the English italic is narrow. */
-const LATIN_PITCH = 0.86;
-const NOTE_PITCH = 0.5;
+/** A letter's advance in ems (widely tracked), which sets how steep the wave runs through it. */
+const LETTER_PITCH = 0.86;
 
 /** Steps per undulation in the slither keyframes (every 30°). */
 export const LOGOS_SLITHER_STEPS = 12;
 
-/** The keyframes a vertebra rides, by voice, heading (east: head last; west: head first) and level. */
-export function logosSlitherName(latin: boolean, headFirst: boolean, level: number): string {
-  return `logos-slither-${latin ? 'latin' : 'note'}-${headFirst ? 'w' : 'e'}${level}`;
+/** The keyframes a vertebra rides, by heading (east: head last; west: head first) and level. */
+export function logosSlitherName(headFirst: boolean, level: number): string {
+  return `logos-slither-${headFirst ? 'w' : 'e'}${level}`;
 }
 
-/** The peak tilt, in degrees, that keeps a full-share vertebra along the wave's slope in a voice. */
-export function logosSlitherTilt(latin: boolean): number {
-  const { amplitude, wavelength } = LOGOS_SERPENT;
-  const gradient = (2 * Math.PI * amplitude) / (wavelength * (latin ? LATIN_PITCH : NOTE_PITCH));
-  return (Math.atan(gradient) * 180) / Math.PI;
-}
+/** The peak tilt, in degrees, that keeps a full-share vertebra along the wave's slope. */
+export const LOGOS_SLITHER_TILT =
+  (Math.atan((2 * Math.PI * LOGOS_SERPENT.amplitude) / (LOGOS_SERPENT.wavelength * LETTER_PITCH)) *
+    180) /
+  Math.PI;
 
 const r3 = (n: number): number => Math.round(n * 1000) / 1000;
 
 /**
- * The slither's keyframes, one set per voice, heading and sway level: a vertebra rises by
+ * The slither's keyframes, one set per heading and sway level: a vertebra rises by
  * `amplitude · sway · sin θ` em and turns by `tilt · sway · cos θ` (the slope; its sign flips with
  * the heading, as the wave runs the other way along the word). Fixed values, transform only: the
  * compositor runs them, where keyframes reading custom properties would be re-resolved on the main
@@ -300,21 +292,18 @@ const r3 = (n: number): number => Math.round(n * 1000) / 1000;
  */
 export function logosSlitherKeyframes(steps: number = LOGOS_SLITHER_STEPS): string {
   const out: string[] = [];
-  for (const latin of [true, false]) {
-    const tilt = logosSlitherTilt(latin);
-    for (const headFirst of [false, true]) {
-      const bend = headFirst ? 1 : -1;
-      LOGOS_SWAY_LEVELS.forEach((sway, level) => {
-        const frames: string[] = [];
-        for (let k = 0; k <= steps; k++) {
-          const theta = (2 * Math.PI * k) / steps;
-          const y = r3(-LOGOS_SERPENT.amplitude * sway * Math.sin(theta)) || 0;
-          const turn = r1(tilt * bend * sway * Math.cos(theta)) || 0;
-          frames.push(`${r3((k * 100) / steps)}%{transform:translateY(${y}em) rotate(${turn}deg)}`);
-        }
-        out.push(`@keyframes ${logosSlitherName(latin, headFirst, level)}{${frames.join('')}}`);
-      });
-    }
+  for (const headFirst of [false, true]) {
+    const bend = headFirst ? 1 : -1;
+    LOGOS_SWAY_LEVELS.forEach((sway, level) => {
+      const frames: string[] = [];
+      for (let k = 0; k <= steps; k++) {
+        const theta = (2 * Math.PI * k) / steps;
+        const y = r3(-LOGOS_SERPENT.amplitude * sway * Math.sin(theta)) || 0;
+        const turn = r1(LOGOS_SLITHER_TILT * bend * sway * Math.cos(theta)) || 0;
+        frames.push(`${r3((k * 100) / steps)}%{transform:translateY(${y}em) rotate(${turn}deg)}`);
+      }
+      out.push(`@keyframes ${logosSlitherName(headFirst, level)}{${frames.join('')}}`);
+    });
   }
   return out.join('\n');
 }
@@ -326,7 +315,6 @@ export function logosSlitherKeyframes(steps: number = LOGOS_SLITHER_STEPS): stri
  */
 export function logosVertebrae(
   text: string,
-  latin: boolean,
   headFirst: boolean,
   phase: number,
   slither: number,
@@ -342,7 +330,7 @@ export function logosVertebrae(
     const level = Math.round(Math.min(1, tail / 0.4) * top);
     return {
       ch,
-      keyframes: logosSlitherName(latin, headFirst, level),
+      keyframes: logosSlitherName(headFirst, level),
       size: r3(1 - taper * tail),
       delay: r3(-f * slither) || 0,
     };
@@ -354,17 +342,16 @@ const CANDLE = '#e6a23c';
 const BONE = '#eadcc2';
 
 /**
- * Build the field. Sizes span a wide range (a few huge, faint words among many small ones), speeds
- * are log-uniform between 14 s and 220 s, and colour mixes ember, candle and bone. Each fragment
- * surfaces at its own moment after the scroll opens, rides its path once, vanishes at the end and
- * surfaces again at the start 3-5 s later, round after round. Deterministic for a given seed.
+ * Build the field, one fragment per entry of LOGOS_THOUGHTS. Sizes span a wide range (a rare huge,
+ * faint one among many small ones), speeds are log-uniform between 14 s and 220 s, and colour mixes
+ * ember, candle and bone. Each fragment surfaces at its own moment after the scroll opens, rides its
+ * path once, vanishes at the end and surfaces again at the start 3-5 s later, round after round.
+ * Deterministic for a given seed.
  */
-export function buildLogosThoughts(
-  count: number = LOGOS_THOUGHT_COUNT,
-  seed = 'obsessio',
-): LogosThought[] {
+export function buildLogosThoughts(seed = 'obsessio'): LogosThought[] {
+  const count = LOGOS_THOUGHTS.length;
   const rng = makeRng(hashSeed(seed));
-  // Its own stream, so the field's look and placement stay where they were.
+  // Its own stream, so retiming the field leaves its look and placement alone.
   const timing = makeRng(hashSeed(`${seed}:cycle`));
   // The entrance is stratified: each fragment takes a shuffled slot of the span and a random moment
   // within it, so they surface steadily but irregularly, in no order and never in a burst.
@@ -373,16 +360,11 @@ export function buildLogosThoughts(
     const j = timing.int(k + 1);
     [slots[k], slots[j]] = [slots[j]!, slots[k]!];
   }
-  const slotSpan = (LOGOS_ENTRANCE.to - LOGOS_ENTRANCE.from) / Math.max(1, count);
-  const english = strings.opera.logosThoughts;
-  const out: LogosThought[] = [];
-  for (let i = 0; i < count; i++) {
+  const slotSpan = (LOGOS_ENTRANCE.to - LOGOS_ENTRANCE.from) / count;
+  return LOGOS_THOUGHTS.map((text, i) => {
     const roll = rng.float();
     const huge = roll < 0.09;
     const mid = !huge && roll < 0.3;
-    const latin = rng.chance(0.45);
-    const pool = latin || english.length === 0 ? LOGOS_LATIN : english;
-    const text = pool[rng.int(pool.length)] ?? '';
     const fontSize = huge ? rng.range(80, 140) : mid ? rng.range(24, 46) : rng.range(9, 23);
     const opacity = huge
       ? rng.range(0.03, 0.055)
@@ -391,30 +373,21 @@ export function buildLogosThoughts(
         : rng.range(0.09, 0.22);
     const duration = Math.exp(rng.range(Math.log(14), Math.log(220)));
     const tone = rng.float();
-    // The retired flicker's three draws, still taken so every later draw (and so each fragment's
-    // softness, place, path and phase) stays where it was.
-    rng.chance(0.17);
-    rng.range(2.5, 8.5);
-    rng.float();
     const blur = huge ? 1.8 : rng.chance(0.18) ? rng.range(1, 2.6) : 0;
-    const x = Math.round(rng.range(-160, LOGOS_STAGE_W + 160));
-    const y = Math.round(rng.range(-120, LOGOS_STAGE_H + 120));
+    const x = Math.round(rng.range(0, LOGOS_STAGE_W));
+    const y = Math.round(rng.range(0, LOGOS_STAGE_H));
     const rotate = Math.round(rng.range(-75, 75));
     const path = 1 + rng.int(LOGOS_PATH_COUNT);
-    // The retired mid-drift start (the field now enters gradually instead), still drawn.
-    rng.float();
     const traversal = Math.round(duration * 10) / 10;
     const gap = r1(timing.range(LOGOS_RETURN.min, LOGOS_RETURN.max));
     const cycle = r1(traversal + gap);
     const held = Math.round((traversal / cycle) * 100000) / 1000;
-    // The serpent draws nothing from the stream (its phase is the index's golden-ratio step), so the
-    // field's placement, timing and look are exactly what they were before it slithered.
+    // The serpent draws nothing from the stream: its phase is the index's golden-ratio step.
     const headFirst = LOGOS_PATHS[path - 1]?.reverse ?? false;
     const slither =
       Math.round(LOGOS_SERPENT.period * Math.pow(Math.round(fontSize) / 18, 0.4) * 100) / 100;
-    out.push({
+    return {
       text,
-      latin,
       x,
       y,
       rotate,
@@ -429,11 +402,10 @@ export function buildLogosThoughts(
       enter: r1(LOGOS_ENTRANCE.from + ((slots[i] ?? i) + timing.float()) * slotSpan),
       driftEasing: `linear(0, 1 ${held}%, 1)`,
       presenceEasing: `linear(0, 0 ${held}%, 1 ${held}%, 1)`,
-      vertebrae: logosVertebrae(text, latin, headFirst, (i * 0.6180339887) % 1, slither),
+      vertebrae: logosVertebrae(text, headFirst, (i * 0.6180339887) % 1, slither),
       slither,
-    });
-  }
-  return out;
+    };
+  });
 }
 
 /** One copy in a rite's echo trail, in design px relative to the word. */

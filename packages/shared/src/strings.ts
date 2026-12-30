@@ -125,25 +125,6 @@ export const strings = {
     // dialog's accessible name, not a visible heading.
     logosTitle: 'Chthonic Logos',
     logosClose: 'Close the scroll',
-    // The player's own intrusive thoughts, drifting behind the rites (decorative, never read aloud).
-    // The untranslated Latin fragments they mingle with live beside the panel.
-    logosThoughts: [
-      'again',
-      'say it again',
-      'again again',
-      'he will',
-      'they are listening',
-      'it is not enough',
-      'more',
-      'deeper',
-      'who else knows',
-      'it was my idea',
-      'I can hear him thinking',
-      'do not stop now',
-      'louder',
-      'one more',
-      'he will, he will, he will',
-    ] as readonly string[],
     // Each temptation\u2019s flavour line, spoken on the parchment.
     logosQuote: {
       suggestion: 'A word left where a thought will find it.',

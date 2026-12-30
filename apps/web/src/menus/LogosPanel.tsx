@@ -132,7 +132,7 @@ const LogosThoughts = memo(function LogosThoughts(): ReactElement {
             }}
           >
             <span
-              className={`logos-mote logos-path-${t.path} ${t.latin ? 'logos-mote--latin' : 'logos-mote--note'}`}
+              className={`logos-mote logos-path-${t.path}`}
               style={{
                 fontSize: t.fontSize,
                 color: withAlpha(t.color, fieldAlpha(t.opacity)),

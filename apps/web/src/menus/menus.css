@@ -4595,18 +4595,11 @@ body {
   left: 0;
   top: 0;
   white-space: nowrap;
+  font-family: var(--font-display);
+  letter-spacing: 0.16em;
   transform-origin: 0 0;
   animation-timing-function: linear;
   animation-iteration-count: infinite;
-}
-.logos-mote--latin {
-  font-family: var(--font-display);
-  letter-spacing: 0.16em;
-}
-.logos-mote--note {
-  font-family: var(--font-body);
-  font-style: italic;
-  letter-spacing: 0.01em;
 }
 /* The six curved paths (`.logos-path-N` and their keyframes) are sampled from the curves in
    menus/logosThoughts.ts and injected by <LogosPanel/>: transform keyframes, so the compositor runs
