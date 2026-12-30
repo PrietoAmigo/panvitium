@@ -28,8 +28,11 @@ vi.mock('../menus/DegradedScene.js', () => ({
   preloadImage: () => undefined,
   decodeImage: () => new Promise(() => undefined),
 }));
-// The sync panel probes the network on mount.
-vi.mock('../ui/SyncPanel.js', () => ({ SyncPanel: () => null }));
+// The Cloud Archive probes the network on mount.
+vi.mock('../ui/CloudArchive.js', () => ({
+  CloudArchive: () => null,
+  CloudArchiveProbe: () => null,
+}));
 HTMLCanvasElement.prototype.getContext = (() =>
   null) as unknown as typeof HTMLCanvasElement.prototype.getContext;
 

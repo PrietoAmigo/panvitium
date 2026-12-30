@@ -877,6 +877,9 @@ export const strings = {
     unveilingHint:
       'The Unveiling shows each maleficium Emptio brings home. Turned off, new relics arrive quietly in the Loculi.',
     showUnveiling: 'Show the Unveiling',
+    on: 'On',
+    off: 'Off',
+    saveTitle: 'Save',
     exportTitle: 'Export save',
     exportHint: 'Copy this text somewhere safe to back up your game or move it to another device.',
     export: 'Generate export',
@@ -1181,7 +1184,6 @@ export const strings = {
   sync: {
     title: 'Cloud Archive',
     intro: 'Bind this lifetime to a sigil bearing your name; the work follows you across devices.',
-    signedInAs: 'Signed in as',
     signOut: 'Sign out',
     signInHint: 'A magic link will be sent to this address.',
     emailLabel: 'Email',

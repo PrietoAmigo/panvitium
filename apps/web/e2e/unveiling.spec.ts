@@ -5,7 +5,7 @@ import { test, expect, type Page } from '@playwright/test';
  * its Settings switch. A seeded save holds an Emptio five seconds from done, on an RNG seed that
  * brings the Witch Bottle home (the sim is deterministic, ADR-011). By default the pop-up plays and
  * lingers for its 3 s hold (twice the handoff's 1.5 s) plus the 0.3 s fade. With "Show the
- * Unveiling" unticked in Settings (opened from the title menu), the relic reaches the Loculi with no
+ * Unveiling" set to Off in Settings (opened from the title menu), the relic reaches the Loculi with no
  * pop-up, and the choice survives a reload. A MutationObserver installed before the app loads times
  * the pop-up's stay in the DOM.
  */
@@ -117,10 +117,10 @@ test('with the switch off, the relic arrives quietly, and the choice survives a 
   await load(page);
   await openSettingsFromTitle(page);
   const settings = page.getByRole('dialog', { name: 'Settings' });
-  const toggle = settings.getByRole('checkbox', { name: 'Show the Unveiling' });
-  await expect(toggle).toBeChecked();
-  await toggle.uncheck();
-  await expect(toggle).not.toBeChecked();
+  const toggle = settings.getByRole('radiogroup', { name: 'Show the Unveiling' });
+  await expect(toggle.getByRole('radio', { name: 'On' })).toBeChecked();
+  await toggle.getByRole('radio', { name: 'Off' }).check();
+  await expect(toggle.getByRole('radio', { name: 'On' })).not.toBeChecked();
   await settings.getByRole('button', { name: 'Close' }).click();
   await enterLair(page);
 
@@ -138,8 +138,9 @@ test('with the switch off, the relic arrives quietly, and the choice survives a 
   await page.reload();
   await openSettingsFromTitle(page);
   await expect(
-    page.getByRole('dialog', { name: 'Settings' }).getByRole('checkbox', {
-      name: 'Show the Unveiling',
-    }),
-  ).not.toBeChecked();
+    page
+      .getByRole('dialog', { name: 'Settings' })
+      .getByRole('radiogroup', { name: 'Show the Unveiling' })
+      .getByRole('radio', { name: 'Off' }),
+  ).toBeChecked();
 });

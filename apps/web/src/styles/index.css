@@ -1415,16 +1415,6 @@ body {
   gap: 0.35rem;
   align-items: center;
 }
-.opera-btn--secondary {
-  background: rgba(8, 8, 10, 0.5);
-  border-color: rgba(196, 158, 74, 0.4);
-  color: var(--ash, #c8b48a);
-}
-.opera-btn--secondary:hover:not(:disabled) {
-  background: rgba(40, 16, 16, 0.5);
-  border-color: rgba(212, 72, 72, 0.5);
-  color: #e6c993;
-}
 .vitium-heading {
   margin: 0.9rem 0 0.3rem;
   font-family: var(--font-display);
@@ -1729,139 +1719,13 @@ body {
   }
 }
 
-/* ── Cloud sync panel + conflict chooser (ADR-009 + ADR-010) ───────────────── */
-.sync-panel {
-  position: fixed;
-  bottom: 1rem;
-  right: 1rem;
-  z-index: 30;
-  display: flex;
-  flex-direction: column;
-  align-items: stretch;
-  gap: 0.4rem;
-  font-family: var(--font-display, Georgia, serif);
-}
-.sync-toggle {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.5rem;
-  padding: 0.4rem 0.9rem;
-  background: rgba(13, 10, 9, 0.78);
-  border: 1px solid rgba(196, 158, 74, 0.35);
-  border-radius: 4px;
-  color: var(--parchment);
-  letter-spacing: 0.06em;
-  cursor: pointer;
-}
-.sync-toggle:hover {
-  background: rgba(13, 10, 9, 0.92);
-  border-color: rgba(196, 158, 74, 0.55);
-}
-.sync-dot {
-  width: 0.5rem;
-  height: 0.5rem;
-  border-radius: 50%;
-  background: rgba(196, 158, 74, 0.45);
-}
-.sync-dot--syncing {
-  background: var(--candle);
-  animation: sync-pulse 1s ease-in-out infinite;
-}
-.sync-dot--ok {
-  background: #6fa8c9;
-}
-.sync-dot--error {
-  background: var(--blood-bright);
-}
-@keyframes sync-pulse {
-  0%,
-  100% {
-    opacity: 0.4;
-  }
-  50% {
-    opacity: 1;
-  }
-}
-.sync-body {
-  min-width: 260px;
-  padding: 0.8rem 0.9rem;
-  background: #0d0a09;
-  border: 1px solid rgba(196, 158, 74, 0.35);
-  border-radius: 4px;
-  display: flex;
-  flex-direction: column;
-  gap: 0.5rem;
-}
-.sync-intro {
-  margin: 0;
-  font-size: 0.78rem;
-  opacity: 0.7;
-  font-style: italic;
-}
-.sync-line {
-  margin: 0;
-  font-size: 0.85rem;
-}
-.sync-label {
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  font-size: 0.7rem;
-  opacity: 0.7;
-}
-.sync-time {
-  font-variant-numeric: tabular-nums;
-}
-.sync-input {
-  font-family: inherit;
-  font-size: 0.9rem;
-  padding: 0.4rem 0.5rem;
-  background: rgba(0, 0, 0, 0.4);
-  color: var(--parchment);
-  border: 1px solid rgba(196, 158, 74, 0.35);
-  border-radius: 3px;
-}
-.sync-input:focus {
-  outline: none;
-  border-color: var(--candle);
-}
-.sync-actions {
-  display: flex;
-  gap: 0.5rem;
-  margin-top: 0.2rem;
-}
-.sync-sent {
-  margin: 0;
-  font-size: 0.85rem;
-  color: var(--candle);
-}
-.sync-error {
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: 0.5rem;
-  margin-top: 0.3rem;
-  padding: 0.4rem 0.5rem;
-  background: rgba(160, 30, 34, 0.18);
-  border: 1px solid var(--blood);
-  border-radius: 3px;
-  color: var(--parchment);
-  font-size: 0.78rem;
-}
-.sync-error-dismiss {
-  background: transparent;
-  color: var(--parchment);
-  border: none;
-  cursor: pointer;
-  font-size: 1.1rem;
-  line-height: 1;
-  padding: 0 0.3rem;
-}
-
-/* Conflict chooser modal — sits over the room, blocking interaction with the world below. */
+/* ── Cloud conflict chooser (ADR-010) ─────────────────────────────────────── */
+/* Conflict chooser modal — sits over the room, blocking interaction with the world below. Above
+   Settings (95) too: "Sync now" is pressed there, and Settings covers the whole screen. */
 .conflict-modal {
   position: fixed;
   inset: 0;
-  z-index: 60;
+  z-index: 96;
   background: rgba(0, 0, 0, 0.75);
   display: flex;
   align-items: center;
@@ -1959,130 +1823,284 @@ body {
   opacity: 1;
   transform: rotate(30deg);
 }
+.settings-gear-alert {
+  position: absolute;
+  top: -0.25rem;
+  right: -0.25rem;
+  width: 0.6rem;
+  height: 0.6rem;
+  border-radius: 50%;
+  background: var(--blood-bright);
+}
+
+/* The ledger: full-screen, over the title menu's own void. One font size drives every measure below
+   (they are all in em), scaled so the design's 1280 x 720 page fills any 16:9 window. */
 .settings-modal {
   position: fixed;
   inset: 0;
   z-index: 95;
-  background: rgba(0, 0, 0, 0.78);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 2rem;
-  animation: fade-in 0.3s ease both;
   overflow-y: auto;
+  background:
+    radial-gradient(ellipse 70% 60% at 50% 0%, rgba(230, 162, 60, 0.07), transparent 70%),
+    radial-gradient(circle at 50% 125%, rgba(124, 20, 23, 0.2), transparent 60%), var(--void);
+  font-size: clamp(14px, min(1.25vw, 2.222vh), 34px);
+  line-height: 1.35;
+  animation: fade-in 0.3s ease both;
 }
-.settings-inner {
-  /* Centred by its margins, so a panel taller than the window still scrolls to its top. */
-  margin: auto;
-  max-width: 460px;
-  width: 100%;
-  padding: 1.6rem 1.8rem;
-  background: #0d0a09;
-  border: 1px solid var(--candle);
-  border-radius: 5px;
-  box-shadow: 0 0 32px rgba(196, 158, 74, 0.25);
+.settings-ledger {
+  min-height: 100%;
+  padding: 1.5em 5vw 1.2em;
+  display: flex;
+  flex-direction: column;
+}
+.settings-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding-bottom: 1.2em;
 }
 .settings-title {
-  font-family: var(--font-display, Georgia, serif);
-  font-size: 1.5rem;
-  letter-spacing: 0.06em;
-  margin: 0 0 1rem;
-  color: var(--candle);
-}
-.settings-section {
-  margin-bottom: 1.3rem;
-  padding-bottom: 1.1rem;
-  border-bottom: 1px solid rgba(196, 158, 74, 0.15);
-}
-.settings-section-title {
-  margin: 0 0 0.3rem;
-  font-family: var(--font-display, Georgia, serif);
-  letter-spacing: 0.08em;
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 2.2em;
+  font-weight: 700;
+  line-height: 1.2;
+  letter-spacing: 0.16em;
   text-transform: uppercase;
-  font-size: 0.9rem;
-  color: var(--candle);
+  color: var(--gold-leaf);
+}
+.settings-group {
+  flex: 1 0 auto;
+  display: grid;
+  grid-template-columns: 19% minmax(0, 1fr);
+  border-top: 1px solid rgba(216, 182, 88, 0.5);
+}
+.settings-group-title {
+  margin: 0;
+  padding-top: 0.85em;
+  font-family: var(--font-display);
+  font-size: 1.3em;
+  font-weight: 600;
+  line-height: 1.3;
+  letter-spacing: 0.06em;
+  color: var(--gold-leaf);
+}
+.settings-rows {
+  display: flex;
+  flex-direction: column;
+}
+.settings-row {
+  flex: 1 0 5.6em;
+  padding: 0.4em 0;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  column-gap: 3.5em;
+  align-items: center;
+}
+.settings-row + .settings-row {
+  border-top: 1px solid rgba(216, 182, 88, 0.14);
+}
+.settings-name {
+  margin: 0 0 0.15em;
+  font-size: 1.25em;
+  font-weight: 500;
+  line-height: 1.3;
 }
 .settings-hint {
-  margin: 0 0 0.7rem;
-  font-size: 0.82rem;
-  opacity: 0.8;
-  line-height: 1.4;
-}
-.settings-toggle {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.55rem;
-  font-size: 0.9rem;
-  cursor: pointer;
-}
-.settings-toggle input {
-  width: 1rem;
-  height: 1rem;
   margin: 0;
-  color-scheme: dark;
-  accent-color: var(--candle);
-  cursor: pointer;
+  color: #b9a67e;
+  text-wrap: pretty;
 }
-.settings-slider {
+.settings-control {
   display: flex;
   align-items: center;
-  gap: 0.8rem;
-  font-size: 0.9rem;
+  gap: 0.7em;
 }
-.settings-slider input {
+.settings-btn {
+  flex: none;
+  height: 3.3em;
+  padding: 0 1.4em;
+  font-family: var(--font-display);
+  font-size: 0.84em;
+  font-weight: 500;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  color: var(--parchment);
+  background: transparent;
+  border: 1px solid rgba(216, 182, 88, 0.45);
+  border-radius: 3px;
+  cursor: pointer;
+  transition:
+    color 0.2s ease,
+    border-color 0.2s ease,
+    background 0.2s ease;
+}
+.settings-btn:hover:not(:disabled) {
+  color: var(--candle);
+  border-color: var(--candle);
+  background: rgba(230, 162, 60, 0.06);
+}
+.settings-btn:disabled {
+  color: #968a70;
+  border-color: rgba(216, 182, 88, 0.2);
+  cursor: not-allowed;
+}
+.settings-btn--quiet {
+  padding: 0 0.4em;
+  color: var(--parchment-shadow);
+  border-color: transparent;
+}
+/* Red is kept for the one thing here that destroys. */
+.settings-btn--danger {
+  border-color: var(--blood-bright);
+}
+.settings-btn--danger:hover:not(:disabled) {
+  color: #f0a59c;
+  border-color: #c8393d;
+  background: rgba(160, 30, 34, 0.12);
+}
+.settings-btn--erase {
+  background: var(--blood);
+  border-color: var(--blood-bright);
+}
+.settings-btn--erase:hover:not(:disabled) {
+  color: #fff3d6;
+  border-color: #c8393d;
+  background: var(--blood-bright);
+}
+.settings-field {
+  flex: 1;
+  min-width: 0;
+  height: 2.77em;
+  padding: 0 0.8em;
+  font-family: var(--font-body);
+  font-size: 1em;
+  color: var(--parchment);
+  background: rgba(0, 0, 0, 0.35);
+  border: 1px solid rgba(216, 182, 88, 0.35);
+  border-radius: 3px;
+  text-overflow: ellipsis;
+}
+.settings-field::placeholder {
+  color: #a3957a;
+  opacity: 1;
+}
+.settings-btn:focus-visible,
+.settings-field:focus-visible,
+.settings-range:focus-visible,
+.settings-error-dismiss:focus-visible,
+.settings-switch input:focus-visible + span {
+  outline: 2px solid var(--candle);
+  outline-offset: 3px;
+}
+/* The slider: a hairline, the part in force drawn over it in candle, and an upright bar to drag. */
+.settings-range {
+  --line: linear-gradient(rgba(216, 182, 88, 0.35), rgba(216, 182, 88, 0.35)) center / 100% 1px
+    no-repeat;
+  --set: linear-gradient(var(--candle), var(--candle)) left center / var(--fill) 3px no-repeat;
+  flex: 1;
+  min-width: 0;
+  height: 2.75em;
+  margin: 0;
+  appearance: none;
+  background: var(--set), var(--line);
+  cursor: pointer;
+}
+.settings-range::-webkit-slider-thumb {
+  appearance: none;
+  width: 0.4em;
+  height: 1.2em;
+  background: #ffd98a;
+}
+.settings-range::-moz-range-thumb {
+  width: 0.4em;
+  height: 1.2em;
+  border: 0;
+  border-radius: 0;
+  background: #ffd98a;
+}
+.settings-range-value {
+  min-width: 2.9em;
+  text-align: right;
+  font-size: 1.2em;
+  font-variant-numeric: tabular-nums;
+}
+/* On / Off: two words, the one in force lit and underlined. The radios lie invisible over them. */
+.settings-switch {
+  display: flex;
+  gap: 1.6em;
+}
+.settings-switch label {
+  position: relative;
+  display: flex;
+  align-items: center;
+  min-height: 2.75em;
+}
+.settings-switch input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+.settings-switch span {
+  padding-bottom: 0.25em;
+  font-family: var(--font-display);
+  font-weight: 500;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: #a3957a;
+  border-bottom: 2px solid transparent;
+}
+.settings-switch label:hover span {
+  color: var(--parchment);
+}
+.settings-switch input:checked + span {
+  color: var(--candle);
+  border-bottom-color: var(--candle);
+}
+.settings-prompt {
+  margin-right: 0.6em;
+  font-size: 1.08em;
+}
+.settings-account {
   flex: 1;
   min-width: 0;
   margin: 0;
-  color-scheme: dark;
-  accent-color: var(--candle);
-  cursor: pointer;
+  display: flex;
+  flex-direction: column;
 }
-.settings-slider-value {
-  min-width: 2.8rem;
-  text-align: right;
+.settings-account-name {
+  overflow: hidden;
+  font-size: 1.1em;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.settings-account-time {
+  color: var(--parchment-shadow);
   font-variant-numeric: tabular-nums;
 }
-.settings-blob {
-  width: 100%;
-  box-sizing: border-box;
-  margin-bottom: 0.6rem;
-  padding: 0.5rem 0.6rem;
-  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-  font-size: 0.74rem;
-  color: var(--parchment);
-  background: rgba(196, 158, 74, 0.06);
-  border: 1px solid rgba(196, 158, 74, 0.3);
-  border-radius: 3px;
-  resize: vertical;
+.settings-sent {
+  margin: 0;
+  font-size: 1.1em;
+  font-style: italic;
 }
 .settings-error {
-  margin: 0 0 0.6rem;
-  font-size: 0.8rem;
-  color: var(--blood-bright);
+  margin: 0.35em 0 0;
+  color: #ec8a80;
+  overflow-wrap: anywhere;
 }
-.settings-danger {
-  border-bottom: none;
-  margin-bottom: 0.6rem;
-  padding-bottom: 0;
-}
-.settings-reset-confirm {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0.6rem;
-  font-size: 0.85rem;
-}
-.opera-btn--danger {
-  background: #2a0c0c;
-  border-color: var(--blood-bright);
-}
-.opera-btn:disabled {
-  opacity: 0.4;
-  cursor: not-allowed;
-}
-.settings-close {
-  width: 100%;
-  margin-top: 0.4rem;
+.settings-error-dismiss {
+  padding: 0;
+  font: inherit;
+  color: var(--parchment);
+  background: none;
+  border: 0;
+  text-decoration: underline;
+  cursor: pointer;
 }
 
 /* ─────────────────────────────────────────────────────────────────────────

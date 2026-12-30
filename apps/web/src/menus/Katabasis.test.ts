@@ -66,8 +66,11 @@ vi.mock('./DegradedScene.js', () => ({
     return new Promise(() => undefined);
   },
 }));
-// The sync panel probes the network on mount; the altar needs none of it.
-vi.mock('../ui/SyncPanel.js', () => ({ SyncPanel: () => null }));
+// The Cloud Archive probes the network on mount; the altar needs none of it.
+vi.mock('../ui/CloudArchive.js', () => ({
+  CloudArchive: () => null,
+  CloudArchiveProbe: () => null,
+}));
 
 // jsdom has no real media element; stub the methods the ambient-score effect may touch.
 const media = window.HTMLMediaElement.prototype;
