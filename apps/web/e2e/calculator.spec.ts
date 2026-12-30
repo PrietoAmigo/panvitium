@@ -30,6 +30,12 @@ test('computes from the keypad, with the running result and the tape', async ({ 
   await expect(calc.locator('.calc-line')).toHaveText('33');
   await expect(calc.locator('.calc-context')).toHaveText('12 + 7 × 3 =');
   await expect(calc.getByRole('button', { name: '12 + 7 × 3 = 33' })).toBeVisible();
+
+  // Nothing in the Calculator speaks on hover: no card, no native tooltip.
+  await key('Square root').hover();
+  await page.waitForTimeout(600);
+  await expect(page.locator('.tip-card')).toHaveCount(0);
+  await expect(calc.locator('[title]')).toHaveCount(0);
 });
 
 test('takes the keyboard, with exact decimals and a readable error', async ({ page }) => {

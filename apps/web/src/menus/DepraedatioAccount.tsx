@@ -388,7 +388,6 @@ export function DepraedatioAccount(props: DepraedatioAccountProps): ReactElement
               type="button"
               className="ch-privacy"
               onClick={() => setMask((m) => !m)}
-              title={F.togglePrivacy}
               aria-label={F.togglePrivacy}
               aria-pressed={mask}
             >

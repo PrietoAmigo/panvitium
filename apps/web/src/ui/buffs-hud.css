@@ -3,7 +3,7 @@
  * columns"). One countdown ring per live single-use maleficium or answered call, in the left column
  * between the Influence vessel (top) and the Desidia vessel (bottom). Rings stack top to bottom and
  * wrap into a further column to the right when the band is full; hovering or focusing one opens its
- * details card to the right. Same z-index / fade-in as the sibling HUDs; visibility is owned by App.
+ * hover card (tip.css) to the right. Same z-index / fade-in as the sibling HUDs; visibility is owned by App.
  * The container lets clicks fall through (pointer-events: none) and each ring re-enables its own.
  */
 .buffs-hud {
@@ -40,7 +40,8 @@
   pointer-events: auto;
 }
 
-/* Calls wear a muted rose: oklch(0.74 0.09 20), which is exactly #de9493 in sRGB. */
+/* Calls wear a muted rose: oklch(0.74 0.09 20), which is exactly #de9493 in sRGB.
+   The hover card's name takes the same (CALL_ACCENT in BuffsHud). */
 .buffs-hud-tile--call {
   --buff-accent: #de9493;
 }
@@ -106,51 +107,4 @@
   color: var(--parchment);
   text-shadow: 0 1px 4px rgba(0, 0, 0, 0.95);
   white-space: nowrap;
-}
-
-/* The details card, beside the hovered or focused ring (one at a time), on the .hotspot-label ground
-   and border. Once the rings wrap, a first-column card may cover the next column while it is open. */
-.buffs-hud-card {
-  position: absolute;
-  left: 56px;
-  top: 0;
-  z-index: 3;
-  width: 230px;
-  padding: 10px 12px 11px;
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-  background: rgba(10, 8, 7, 0.9);
-  border: 1px solid rgba(216, 182, 88, 0.3);
-  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.6);
-  pointer-events: none;
-}
-
-.buffs-hud-card-name {
-  font-family: var(--font-display);
-  font-weight: 600;
-  font-size: 0.6875rem;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-  color: var(--buff-accent);
-}
-
-.buffs-hud-card-effect {
-  font-family: var(--font-body);
-  font-size: 0.9375rem;
-  line-height: 1.2;
-  color: var(--parchment);
-}
-
-/* A call's cut (a factor below 1): oklch(0.7 0.14 25), which is exactly #e97871 in sRGB. */
-.buffs-hud-card-effect.is-debuff {
-  color: #e97871;
-}
-
-.buffs-hud-card-time {
-  font-family: var(--font-display);
-  font-weight: 600;
-  font-size: 0.75rem;
-  font-variant-numeric: tabular-nums;
-  color: var(--parchment);
 }

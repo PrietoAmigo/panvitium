@@ -180,6 +180,13 @@ keep in sync. `pnpm build` only builds the apps.
 - **Zustand selector trap:** never build a fresh array/object inside a selector (e.g.
   `useStore(s => buildCabinet(s))`) — `useSyncExternalStore` sees an ever-changing snapshot and loops
   ("Maximum update depth exceeded"). Select the stable `state` and build in the render body.
+- **One hover card: `ui/Tip`.** Anything said on hover goes through `<Tip>`, never a native `title`
+  (ESLint bars it on DOM elements). The convention: the thing's name (accent small caps), then the
+  fewest bare clauses that carry the numbers, number first and no full stop ("×1.33 time speed";
+  costs and cuts flagged `debuff`, drawn red), then an optional closing figure (`foot`). No
+  sentences, no explanations. The card is `aria-hidden`, so the target carries the same words in its
+  accessible name or `aria-description`. The PC's Calculator and the
+  Depraedatio privacy button show nothing on hover, by design.
 - **Player-facing copy (`packages/shared/src/strings.ts`) has two hard rules.** (1) Effect
   descriptions ALWAYS include their numerical values — bake fixed magnitudes into the string from
   the sim's data/constants; effects whose magnitude scales live (sigil boons, Sin skills) must keep

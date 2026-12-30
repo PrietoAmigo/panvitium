@@ -165,7 +165,7 @@ describe('the Magna Goetia Summon button', () => {
     open('Imp');
     expect(summon()?.textContent).toBe('Summon');
     expect(summon()?.disabled).toBe(false);
-    expect(summon()?.hasAttribute('title')).toBe(false);
+    expect(summon()?.hasAttribute('aria-description')).toBe(false);
   });
 
   it('is sealed and disabled on an unlocked entry that is blocked, and says why', () => {
@@ -173,7 +173,7 @@ describe('the Magna Goetia Summon button', () => {
     open('Imp');
     expect(summon()?.textContent).toBe('Sealed');
     expect(summon()?.disabled).toBe(true);
-    expect(summon()?.title).toBe('Another apex answers.');
+    expect(summon()?.getAttribute('aria-description')).toBe('Another apex answers.');
   });
 });
 

@@ -1,0 +1,55 @@
+/*
+ * The hover card (`ui/Tip`): the one look for everything the game says on hover. Born as the
+ * temporary-buffs HUD's details card (Claude Design handoff), on the .hotspot-label ground and
+ * border. Name in accent small caps, then parchment clauses (costs and cuts in red), then a closing
+ * figure in tabular numerals. Placed by the component, from document.body.
+ */
+.tip-card {
+  --tip-accent: var(--gold-leaf);
+  position: fixed;
+  top: 0;
+  left: 0;
+  /* Over the HUD (85), the title (90) and every panel; under the film grain and the modals. */
+  z-index: 200;
+  width: max-content;
+  max-width: 230px;
+  padding: 10px 12px 11px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  text-align: left;
+  background: rgba(10, 8, 7, 0.96);
+  border: 1px solid rgba(216, 182, 88, 0.3);
+  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.6);
+  pointer-events: none;
+}
+
+.tip-card-name {
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: 0.6875rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--tip-accent);
+}
+
+.tip-card-line {
+  font-family: var(--font-body);
+  font-size: 0.9375rem;
+  line-height: 1.2;
+  color: var(--parchment);
+  overflow-wrap: anywhere;
+}
+
+/* A cost, or a factor below 1: oklch(0.7 0.14 25), which is exactly #e97871 in sRGB. */
+.tip-card-line.is-debuff {
+  color: #e97871;
+}
+
+.tip-card-foot {
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: 0.75rem;
+  font-variant-numeric: tabular-nums;
+  color: var(--parchment);
+}

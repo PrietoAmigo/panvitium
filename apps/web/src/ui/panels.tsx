@@ -64,6 +64,7 @@ import {
 import { useGameStore } from '../store/gameStore.js';
 import { actionName } from '../game/labels.js';
 import { usePrefersReducedMotion } from './usePrefersReducedMotion.js';
+import { Tip } from './Tip.js';
 
 interface PanelProps {
   title: string;
@@ -104,7 +105,7 @@ function describeOutcome(e: OutcomeEvent): string {
 const SIN_LEVEL_ROMAN = ['', 'I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII'] as const;
 const romanLevel = (n: number): string => SIN_LEVEL_ROMAN[n] ?? String(n);
 
-/** The rite's delegation gate as a short label, e.g. "Any Sin I" — for the locked-control hint. */
+/** The rite's delegation gate as a short label, e.g. "Any Sin I" — for the locked-control card. */
 function delegateGateLabel(actionId: string): string {
   const g = ACTIONS[actionId]?.delegateUnlock;
   if (g === undefined) return '';
@@ -116,7 +117,7 @@ function delegateGateLabel(actionId: string): string {
  * count between them. The control is ALWAYS shown for a castable rite (design handoff), so the player
  * can see the delegation system exists before it is available: the count reads "0/0" until acolytes
  * are recruited, and the buttons render disabled (dimmed) while the rite is not yet delegatable or no
- * acolytes exist. The reason (Sin gate / "no acolytes yet") rides along as the control's hover hint.
+ * acolytes exist. The reason (Sin gate / "no acolytes yet") rides along on the control's hover card.
  * Only when delegatable AND acolytes exist do the buttons act.
  */
 function AcolyteControls({ actionId }: { actionId: string }): ReactElement | null {
@@ -130,45 +131,45 @@ function AcolyteControls({ actionId }: { actionId: string }): ReactElement | nul
   const idle = total - assigned;
   const noAcolytes = delegatable && total === 0;
   const locked = !delegatable;
-  const hint = locked
-    ? `${strings.acolytes.delegateLocked} ${delegateGateLabel(actionId)}`
+  const line = locked
+    ? strings.acolytes.locked.replace('{gate}', delegateGateLabel(actionId))
     : noAcolytes
       ? strings.acolytes.noAcolytes
-      : strings.acolytes.delegationLabel;
+      : strings.acolytes.idle.replace('{n}', String(idle));
   return (
-    <div
-      className={'acolyte-controls' + (locked || noAcolytes ? ' acolyte-controls--locked' : '')}
-      aria-label={hint}
-      title={hint}
-    >
-      <button
-        type="button"
-        className="acolyte-btn"
-        disabled={locked || noAcolytes || assigned === 0}
-        onClick={() => unassignAcolyte(actionId)}
-        aria-label={strings.acolytes.unassign}
-        title={strings.acolytes.unassign}
+    <Tip tip={{ name: strings.acolytes.label, lines: [{ text: line }] }}>
+      <div
+        className={'acolyte-controls' + (locked || noAcolytes ? ' acolyte-controls--locked' : '')}
+        role="group"
+        aria-label={`${strings.acolytes.label}: ${line}`}
       >
-        −
-      </button>
-      {/* Always the plain assigned/total count — a rite with no acolytes reads "0/0" rather than a
-          lock glyph. The gate/no-acolytes reason still rides along as the control's hover hint. */}
-      <span className="acolyte-count" title={hint}>
-        {assigned}
-        <span className="acolyte-count-sep">/</span>
-        {total}
-      </span>
-      <button
-        type="button"
-        className="acolyte-btn"
-        disabled={locked || noAcolytes || idle === 0}
-        onClick={() => assignAcolyte(actionId)}
-        aria-label={strings.acolytes.assign}
-        title={strings.acolytes.assign}
-      >
-        +
-      </button>
-    </div>
+        <button
+          type="button"
+          className="acolyte-btn"
+          disabled={locked || noAcolytes || assigned === 0}
+          onClick={() => unassignAcolyte(actionId)}
+          aria-label={strings.acolytes.unassign}
+        >
+          −
+        </button>
+        {/* Always the plain assigned/total count: a rite with no acolytes reads "0/0" rather than a
+            lock glyph. The reason rides along on the control's hover card. */}
+        <span className="acolyte-count">
+          {assigned}
+          <span className="acolyte-count-sep">/</span>
+          {total}
+        </span>
+        <button
+          type="button"
+          className="acolyte-btn"
+          disabled={locked || noAcolytes || idle === 0}
+          onClick={() => assignAcolyte(actionId)}
+          aria-label={strings.acolytes.assign}
+        >
+          +
+        </button>
+      </div>
+    </Tip>
   );
 }
 
@@ -184,31 +185,37 @@ function AutoRepeatToggle({ actionId }: { actionId: string }): ReactElement | nu
   if (!state) return null;
   const available = isAutoRepeatable(state, actionId);
   const on = available && isAutoRepeating(state, actionId);
+  const line = available
+    ? strings.autoRepeat.effect
+    : strings.autoRepeat.locked.replace('{gate}', delegateGateLabel(actionId));
+  const tip = { name: strings.autoRepeat.label, lines: [{ text: line }] };
+  const label = `${strings.autoRepeat.label}: ${line}`;
   if (!available) {
-    const label = `${strings.autoRepeat.locked} ${delegateGateLabel(actionId)}`;
     return (
-      <button
-        type="button"
-        className="auto-repeat-btn auto-repeat-btn--locked"
-        disabled
-        title={label}
-        aria-label={label}
-      >
-        {strings.autoRepeat.lockedShort}
-      </button>
+      <Tip tip={tip}>
+        <button
+          type="button"
+          className="auto-repeat-btn auto-repeat-btn--locked"
+          disabled
+          aria-label={label}
+        >
+          {strings.autoRepeat.lockedShort}
+        </button>
+      </Tip>
     );
   }
   return (
-    <button
-      type="button"
-      className={'auto-repeat-btn' + (on ? ' auto-repeat-btn--on' : '')}
-      aria-pressed={on}
-      onClick={() => toggleAutoRepeat(actionId, !on)}
-      title={strings.autoRepeat.label}
-      aria-label={strings.autoRepeat.label}
-    >
-      {'↻'} {on ? strings.autoRepeat.stop : strings.autoRepeat.start}
-    </button>
+    <Tip tip={tip}>
+      <button
+        type="button"
+        className={'auto-repeat-btn' + (on ? ' auto-repeat-btn--on' : '')}
+        aria-pressed={on}
+        onClick={() => toggleAutoRepeat(actionId, !on)}
+        aria-label={label}
+      >
+        {'↻'} {on ? strings.autoRepeat.stop : strings.autoRepeat.start}
+      </button>
+    </Tip>
   );
 }
 

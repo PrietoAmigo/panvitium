@@ -36,6 +36,7 @@ import {
   type GlobeTables,
 } from './orbis.pixel.js';
 import type { OrbisFind, OrbisRarity, OrbisTenebrarumProps } from './orbis.types.js';
+import { Tip } from '../../ui/Tip.js';
 
 const RARITIES: readonly OrbisRarity[] = ['common', 'rare', 'profane', 'anathema'];
 
@@ -681,30 +682,24 @@ export function OrbisTenebrarum({
                         key={e.key}
                         className={`orbis-log-row orbis-log-row--${e.rite} tier-${e.tier}`}
                       >
-                        <span
-                          className="orbis-log-rite"
-                          role="img"
-                          aria-label={e.action}
-                          title={e.action}
-                        >
+                        <span className="orbis-log-rite" role="img" aria-label={e.action}>
                           {e.rite === 'emptio' ? <CoinIcon /> : <OrbIcon />}
                         </span>
                         <span className="orbis-log-tier">{e.tierLabel}</span>
                         {/* The detail gives way (ellipsis) before the source tag; the whole line
-                            rides along as its hover title. */}
-                        <span className="orbis-log-detail">
-                          <span
-                            className="orbis-log-text"
-                            title={`${e.action} · ${e.tierLabel}: ${e.detail}${e.source ? ` (${e.source.title})` : ''}`}
-                          >
-                            {e.detail}
+                            rides along on its hover card. */}
+                        <Tip
+                          tip={{
+                            name: `${e.action} · ${e.tierLabel}`,
+                            lines: [{ text: e.detail }],
+                            ...(e.source ? { foot: e.source.title } : {}),
+                          }}
+                        >
+                          <span className="orbis-log-detail">
+                            <span className="orbis-log-text">{e.detail}</span>
+                            {e.source && <span className="orbis-log-source">{e.source.tag}</span>}
                           </span>
-                          {e.source && (
-                            <span className="orbis-log-source" title={e.source.title}>
-                              {e.source.tag}
-                            </span>
-                          )}
-                        </span>
+                        </Tip>
                       </li>
                     ))}
                   </ol>

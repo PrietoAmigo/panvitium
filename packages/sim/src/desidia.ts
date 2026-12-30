@@ -13,7 +13,7 @@
  * reduced by Lemure via `mods.desidiaDrainMul`). The drain and acceleration live in `tick.ts`; this
  * module owns the constants, the derived cap, the offline grant, and the toggle transform.
  */
-import { computeModifiers } from './modifiers.js';
+import { computeModifiers, type Modifiers } from './modifiers.js';
 import { sinLevel } from './progression.js';
 import { type GameState } from './state.js';
 
@@ -38,6 +38,16 @@ export function desidiaMax(state: GameState): number {
   return (
     DESIDIA_BASE_MAX * 2 ** sinLevel(state.devotion.acedia) * computeModifiers(state).desidiaMaxMul
   );
+}
+
+/** How many times faster the world runs while Desidia is spent: the base ×1.333 with its modifiers. */
+export function desidiaSpeed(mods: Pick<Modifiers, 'desidiaSpeedMul'>): number {
+  return DESIDIA_BASE_SPEED * mods.desidiaSpeedMul;
+}
+
+/** Desidia drained per real second while it is spent: the base 1 with its modifiers. */
+export function desidiaDrainPerSecond(mods: Pick<Modifiers, 'desidiaDrainMul'>): number {
+  return DESIDIA_BASE_COST_PER_SECOND * mods.desidiaDrainMul;
 }
 
 /**

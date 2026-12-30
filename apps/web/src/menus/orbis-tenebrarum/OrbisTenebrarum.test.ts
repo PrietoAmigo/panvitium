@@ -814,6 +814,16 @@ const LOG_ENTRIES: OrbisLogEntry[] = [
   },
 ];
 
+/** Hover an element and read its card, part by part. */
+function hoverCard(el: Element): (string | null)[] {
+  act(() => {
+    el.dispatchEvent(
+      new MouseEvent('pointerover', { bubbles: true, relatedTarget: document.body }),
+    );
+  });
+  return [...document.querySelectorAll('.tip-card > *')].map((c) => c.textContent);
+}
+
 describe('OrbisTenebrarum — Search log', () => {
   it('sits between the Search odds and the investment purse', () => {
     mount(createElement(OrbisTenebrarum, baseProps({ tierChances: TIER_CHANCES, log: [] })));
@@ -851,10 +861,11 @@ describe('OrbisTenebrarum — Search log', () => {
       'A Church trap, -13,500 g',
       'Found Ars Serpens',
     ]);
-    // A long line ellipses on screen, so the whole of it rides along as the hover title.
-    expect(rows[0]!.querySelector('.orbis-log-text')?.getAttribute('title')).toBe(
-      'Emptio · Good: Bound Obsidian Mirror, +450 g',
-    );
+    // A long line ellipses on screen, so the whole of it rides along on the hover card.
+    expect(hoverCard(rows[0]!.querySelector('.orbis-log-detail')!)).toEqual([
+      'Emptio · Good',
+      'Bound Obsidian Mirror, +450 g',
+    ]);
   });
 
   it("tags PI's asset tracing, and only the lines it ran", () => {
@@ -862,11 +873,11 @@ describe('OrbisTenebrarum — Search log', () => {
     const tags = [...container!.querySelectorAll('.orbis-log-source')];
     expect(tags.length).toBe(1);
     expect(tags[0]!.textContent).toBe('PI');
-    expect(tags[0]!.getAttribute('title')).toBe('Asset tracing');
-    const traced = container!.querySelectorAll('.orbis-log-text')[2]!;
-    expect(traced.getAttribute('title')).toBe(
-      'Indagatio · Good: Found Ars Serpens (Asset tracing)',
-    );
+    expect(hoverCard(container!.querySelectorAll('.orbis-log-detail')[2]!)).toEqual([
+      'Indagatio · Good',
+      'Found Ars Serpens',
+      'Asset tracing',
+    ]);
   });
 
   it('says so while empty, and is absent when no log is given', () => {

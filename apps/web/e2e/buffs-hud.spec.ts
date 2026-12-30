@@ -95,7 +95,7 @@ test('stands a ring per live buff between the vessels, with its card on hover', 
   expect(Math.abs(first.x - desidia.x)).toBeLessThan(1);
 
   // Nothing shows by default; a hover opens the ring's card, and leaving it closes the card.
-  const card = page.locator('.buffs-hud-card');
+  const card = page.locator('.tip-card');
   await expect(card).toHaveCount(0);
   await rings.nth(2).hover();
   await expect(card).toContainText('Social Platform');
