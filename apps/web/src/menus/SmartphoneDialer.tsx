@@ -10,6 +10,8 @@ export interface DialResult {
 }
 
 export interface SmartphoneDialerProps {
+  /** The status-bar time: the game's own clock (ADR-044), as the inbox and the desk PC show it. */
+  clock: string;
   /** Dismiss the overlay. */
   onClose: () => void;
   /** Submit the trimmed code to the sim; the returned result drives the toast. */
@@ -46,10 +48,6 @@ const KEYS: ReadonlyArray<{ d: string; l: string }> = [
 const MAX_LEN = 18;
 const TOAST_MS = 2800;
 
-// The status-bar clock shows the real device time, formatted exactly as the Emails client's stamp
-// (`Intl.DateTimeFormat`, `hour: 'numeric'`, `minute: '2-digit'`) so the two read identically.
-const fmtClock = new Intl.DateTimeFormat(undefined, { hour: 'numeric', minute: '2-digit' });
-
 /**
  * The smartphone dialer (Claude Design handoff, Direction A — "Stock light"). A full-screen overlay
  * that renders its OWN shell (it is not a `PanelShell` framed panel): the player keys a code into a
@@ -60,6 +58,7 @@ const fmtClock = new Intl.DateTimeFormat(undefined, { hour: 'numeric', minute: '
 export function SmartphoneDialer({
   onClose,
   onDial,
+  clock,
   accentColor = '#1a9e4b',
   showKeyLetters = true,
 }: SmartphoneDialerProps): ReactElement {
@@ -88,8 +87,6 @@ export function SmartphoneDialer({
 
   const hasCode = code.length > 0;
   const shadow = 'rgba(0,0,0,.28)';
-  // Computed per render (the dialer re-renders on every keypress/toast, so the clock stays current).
-  const clock = fmtClock.format(new Date());
 
   return (
     <div className="panel-overlay" onClick={onClose} role="presentation">

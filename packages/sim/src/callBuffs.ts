@@ -192,7 +192,10 @@ function applyEffect(state: GameState, e: CallInEffect, sourceId: string | undef
     }
     case 'setFlag':
       // Idempotent: an already-set flag returns the input state.
-      return state[e.flag] === true ? state : { ...state, [e.flag]: true };
+      // The night on the ward keeps its own date, for the report that follows it (ADR-044).
+      return state[e.flag] === true
+        ? state
+        : { ...state, [e.flag]: true, wardAt: state.calendar.at };
   }
 }
 

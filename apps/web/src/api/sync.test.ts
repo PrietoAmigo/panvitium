@@ -57,6 +57,7 @@ function makeBlob(overrides: Partial<SaveBlob> = {}): SaveBlob {
         actionQueue: [],
       },
       rngState: 1,
+      calendar: { at: Date.UTC(2015, 0, 1, 9), carry: 0 },
       lastTickAt: 1_700_000_000_000,
     },
     ...overrides,

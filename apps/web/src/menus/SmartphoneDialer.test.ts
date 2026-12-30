@@ -31,7 +31,7 @@ function render(props: { onDial: (code: string) => DialResult; onClose: () => vo
   document.body.appendChild(container);
   root = createRoot(container);
   act(() => {
-    root!.render(createElement(SmartphoneDialer, props));
+    root!.render(createElement(SmartphoneDialer, { clock: '09:40', ...props }));
   });
 }
 
@@ -70,13 +70,9 @@ describe('smartphone dialer', () => {
     for (const d of ['1', '2', '9', '*', '0', '#']) expect(key(d)).not.toBeNull();
   });
 
-  it('shows the real device time in the status bar, formatted like the Emails clock', () => {
+  it("shows the game's own time in the status bar, never the host's", () => {
     render({ onDial: noResult, onClose: () => {} });
-    const expected = new Intl.DateTimeFormat(undefined, {
-      hour: 'numeric',
-      minute: '2-digit',
-    }).format(new Date());
-    expect(container!.querySelector('.phone-clock')?.textContent).toBe(expected);
+    expect(container!.querySelector('.phone-clock')?.textContent).toBe('09:40');
   });
 
   it('appends keypresses and removes the last char on backspace', () => {

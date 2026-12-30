@@ -1469,6 +1469,21 @@ body {
   align-items: center;
   gap: 4px;
 }
+.pc-tb-right {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+/* The date in the game's world, year included: the first thing the desk says after a descent. */
+.pc-clock {
+  font-family: 'Ubuntu', sans-serif;
+  font-size: 0.88rem;
+  font-variant-numeric: tabular-nums;
+  color: #3a3a3a;
+}
+.pc-titlebar--app .pc-clock {
+  color: #cfcfcf;
+}
 .pc-tb-nav {
   display: inline-flex;
   align-items: center;

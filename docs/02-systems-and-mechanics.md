@@ -444,6 +444,11 @@ Lesser practitioners who do the work's lower offices (`00-lore-bible.md` §9). M
 
 ## 11. Save format and persistence
 
+> **Calendar and world (schema v16, ADR-044 / ADR-045).** The save also holds `calendar` (the fictional
+> date), `world` (the date each world stage was reached, the gap before the next background letter),
+> `wardAt`, and on each inbox entry its fictional `sentAt`, `variant` and `vars`. `receivedAt`,
+> `lastTickAt` and `startedAt` remain real time.
+
 The save is a single versioned JSON blob (ADR-006), written to `localStorage` on a debounced
 cadence and pushed to the server for logged-in users. The shape is defined in
 `packages/shared/src/save/state-schema.ts`, validated with Zod on both ends, and evolves under
@@ -508,13 +513,15 @@ acolytes are visualized, switching the background plate per count.
 
 ### Studio
 
-The 2015-era seat of the worldly operation: a desk, a PC, a smartphone, a window onto the city.
+The seat of the worldly operation: a desk, a PC, a smartphone, a window onto the city.
+Its devices are of 2015 and stay so as the years pass.
 
 - **The PC.** Opens the worldly programs: the **Depraedatio** panel (the Thesaurus tab — the
   Mutuum loan book, the hoard, deposit/withdraw, the global Foedus badge — and the Syngraphae
   contract tree), the *Indagatio* actions, the *Emptio* market, achievements, the
-  calculator, and the **email** client (the content channel — `00-lore-bible.md` §10).
-- **The smartphone** carries the incoming and outgoing calls.
+  calculator, and the **email** client (the content channel — `00-lore-bible.md` §10). Its title bar
+  shows the date of the game's calendar (ADR-044), the first thing seen on sitting down after a return.
+- **The smartphone** carries the incoming and outgoing calls. Its status bar shows the same clock.
 - **The Chthonic Logos.** The scroll on the Studio table that holds the *Logos* actions. The
   player is writing it themselves, from their notes on worldly and otherworldly experience (the
   Katabasis descents among them); its purpose is the mastery of eloquence and persuasion. It

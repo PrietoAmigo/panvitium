@@ -194,8 +194,8 @@ describe('commitKatabasis', () => {
       lifetime: {
         ...base.lifetime,
         inbox: [
-          { id: 'parish-1', receivedAt: 10, readAt: 20 },
-          { id: 'fausto-4', receivedAt: 30, readAt: null },
+          { id: 'parish-1', receivedAt: 10, readAt: 20, sentAt: 0 },
+          { id: 'fausto-4', receivedAt: 30, readAt: null, sentAt: 0 },
         ],
         emailArmedAt: { 'newsletter-local': 5 },
         flagFCThreatSent: true,

@@ -9,9 +9,11 @@
  * from influence) are computed on demand, not stored, so they can never drift from their source.
  */
 import { type BigNum, bn, ZERO } from './bignum.js';
+import { initialCalendar, type CalendarState, type CivilMs } from './calendar.js';
 import { type CallBuff } from './callBuffs.js';
 import { BASE_MAX_INFLUENCE } from './constants.js';
 import { hashSeed, type RngState } from './rng.js';
+import type { WorldState } from './world.js';
 
 /** The eight Cardinal Sins, keyed by their Latin name (03 §1). */
 export type Sin =
@@ -267,11 +269,30 @@ export interface ReceivedEmail {
   /** Wall-clock ms when first opened, or null while unread. */
   readAt: number | null;
   /**
+   * The date in the game's world the email was sent (ADR-044), fixed at delivery. The only date the
+   * inbox shows; `receivedAt` stays the technical stamp that timers and ordering guards read.
+   */
+  sentAt: CivilMs;
+  /**
+   * True when `sentAt` was estimated by the v15 to v16 migration, for mail older than the calendar.
+   * Shown to the month only. Absent ≡ the date is exact.
+   */
+  sentApprox?: boolean;
+  /**
+   * Which copy of the email was sent, a key into its catalog entry, chosen at delivery and never
+   * again. Absent ≡ the email has a single copy.
+   */
+  variant?: string;
+  /** The numbers that copy quotes (dates in civil ms, years), frozen at delivery. */
+  vars?: Readonly<Record<string, number>>;
+  /**
    * Index of the reply the player chose (into the catalog email's `replies`), or null/absent if the
    * message is unanswered. Persisted so a reply (and its eventual effect) sticks across reloads.
    * Additive-optional on the wire (ADR-023): pre-reply saves load with every email unanswered.
    */
   answeredReply?: number | null;
+  /** The date in the game's world the reply was sent. Absent on mail answered before the calendar. */
+  answeredOn?: CivilMs;
   /**
    * True once the player deletes the email. A *flag*, not a removal: `deliverEmails` dedups by inbox
    * id, so dropping the entry would free the id to re-trigger. Deleted mail is hidden in the client
@@ -314,6 +335,14 @@ export interface GameState {
    */
   startedAt: number;
   /**
+   * The fictional calendar (ADR-044): the date in the game's world. Moved by the tick's surface time
+   * and by the commit of a descent, and by nothing else; read by the inbox and by story gates, never
+   * by the economy. Permanent: outside `lifetime`, so no reset touches it.
+   */
+  calendar: CalendarState;
+  /** The world's reaction so far (ADR-045): when each stage was reached, and the mail spacing. */
+  world: WorldState;
+  /**
    * Ids of achievements unlocked so far (03 §7). Permanent, carried across lifetimes; an unlock is
    * one-way. Additive-optional on the wire (ADR-023); old saves default to an empty list and
    * re-evaluate against current state on the next tick.
@@ -333,7 +362,7 @@ export interface GameState {
   flagFatherMad?: boolean;
   /**
    * Set true once the player agrees to "meet and explain" to Reuben Marsh (05, the madman) — a reply
-   * that also mints one soul. Stops the later Reuben letters and feeds the Fausto #5 gate. Permanent
+   * that ends the mason (no soul: he dies uncorrupted). Stops the later Reuben letters and feeds the Fausto #5 gate. Permanent
    * (a game-long story flag), carried across lifetimes. Additive-optional (ADR-023); absent ≡ false.
    */
   flagReubenDead?: boolean;
@@ -376,6 +405,12 @@ export interface GameState {
    * across lifetimes. Additive-optional on the wire (ADR-023); absent ≡ false.
    */
   flagMarenDead?: boolean;
+  /**
+   * The date in the game's world of the night on the ward, set with `flagMarenDead`. The local report
+   * quotes it, so a descent straight after cannot move the event. Permanent; absent ≡ it has not
+   * happened (or happened in a save older than the calendar, whose report had already arrived).
+   */
+  wardAt?: CivilMs;
   /**
    * Set true once the empty-handed warning has played: when the player commits the playthrough's
    * first Katabasis holding no souls, the descent is stopped and "I should not descend
@@ -466,6 +501,8 @@ export function createInitialState(seed: string, now: number = Date.now()): Game
     rngState: hashSeed(seed),
     lastTickAt: now,
     startedAt: now,
+    calendar: initialCalendar(),
+    world: { stageAt: {}, mailGap: 0 },
     achievements: [],
     katabasisCount: 0,
     desidia: 0,

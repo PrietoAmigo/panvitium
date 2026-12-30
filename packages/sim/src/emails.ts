@@ -16,6 +16,11 @@
  *     consumes NONE of the shared mulberry32 stream — existing saves keep their RNG sequence
  *     byte-identical (ADR-011), and the schedule is still reproducible across reload.
  *
+ * Beside them runs the world correspondence (`bulletins.ts`, ADR-045): background letters keyed to how
+ * far the player's work has reached, sent one at a time with a gap between. An email with several
+ * copies picks one when it becomes an inbox entry, and the entry keeps that choice and its date in the
+ * game's world for good (ADR-044).
+ *
  * Arm timestamps live on `lifetime.emailArmedAt` and persist across Katabasis with the inbox, so a
  * once-delivered email is never re-armed and the per-id dedup below holds for the whole game.
  */
@@ -23,6 +28,15 @@ import { gte, bn } from './bignum.js';
 import { sinLevel } from './progression.js';
 import { relationshipTier } from './syngraphae.js';
 import { callPlaced } from './phone.js';
+import {
+  BULLETIN_DEFS,
+  byStage,
+  deliverBulletin,
+  publisherClosed,
+  WORLD_MAIL_LEAD_GAP_SECONDS,
+} from './bulletins.js';
+import { civilDaysBetween, civilParts } from './calendar.js';
+import { worldStage } from './world.js';
 import { SINS, type GameState, type ReceivedEmail } from './state.js';
 
 /** The people who write to the player, as opposed to the newsletters and parish bulletins. */
@@ -44,6 +58,10 @@ export interface EmailDef {
    * inbox persists across Katabasis, each newsletter still arrives at most once per game.
    */
   randomWindow?: readonly [number, number];
+  /** The copy to send when the email has several, chosen at delivery and frozen into the entry. */
+  variant?: (state: GameState) => string | undefined;
+  /** Immutable numbers the copy quotes, frozen into the entry. */
+  vars?: (state: GameState) => Readonly<Record<string, number>>;
   /**
    * Extra condition re-checked AT FIRE TIME (after the delay/offset elapses). The email delivers
    * only while this also holds — e.g. Plutus still active. Defaults to always-true.
@@ -103,6 +121,11 @@ function randomDelaySeconds(
   return min + frac * (max - min);
 }
 
+/** Days after which the ward report is written as a look back and not as that day's news. */
+const WARD_REPORT_FRESH_DAYS = 3;
+/** The date of the night on the ward (a save that set the flag without one falls back to today). */
+const wardDate = (state: GameState): number => state.wardAt ?? state.calendar.at;
+
 // ── The catalog (05) ──────────────────────────────────────────────────────────
 
 const MIN = 60;
@@ -161,46 +184,110 @@ export const EMAIL_DEFS: readonly EmailDef[] = [
     id: 'newsletter-markets',
     eligible: (s) => relationshipTier(s) >= 2,
     randomWindow: NEWSLETTER_WINDOW,
+    variant: byStage([0, 'ordinary'], [2, 'strained'], [4, 'crisis']),
   },
   {
     id: 'newsletter-class-action',
     eligible: (s) => sinLevel(s.devotion.gula) >= 1,
     randomWindow: NEWSLETTER_WINDOW,
+    variant: byStage([0, 'ordinary'], [2, 'strained'], [4, 'crisis']),
   },
   {
     id: 'newsletter-health',
     eligible: (s) => sinLevel(s.devotion.acedia) >= 1,
     randomWindow: NEWSLETTER_WINDOW,
+    variant: byStage([0, 'ordinary'], [1, 'strained'], [3, 'crisis']),
   },
-  { id: 'newsletter-local', eligible: () => true, randomWindow: NEWSLETTER_WINDOW },
-  { id: 'newsletter-broker', eligible: () => true, randomWindow: NEWSLETTER_WINDOW },
+  {
+    id: 'newsletter-local',
+    eligible: () => true,
+    randomWindow: NEWSLETTER_WINDOW,
+    variant: byStage([0, 'ordinary'], [1, 'strained'], [3, 'crisis']),
+  },
+  {
+    id: 'newsletter-broker',
+    eligible: () => true,
+    randomWindow: NEWSLETTER_WINDOW,
+    variant: byStage([0, 'ordinary'], [2, 'crisis']),
+  },
   {
     id: 'newsletter-outrage',
     eligible: (s) => sinLevel(s.devotion.vanagloria) >= 1,
     randomWindow: NEWSLETTER_WINDOW,
+    variant: byStage([0, 'ordinary'], [2, 'crisis']),
   },
-  { id: 'newsletter-charity', eligible: () => true, randomWindow: NEWSLETTER_WINDOW },
-  { id: 'newsletter-wealth', eligible: () => true, randomWindow: NEWSLETTER_WINDOW },
+  {
+    // The ordinary appeal is for coats, so it speaks of the cold only in the months that have it.
+    id: 'newsletter-charity',
+    eligible: () => true,
+    randomWindow: NEWSLETTER_WINDOW,
+    variant: (s) => {
+      if (worldStage(s) >= 2) return 'crisis';
+      const { month } = civilParts(s.calendar.at);
+      return month >= 4 && month <= 9 ? 'ordinary-warm' : 'ordinary';
+    },
+  },
+  {
+    id: 'newsletter-wealth',
+    eligible: () => true,
+    randomWindow: NEWSLETTER_WINDOW,
+    variant: byStage([0, 'ordinary'], [2, 'strained'], [4, 'crisis']),
+  },
   {
     id: 'newsletter-crime',
     eligible: (s) => sinLevel(s.devotion.ira) >= 1,
     randomWindow: NEWSLETTER_WINDOW,
+    variant: byStage([0, 'ordinary'], [1, 'strained'], [3, 'crisis']),
   },
   {
     // Staged strictly after newsletter-health on the same Sin (the old depth-2 → depth-3 ladder).
     id: 'newsletter-attention',
     eligible: (s) => sinLevel(s.devotion.acedia) >= 2,
     randomWindow: NEWSLETTER_WINDOW,
+    variant: byStage([0, 'ordinary'], [2, 'crisis']),
   },
   {
     id: 'newsletter-discipline',
     eligible: (s) => sinLevel(s.devotion.superbia) >= 1,
     randomWindow: NEWSLETTER_WINDOW,
+    variant: byStage([0, 'ordinary'], [2, 'crisis']),
   },
-  { id: 'newsletter-seismic', eligible: () => true, randomWindow: NEWSLETTER_WINDOW },
+  {
+    id: 'newsletter-seismic',
+    eligible: () => true,
+    randomWindow: NEWSLETTER_WINDOW,
+    variant: byStage([0, 'ordinary'], [3, 'corroborated']),
+  },
+  // The three Sins that had no letter of their own (ADR-045), on the same terms as the others.
+  {
+    id: 'newsletter-luxuria',
+    eligible: (s) => sinLevel(s.devotion.luxuria) >= 1,
+    randomWindow: NEWSLETTER_WINDOW,
+    variant: byStage([0, 'ordinary'], [2, 'crisis']),
+  },
+  {
+    id: 'newsletter-avaritia',
+    eligible: (s) => sinLevel(s.devotion.avaritia) >= 1,
+    randomWindow: NEWSLETTER_WINDOW,
+    variant: byStage([0, 'ordinary'], [2, 'crisis']),
+  },
+  {
+    id: 'newsletter-tristitia',
+    eligible: (s) => sinLevel(s.devotion.tristitia) >= 1,
+    randomWindow: NEWSLETTER_WINDOW,
+    variant: byStage([0, 'ordinary'], [2, 'crisis']),
+  },
 
   // ── The Church — Father Tom, the parish bulletins, the diocese ──
-  { id: 'fr-tom-1', person: 'tom', eligible: (s) => s.katabasisCount >= 1, delaySeconds: 12 * MIN },
+  {
+    id: 'fr-tom-1',
+    person: 'tom',
+    eligible: (s) => s.katabasisCount >= 1,
+    delaySeconds: 12 * MIN,
+    // His thanks for a gift can overtake this letter (Avaritia II at the first allocation menu), and
+    // the lapse he speaks of is then already mended.
+    variant: (s) => (received(s, 'fr-tom-2') ? 'after-gift' : undefined),
+  },
   { id: 'parish-1', eligible: (s) => soulsAtLeast(s, 1e6) },
   { id: 'fr-tom-2', person: 'tom', eligible: (s) => sinLevel(s.devotion.avaritia) >= 2 },
   { id: 'bishop-crane', person: 'crane', eligible: (s) => allSinsAtLeast(s, 2) && !fatherMad(s) },
@@ -238,6 +325,15 @@ export const EMAIL_DEFS: readonly EmailDef[] = [
     id: 'newsletter-ward',
     eligible: (s) => s.flagMarenDead === true,
     delaySeconds: 2 * MIN,
+    // The paper names the date of the night itself, however long the reader was away. After its last
+    // edition it still prints this, as a single notice.
+    variant: (s) => {
+      if (publisherClosed(s, 'almanac')) return 'notice';
+      return civilDaysBetween(wardDate(s), s.calendar.at) > WARD_REPORT_FRESH_DAYS
+        ? 'delayed'
+        : 'ordinary';
+    },
+    vars: (s) => ({ ward: wardDate(s) }),
   },
 
   // ── The adversary — Fausto Cescru ──
@@ -323,7 +419,7 @@ export interface DeliverResult {
 }
 
 /**
- * Arm and deliver the impact-feedback catalog against the fully-advanced state. Immediate emails
+ * Arm and deliver the impact-feedback catalog, then at most one world bulletin, against the fully-advanced state. Immediate emails
  * fire as soon as eligible; timed/random emails arm on first eligibility (recorded in
  * `emailArmedAt`) and fire once their delay/offset elapses and any `fireGate` still holds. Each
  * email is delivered at most once per game (deduped by inbox id, and the inbox persists across
@@ -334,7 +430,7 @@ export function deliverEmails(state: GameState, now: number): DeliverResult {
   const have = new Set(state.lifetime.inbox.map((e) => e.id));
   let armed = state.lifetime.emailArmedAt;
   let armedChanged = false;
-  const fired: string[] = [];
+  const fired: EmailDef[] = [];
   const triggered: string[] = [];
 
   for (const def of EMAIL_DEFS) {
@@ -344,7 +440,7 @@ export function deliverEmails(state: GameState, now: number): DeliverResult {
     const immediate = (def.delaySeconds ?? 0) <= 0 && def.randomWindow === undefined;
     if (immediate) {
       if (def.fireGate === undefined || def.fireGate(state)) {
-        fired.push(def.id);
+        fired.push(def);
         triggered.push(def.id);
       }
       continue;
@@ -365,19 +461,27 @@ export function deliverEmails(state: GameState, now: number): DeliverResult {
       ? randomDelaySeconds(state, def.id, def.randomWindow)
       : (def.delaySeconds ?? 0);
     if (now >= armedAt + delaySec * 1000 && (def.fireGate === undefined || def.fireGate(state))) {
-      fired.push(def.id);
+      fired.push(def);
     }
   }
 
-  if (fired.length === 0 && !armedChanged) return { state, delivered: [], triggered: [] };
+  if (fired.length === 0 && !armedChanged) {
+    const world = deliverBulletin(state, now);
+    return {
+      state: world.state,
+      delivered: world.delivered === null ? [] : [world.delivered],
+      triggered: [],
+    };
+  }
 
   const inbox =
     fired.length > 0
-      ? [...state.lifetime.inbox, ...fired.map((id) => mkReceived(id, now))]
+      ? [...state.lifetime.inbox, ...fired.map((def) => mkReceived(state, def, now))]
       : state.lifetime.inbox;
   // Fausto #4's delivery lays the curse (lifted later by deleting the email).
-  const curseLaid = fired.includes(CURSE_ON_DELIVERY);
-  const next: GameState = {
+  const delivered = fired.map((d) => d.id);
+  const curseLaid = delivered.includes(CURSE_ON_DELIVERY);
+  let next: GameState = {
     ...state,
     lifetime: {
       ...state.lifetime,
@@ -386,12 +490,27 @@ export function deliverEmails(state: GameState, now: number): DeliverResult {
       ...(curseLaid ? { flagFaustoCurse: true } : {}),
     },
   };
-  return { state: next, delivered: fired, triggered };
+  // Story mail neither waits for the background letters nor holds them back. A newsletter does count
+  // as one of them, so the two never land on top of each other.
+  if (fired.some((d) => d.randomWindow !== undefined)) {
+    next = { ...next, world: { ...next.world, mailGap: WORLD_MAIL_LEAD_GAP_SECONDS } };
+  }
+  const world = deliverBulletin(next, now);
+  if (world.delivered !== null) delivered.push(world.delivered);
+  return { state: world.state, delivered, triggered };
 }
 
-/** A fresh, unread inbox entry. */
-function mkReceived(id: string, now: number): ReceivedEmail {
-  return { id, receivedAt: now, readAt: null };
+/** A fresh, unread inbox entry: its date, copy and quoted numbers are fixed here for good. */
+function mkReceived(state: GameState, def: EmailDef, now: number): ReceivedEmail {
+  const variant = def.variant?.(state);
+  return {
+    id: def.id,
+    receivedAt: now,
+    readAt: null,
+    sentAt: state.calendar.at,
+    ...(variant !== undefined ? { variant } : {}),
+    ...(def.vars !== undefined ? { vars: def.vars(state) } : {}),
+  };
 }
 
 /** Count of unread emails (readAt === null), excluding deleted mail. */
@@ -428,7 +547,7 @@ export function applyEmailReplyEffect(state: GameState, id: string, replyIdx: nu
 }
 
 const PERSON_BY_EMAIL: ReadonlyMap<string, EmailPerson | undefined> = new Map(
-  EMAIL_DEFS.map((d) => [d.id, d.person]),
+  [...EMAIL_DEFS, ...BULLETIN_DEFS].map((d) => [d.id, d.person]),
 );
 
 /**
@@ -460,7 +579,9 @@ export function answerEmail(
   if (!state.lifetime.inbox.some((e) => e.id === id && !e.deleted)) return state;
   if (emailReplyClosed(state, id)) return state;
   const inbox = state.lifetime.inbox.map((e) =>
-    e.id === id ? { ...e, answeredReply: replyIdx, readAt: e.readAt ?? now } : e,
+    e.id === id
+      ? { ...e, answeredReply: replyIdx, answeredOn: state.calendar.at, readAt: e.readAt ?? now }
+      : e,
   );
   const answered: GameState = { ...state, lifetime: { ...state.lifetime, inbox } };
   return applyEmailReplyEffect(answered, id, replyIdx);

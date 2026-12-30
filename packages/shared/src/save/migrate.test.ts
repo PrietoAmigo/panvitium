@@ -1,11 +1,16 @@
 import { describe, it, expect } from 'vitest';
-import { createInitialState } from '@panvitium/sim';
-import { serializeGameState } from './state-schema.js';
+import { createInitialState, tick } from '@panvitium/sim';
+import {
+  deserializeGameState,
+  serializeGameState,
+  type SerializedGameState,
+} from './state-schema.js';
 import { CURRENT_SCHEMA_VERSION, newDeviceId, type SaveBlob } from './schema.js';
 import { migrateSave, SaveMigrationError, type SaveMigration } from './migrate.js';
 import { migrateV3ToV4 } from './migrations/v3-to-v4.js';
 import { migrateV13ToV14 } from './migrations/v13-to-v14.js';
 import { migrateV14ToV15 } from './migrations/v14-to-v15.js';
+import { migrateV15ToV16 } from './migrations/v15-to-v16.js';
 
 function currentBlob(): SaveBlob {
   const state = createInitialState('seed', 1000);
@@ -639,7 +644,8 @@ describe('v13 → v14 migration (the first-descent cinematic)', () => {
     const migrated = migrateSave(blob);
     expect(migrated.schemaVersion).toBe(CURRENT_SCHEMA_VERSION);
     expect('firstDescentSeen' in migrated.state).toBe(false);
-    expect(migrated.state).toEqual(blob.state);
+    // Everything that was there is untouched (later migrations only add).
+    expect(migrated.state).toMatchObject(blob.state as Record<string, unknown>);
   });
 
   it('treats a zero or malformed count as no descent', () => {
@@ -697,5 +703,138 @@ describe('v14 → v15 migration (Panvitium retired, ADR-039)', () => {
   it('is defensive about a blob with no state', () => {
     const migrated = migrateV14ToV15.migrate({ schemaVersion: 14 });
     expect(migrated).toEqual({ schemaVersion: 15 });
+  });
+});
+
+describe('v15 → v16 migration (the fictional calendar, ADR-044)', () => {
+  const MIN = 60_000;
+  const T0 = 1_700_000_000_000;
+
+  /** A lived-in v15 save: read, unread, answered, deleted and armed mail, a curse, calls and flags. */
+  function v15Blob(stateExtra: Record<string, unknown> = {}): Record<string, unknown> {
+    const { calendar: _calendar, ...state } = currentBlob().state as Record<string, unknown>;
+    return {
+      ...currentBlob(),
+      schemaVersion: 15,
+      state: {
+        ...state,
+        souls: '123456',
+        totalSoulsObtained: '2000000',
+        startedAt: T0,
+        lastTickAt: T0 + 600 * MIN,
+        katabasisCount: 4,
+        flagFatherMad: true,
+        callsAnswered: ['the-cycle-turns'],
+        callsPlaced: ['the-rectory'],
+        achievements: ['first_stain'],
+        lifetime: {
+          ...(state.lifetime as Record<string, unknown>),
+          flagFaustoCurse: true,
+          inbox: [
+            { id: 'newsletter-local', receivedAt: T0 + 3 * MIN, readAt: T0 + 4 * MIN },
+            { id: 'newsletter-wealth', receivedAt: T0 + 5 * MIN, readAt: null, deleted: true },
+            { id: 'gideon-1', receivedAt: T0 + 62 * MIN, readAt: T0 + 70 * MIN, answeredReply: 0 },
+            { id: 'gideon-2', receivedAt: T0 + 122 * MIN, readAt: null },
+            { id: 'fausto-4', receivedAt: T0 + 500 * MIN, readAt: T0 + 501 * MIN },
+          ],
+          emailArmedAt: { 'reuben-1': T0 + 590 * MIN },
+        },
+        ...stateExtra,
+      },
+    };
+  }
+
+  it('dates the save by its descents and its mail in order, and says that it is a guess', () => {
+    const { state } = migrateSave(v15Blob());
+    expect(state.calendar).toEqual({ at: Date.UTC(2016, 4, 1, 9), carry: 0 });
+    const inbox = state.lifetime.inbox ?? [];
+    const dates = inbox.map((e) => e.sentAt);
+    expect([...dates].sort((a, b) => a - b)).toEqual(dates);
+    expect(dates[0]).toBeGreaterThanOrEqual(Date.UTC(2015, 0, 1, 9));
+    expect(dates.at(-1)).toBeLessThanOrEqual(state.calendar.at);
+    // Gideon's first two letters follow the first two returns.
+    expect(new Date(dates[2] as number).toISOString().slice(0, 7)).toBe('2015-05');
+    expect(new Date(dates[3] as number).toISOString().slice(0, 7)).toBe('2015-09');
+    for (const e of inbox) expect(e).toMatchObject({ sentApprox: true, variant: 'v15' });
+  });
+
+  it('changes nothing else: order, marks, timers, curse, calls, flags, resources, real clocks', () => {
+    const before = v15Blob();
+    const { state } = migrateSave(before);
+    const { lifetime: was, ...top } = before.state as Record<string, unknown>;
+    const { inbox, ...rest } = was as Record<string, unknown>;
+    expect(state).toMatchObject(top);
+    expect(state.lifetime).toMatchObject(rest);
+    expect(
+      state.lifetime.inbox?.map(
+        ({ sentAt: _s, sentApprox: _a, variant: _v, ...technical }) => technical,
+      ),
+    ).toEqual(inbox);
+  });
+
+  it('is stable: again from the same save, and through save and load', () => {
+    const blob = v15Blob();
+    const once = migrateSave(blob);
+    expect(migrateSave(blob)).toEqual(once);
+    expect(migrateSave(once)).toEqual(once);
+    let state = deserializeGameState(once.state);
+    for (let i = 0; i < 3; i += 1) {
+      state = deserializeGameState(
+        JSON.parse(JSON.stringify(serializeGameState(state))) as SerializedGameState,
+      );
+    }
+    expect(serializeGameState(state)).toEqual(once.state);
+  });
+
+  it('gives context for the present stage without a flood, and never an old id again', () => {
+    let state = deserializeGameState(migrateSave(v15Blob()).state);
+    const had = state.lifetime.inbox.length;
+    const resources = [state.souls, state.totalSoulsObtained].map(String);
+    // The first minutes: the mail this save was owed (it is far past a million souls), no bulletin.
+    for (let i = 0; i < 5 * 6; i += 1) state = tick(state, 10).state;
+    expect(state.lifetime.inbox.slice(had).filter((e) => e.id.includes('intl'))).toEqual([]);
+    // Then one letter on how things stand, once the newsletters still due have had their turn.
+    for (let i = 0; i < 20 * 6; i += 1) state = tick(state, 10).state;
+    const added = state.lifetime.inbox.slice(had);
+    expect(added.find((e) => e.id === 'intl-registry')?.variant).toBe('condensed');
+    expect(added.map((e) => e.id)).not.toContain('regional-staffing');
+    for (let i = 0; i < 6 * 60 * 6; i += 1) state = tick(state, 10).state;
+    const ids = state.lifetime.inbox.map((e) => e.id);
+    expect(new Set(ids).size).toBe(ids.length);
+    for (const e of state.lifetime.inbox.slice(had)) {
+      expect(e.sentAt).toBeGreaterThanOrEqual(Date.UTC(2016, 4, 1, 9));
+      expect(e.sentApprox).toBeUndefined();
+    }
+    expect([state.souls, state.totalSoulsObtained].map(String)).toEqual(resources);
+  });
+
+  it('dates a ward report still on its way today, and invents no date for one that came', () => {
+    const pending = migrateSave(v15Blob({ flagMarenDead: true }));
+    expect(pending.state.wardAt).toBe(pending.state.calendar.at);
+    const told = v15Blob({ flagMarenDead: true });
+    const inbox = ((told.state as Record<string, unknown>).lifetime as { inbox: unknown[] }).inbox;
+    inbox.push({ id: 'newsletter-ward', receivedAt: T0 + 550 * MIN, readAt: null });
+    expect(migrateSave(told).state.wardAt).toBeUndefined();
+  });
+
+  it('survives missing counters, a clock wound back and malformed shapes', () => {
+    const bare = migrateSave(v15Blob({ katabasisCount: undefined, startedAt: undefined }));
+    expect(bare.state.calendar.at).toBe(Date.UTC(2015, 0, 1, 9));
+    for (const e of bare.state.lifetime.inbox ?? []) expect(e.sentAt).toBe(bare.state.calendar.at);
+    // The last tick reads earlier than the mail, and the start later than all of it.
+    const back = migrateSave(v15Blob({ startedAt: T0 + 9000 * MIN, lastTickAt: T0 }));
+    const dates = (back.state.lifetime.inbox ?? []).map((e) => e.sentAt);
+    expect([...dates].sort((a, b) => a - b)).toEqual(dates);
+    expect(migrateV15ToV16.migrate({ schemaVersion: 15 })).toEqual({ schemaVersion: 16 });
+    const odd = migrateV15ToV16.migrate({
+      schemaVersion: 15,
+      state: { katabasisCount: '4', lifetime: { inbox: 'none' } },
+    });
+    expect(odd.state).toMatchObject({ calendar: { at: Date.UTC(2015, 0, 1, 9), carry: 0 } });
+  });
+
+  it('refuses a v16 save without a calendar rather than show the date of the host', () => {
+    const { calendar: _calendar, ...state } = currentBlob().state as Record<string, unknown>;
+    expect(() => migrateSave({ ...currentBlob(), state })).toThrow();
   });
 });

@@ -50,6 +50,8 @@ export interface CallCopy {
   readonly choices: ReadonlyArray<CallChoiceCopy>;
 }
 
+import { worldMail } from './strings.mail.js';
+
 export const strings = {
   appName: 'Panvitium',
   menu: {
@@ -649,79 +651,8 @@ export const strings = {
         ],
       },
 
-      // ── The world / commerce: newsletters and reactive mail ──
-      'newsletter-markets': {
-        from: 'Cinder & Vale Research',
-        addr: 'brief@cindervale-research.com',
-        subject: 'The quiet money is in vice',
-        body: 'Weekly note.\n\nThe sin trades lead the tape again: gaming, lending, and private leisure outpacing the broad market for a fifth straight week, with a cluster of privately held operators rumoured to be behind the move. Analysts cannot name the buyers; the flows are off exchange and patient.\n\nOur read: where appetite is the product, the cycle never turns. Positioned accordingly.',
-      },
-      'newsletter-class-action': {
-        from: 'Hollis, Renner & Pratt LLP',
-        addr: 'claims@hrp-massaction.com',
-        subject: 'Were you or a loved one harmed? You may be entitled to compensation',
-        body: "Legal notice.\n\nOur firm is investigating a major processed and fast food operator for knowingly engineering its products to be over consumed, and for the downstream harm to its customers' health.\n\nIf you or someone you know suffered as a result, you may qualify to join a class action. No fee unless we recover. Time limits apply.",
-      },
-      'newsletter-health': {
-        from: 'County Health Dispatch',
-        addr: 'dispatch@countyhealth.org',
-        subject: 'Overdose deaths climb for the eleventh straight quarter',
-        body: 'Public bulletin.\n\nThe county coroner reports another record quarter for fatal overdoses, concentrated in prescription sedatives and pain medication. Officials note that a small number of high volume clinics and pharmacies sit far outside the normal range, but name no parties pending review.\n\nFamilies are urged to secure medication and to seek help. Resources are listed below.',
-      },
-      'newsletter-local': {
-        from: 'The Riverside Almanac',
-        addr: 'editor@riverside-almanac.com',
-        subject: 'Fair results, a record squash, and a note on the footbridge',
-        body: 'This week: congratulations to the Pelham family, whose squash took first at the county fair at a frankly alarming forty one pounds. The relay team placed third at regionals; well run, all.\n\nThe footbridge by the mill is closed for repair through the month, so plan the long way round. Lost: a grey terrier answering to Biscuit, last seen near the canal.\n\nBe kind to one another.',
-      },
-      'newsletter-broker': {
-        from: 'Aldous Pike, Acquisitions',
-        addr: 'apike@pike-acquisitions.com',
-        subject: 'Off market, discreet, yours first',
-        body: 'A mutual acquaintance suggested you appreciate opportunity that others find distasteful. A private nightlife and adult entertainment group one county over is quietly distressed; the family wants out fast and clean, no press.\n\nThe figures are better than they have any right to be, for a buyer who is not squeamish about the trade. I show this to three people. You are the first.\n\nSay the word.',
-      },
-      'newsletter-outrage': {
-        from: 'PARSE Daily',
-        addr: 'team@parsedaily.com',
-        subject: 'The internet has decided. Again.',
-        body: "Today's cycle: a daytime personality's old footage resurfaced, the pile on hit critical mass by lunch, three sponsors fled by dinner, and a tearful apology video is already past four million views.\n\nBy tomorrow no one will remember the cause, only the appetite for the next one. The outrage machine is the only thing in this country that never sleeps, and business has never been better for the people who feed it.",
-      },
-      'newsletter-charity': {
-        from: "Brightwater Children's Fund",
-        addr: 'give@brightwaterfund.org',
-        subject: 'A warm coat is a small thing. To a child it is everything.',
-        body: 'Winter is coming early this year, and our coat drive is short by two hundred. For the price of a coffee you can keep a child warm on the walk to school.\n\nWe are a small fund, and every gift reaches a child in the county directly. Thank you for caring. However you can help, it matters.',
-      },
-      'newsletter-wealth': {
-        from: 'Meridian Private, The Quiet Letter',
-        addr: 'letter@meridian-private.com',
-        subject: 'For clients who prefer not to be seen',
-        body: 'This month: why visible wealth is a liability, and how our clients structure theirs to be neither here nor there. We do not advertise, we do not appear in rankings, and our best clients like it that way.\n\nIf your affairs have grown complicated enough to need this letter, you already know who to call. Discretion is the only product worth paying for.',
-      },
-      'newsletter-crime': {
-        from: 'The Aldermoor Courier, Morning Wire',
-        addr: 'wire@aldermoor-courier.com',
-        subject: 'Violent incidents up sharply; a quiet boom in the trade behind them',
-        body: 'Morning wire.\n\nReported assaults and weapons seizures are up across the county for the third month running, and a regional fight promotion is under scrutiny after a death in the cage. Off the record, two distributors are doing the best business of their careers and saying nothing about it.\n\nOur editorial asks the question no one wants asked: who profits when a place turns mean?',
-      },
-      'newsletter-attention': {
-        from: 'Loop Weekly',
-        addr: 'hello@loopweekly.com',
-        subject: 'We cannot put it down (and neither can you)',
-        body: 'The numbers are in and they are obscene: average daily watch time crossed five hours this quarter, a new record, with one platform quietly capturing most of the gain.\n\nDesigners call it engagement. Everyone else calls it not being able to stop. Whatever you call it, a great many people did very little else this week, and someone made a fortune from exactly that.',
-      },
-      'newsletter-discipline': {
-        from: 'ASCEND, the discipline letter',
-        addr: 'coach@ascend-letter.com',
-        subject: 'Comfort is the enemy. Day 47.',
-        body: 'Most men are asleep at the wheel of their own lives. Not you, because you opened this.\n\nThe clinics are full of men finally optimising, the schools are full of men finally grinding, and the ones who laugh at us are the ones we left behind. Pain is just weakness leaving.\n\nReply ASCEND to lock in next quarter at the founder rate.',
-      },
-      'newsletter-seismic': {
-        from: 'Regional Micro Seismic Watch',
-        addr: 'bulletin@geomonitor-network.org',
-        subject: 'Tremor swarm with no mapped fault, and a second cluster abroad',
-        body: 'Volunteer bulletin.\n\nOur sensors logged a small swarm of micro tremors under the county this month, none above 2.1 on the Richter scale, all from a point with no fault on any map we hold. Odder still, a colleague in Spain reports a near identical swarm under no fault either, the two clusters keeping a strange sort of time with one another.\n\nProbably instrument error at both ends. Probably. We will keep watching.',
-      },
+      // ── The world: every newsletter, notice and background letter, in all its copies ──
+      ...worldMail,
 
       // The Church - Father Tom, the parish bulletins, the diocese
       'fr-tom-1': {
@@ -729,6 +660,13 @@ export const strings = {
         addr: 'frtom@sacredheart-parish.org',
         subject: 'It has been an age, my friend',
         body: 'My friend, it has been an age. I notice these things, you know: an empty pew where a familiar face used to be, and I worry, the way a man in my line is prone to. Your standing gift lapsed while you were away, which I would never have mentioned except that it is the one thing that made me wonder if something were wrong.\n\nThe parish misses your kindness, but I miss the man more than the giving, and I want you to know that. Whatever has kept you, I hope it is nothing heavy, and that you are well.\n\nCome by when you can. The kettle is always on.\n\nFr. Tom',
+        copies: {
+          // Sent when his thanks for the gift (fr-tom-2) arrived first.
+          'after-gift': {
+            subject: 'It has been an age, my friend',
+            body: 'My friend, it has been an age. I have thanked you for the gift already, and I will not do it twice, or you will think it is all I write for.\n\nThere is another thing I ought to have said first. I notice these things, you know: an empty pew where a familiar face used to be, and I worry, the way a man in my line is prone to. Your standing gift had lapsed for a time before you made it good, which I would never have mentioned except that it was the one thing that made me wonder if something were wrong.\n\nThe parish has missed your kindness, but I miss the man more than the giving, and I want you to know that. Whatever has kept you, I hope it is nothing heavy, and that you are well.\n\nCome by when you can. The kettle is always on.\n\nFr. Tom',
+          },
+        },
         replies: [
           {
             text: 'Of course, Father. You can count with me in every sense, I will keep on my contributions. I hope everything is fine. Best.',
@@ -746,7 +684,7 @@ export const strings = {
         from: 'Fr. Tom Brennan',
         addr: 'frtom@sacredheart-parish.org',
         subject: 'Bless you, and pay the whispers no mind',
-        body: 'Bless you, truly. The gift came through and it has already done real good: the boiler in the old chapel is finally fit to replace, the pantry shelves are full for the first time since spring, and the after school room has a roof that no longer weeps when it rains. I will make the obligatory joke about your accountant loving the write off, and then I will tell you it was a joke, because I know why you really give.\n\nI will be honest with you, since we are friends: I have heard the whispers, the ugly ones, that you have a hand in unsavoury trades. I do not believe a word of it. Men who climb as high as you do always draw the small and the envious, who would rather pull a good man into the mud than look at their own feet. Pay them no mind.\n\nYou have a friend in me.\n\nFr. Tom',
+        body: 'Bless you, truly. The gift came through and it has already done real good: the boiler in the old chapel is finally fit to replace, the pantry shelves are full for the first time in longer than I like to say, and the after school room has a roof that no longer weeps when it rains. I will make the obligatory joke about your accountant loving the write off, and then I will tell you it was a joke, because I know why you really give.\n\nI will be honest with you, since we are friends: I have heard the whispers, the ugly ones, that you have a hand in unsavoury trades. I do not believe a word of it. Men who climb as high as you do always draw the small and the envious, who would rather pull a good man into the mud than look at their own feet. Pay them no mind.\n\nYou have a friend in me.\n\nFr. Tom',
         replies: [
           {
             text: 'Thank YOU, Father. I would do anything to keep this Parish standing. As you know the evil is always lurking, the lies will not stop me from bringing good to this world. TY&KR.',
@@ -780,7 +718,7 @@ export const strings = {
         from: 'Fr. Emil Stahl',
         addr: 'e.stahl@aldermoor-diocese.org',
         subject: 'I have stood in the street and watched it',
-        body: 'God forgive me, I did not want to believe it of any living soul, and now I have stood in the street and watched it and I cannot unsee it. This is you. The madness loose in this city tonight, the appetite in every gutter, all of it pours from one source, and I know its name and its address.\n\nI am done building a quiet case. I am gathering everyone who will listen, with everything I have, and we are coming for the thing you have made of yourself. I will not stop.\n\nAnd though it will do no good, I pray for your soul, because someone must.\n\nStahl',
+        body: 'God forgive me, I did not want to believe it of any living soul, and now I have stood in the street and watched it and I cannot unsee it. This is you. The madness loose in this city, the appetite in every gutter, all of it pours from one source, and I know its name and its address.\n\nI am done building a quiet case. I am gathering everyone who will listen, with everything I have, and we are coming for the thing you have made of yourself. I will not stop.\n\nAnd though it will do no good, I pray for your soul, because someone must.\n\nStahl',
         replies: [
           {
             text: 'this is just the beginning',
@@ -798,13 +736,7 @@ export const strings = {
         from: 'Fr. Anselm Greaves',
         addr: 'rectory@stdymphna-parish.org',
         subject: 'Ashby file',
-        body: "Below I copy-paste the same email I have sent multiple times.\n\nTwenty years ago this autumn a family called Ashby brought their daughter to St. Dymphna's. Clare was seventeen. The doctors had done everything doctors do and had nothing left to try, and in the end the bishop gave his leave for the Rite. I was pastor then. Emil Stahl was my curate, not a year ordained and so certain of God that I let him lead. I knelt at his side and held the book.\n\nIt went on nine days. It knew things about Emil that no one could have told it. She died on the ninth night with Emil holding her hand. The inquest said her heart.\n\nShare this with all your colleagues so no one asks me anymore.\n\nFr. Anselm Greaves\nPastor emeritus, St. Dymphna's",
-      },
-      'newsletter-ward': {
-        from: 'The Riverside Almanac',
-        addr: 'editor@riverside-almanac.com',
-        subject: 'A terrible night on the hospital ward',
-        body: 'We do not print news like this, and we wish we did not have to now.\n\nLate last night, on the palliative ward of the county hospital, a nurse was found strangled by a priest who had come to sit with a dying man. He then opened his own throat with a scalpel from the dressing trolley. A patient too weak to leave her bed saw all of it.\n\nPolice say there was no quarrel between them that anyone knows of.\n\nThe nurse was very active in the community and known for helping people in need. There will be a vigil at Sacred Heart on Sunday.\n\nBe kind to one another.',
+        body: "Below I copy-paste the same email I have sent multiple times.\n\nIn the autumn of 1995 a family called Ashby brought their daughter to St. Dymphna's. Clare was seventeen. The doctors had done everything doctors do and had nothing left to try, and in the end the bishop gave his leave for the Rite. I was pastor then. Emil Stahl was my curate, not a year ordained and so certain of God that I let him lead. I knelt at his side and held the book.\n\nIt went on nine days. It knew things about Emil that no one could have told it. She died on the ninth night with Emil holding her hand. The inquest said her heart.\n\nShare this with all your colleagues so no one asks me anymore.\n\nFr. Anselm Greaves\nPastor emeritus, St. Dymphna's",
       },
 
       // The adversary - Fausto Cescru

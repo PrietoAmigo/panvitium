@@ -4,6 +4,7 @@ import {
   serializeGameState,
   deserializeGameState,
   serializedGameStateSchema,
+  type SerializedGameState,
 } from './state-schema.js';
 import {
   saveBlobSchema,
@@ -157,8 +158,8 @@ describe('reprobate-dynamics pools — ADR-023 additive-optional', () => {
     expect(back.lifetime.murderPool).toBeCloseTo(0.001, 10);
   });
 
-  it('schemaVersion is v15 (the Panvitium retirement bumped it again)', () => {
-    expect(CURRENT_SCHEMA_VERSION).toBe(15);
+  it('schemaVersion is v16 (the fictional calendar bumped it again)', () => {
+    expect(CURRENT_SCHEMA_VERSION).toBe(16);
   });
 });
 
@@ -247,9 +248,9 @@ describe('inbox reply / delete — ADR-023 additive-optional round-trip', () => 
       lifetime: {
         ...fresh.lifetime,
         inbox: [
-          { id: 'welcome', receivedAt: 10, readAt: 20, answeredReply: 2 },
-          { id: 'class-action', receivedAt: 30, readAt: null, deleted: true },
-          { id: 'first-business', receivedAt: 40, readAt: null },
+          { id: 'welcome', receivedAt: 10, readAt: 20, sentAt: 0, answeredReply: 2 },
+          { id: 'class-action', receivedAt: 30, readAt: null, sentAt: 0, deleted: true },
+          { id: 'first-business', receivedAt: 40, readAt: null, sentAt: 0 },
         ],
       },
     };
@@ -705,8 +706,8 @@ describe('inbox — ADR-023 additive-optional impact-feedback mail (5.2)', () =>
       lifetime: {
         ...fresh.lifetime,
         inbox: [
-          { id: 'welcome', receivedAt: 1000, readAt: 2000 },
-          { id: 'class-action', receivedAt: 3000, readAt: null },
+          { id: 'welcome', receivedAt: 1000, readAt: 2000, sentAt: 0 },
+          { id: 'class-action', receivedAt: 3000, readAt: null, sentAt: 0 },
         ],
       },
     };
@@ -720,5 +721,46 @@ describe('inbox — ADR-023 additive-optional impact-feedback mail (5.2)', () =>
   it('loads an old save without the inbox as an empty inbox', () => {
     const back = deserializeGameState(serializeGameState(createInitialState('seed', 5_000)));
     expect(back.lifetime.inbox).toEqual([]);
+  });
+});
+
+describe('the fictional calendar on the wire (ADR-044, ADR-045)', () => {
+  it('round-trips the calendar, the world and every frozen part of an email', () => {
+    const base = createInitialState('seed', 1_000);
+    const state: GameState = {
+      ...base,
+      calendar: { at: Date.UTC(2019, 1, 28, 9), carry: 0.25 },
+      world: {
+        stageAt: { 1: Date.UTC(2016, 0, 1), 2: Date.UTC(2017, 0, 1) },
+        mailGap: 61.5,
+        departureSin: 'ira',
+      },
+      wardAt: Date.UTC(2018, 0, 1, 3),
+      lifetime: {
+        ...base.lifetime,
+        inbox: [
+          {
+            id: 'newsletter-ward',
+            receivedAt: 10,
+            readAt: null,
+            sentAt: Date.UTC(2018, 4, 1),
+            sentApprox: true,
+            variant: 'delayed',
+            vars: { ward: Date.UTC(2018, 0, 1, 3) },
+            answeredReply: 0,
+            answeredOn: Date.UTC(2018, 4, 2),
+          },
+        ],
+      },
+    };
+    const wire = JSON.parse(JSON.stringify(serializeGameState(state))) as SerializedGameState;
+    expect(deserializeGameState(wire)).toEqual(state);
+  });
+
+  it('omits an empty world, but never the date', () => {
+    const wire = serializeGameState(createInitialState('seed', 1_000));
+    expect('world' in wire).toBe(false);
+    expect(wire.calendar).toEqual({ at: Date.UTC(2015, 0, 1, 9), carry: 0 });
+    expect(deserializeGameState(wire).world).toEqual({ stageAt: {}, mailGap: 0 });
   });
 });
