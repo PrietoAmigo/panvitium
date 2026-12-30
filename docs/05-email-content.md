@@ -567,9 +567,7 @@ built. None carry mechanical effects unless stated.
   > to mount? You are base blood. You found a thing in the dirt that was meant for better men than
   > you, and you rode it up without earning a single step of the ascent. I will not stoop to beg a
   > guttersnipe for his trick. I will do what my name has done to upstarts since before your
-  > grandfathers were filth on a road. One gift remains for you. Blood such as yours would never
-  > recognise it as a gift, but recognition is no longer required. Every word that follows belongs to
-  > you now. You will carry what I have written.
+  > grandfathers were filth on a road.
   >
   > Qui hanc epistulam legit aut tenet, maledictus esto. Marcescat sanguis eius, deficiant manus
   > eius, et aurum eius in cinerem vertatur. Quamdiu haec verba manent, manet maledictio.
