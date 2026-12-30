@@ -1972,6 +1972,8 @@ body {
   overflow-y: auto;
 }
 .settings-inner {
+  /* Centred by its margins, so a panel taller than the window still scrolls to its top. */
+  margin: auto;
   max-width: 460px;
   width: 100%;
   padding: 1.6rem 1.8rem;
@@ -2020,6 +2022,25 @@ body {
   color-scheme: dark;
   accent-color: var(--candle);
   cursor: pointer;
+}
+.settings-slider {
+  display: flex;
+  align-items: center;
+  gap: 0.8rem;
+  font-size: 0.9rem;
+}
+.settings-slider input {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+  color-scheme: dark;
+  accent-color: var(--candle);
+  cursor: pointer;
+}
+.settings-slider-value {
+  min-width: 2.8rem;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
 }
 .settings-blob {
   width: 100%;

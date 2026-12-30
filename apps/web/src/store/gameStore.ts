@@ -389,6 +389,8 @@ interface GameStore {
    * newest relic either way.
    */
   setShowUnveiling: (on: boolean) => void;
+  /** Set the volume of all music (0 to 100), remembered on this device. */
+  setMusicVolume: (volume: number) => void;
   /** Mark one inbox email read (Phase 5.2). Relies on the debounced autosave. */
   markEmailRead: (id: string) => void;
   /** Mark every unread inbox email read. */
@@ -863,6 +865,14 @@ export const useGameStore = create<GameStore>((set, get) => ({
     const preferences = { ...get().preferences, showUnveiling: on };
     savePreferences(preferences);
     set(on ? { preferences } : { preferences, unveilQueue: [] });
+  },
+  setMusicVolume: (volume) => {
+    const preferences = {
+      ...get().preferences,
+      musicVolume: Math.max(0, Math.min(100, volume)),
+    };
+    savePreferences(preferences);
+    set({ preferences });
   },
 
   markEmailRead: (id) => {

@@ -97,7 +97,7 @@ becomes unbearably noisy, loosen one of those two flags rather than `strict` as 
 
 ## Status
 
-**Current test count: 1717** (sim 701 · shared 128 · api 20 · web 868). Save schema: **v16**.
+**Current test count: 1723** (sim 701 · shared 128 · api 20 · web 874). Save schema: **v16**.
 
 The game is mechanically complete and playable end-to-end. Phases 2 (infrastructure), 3 (gameplay)
 and 4 (content depth), the economy-parity pass, and the Phase 5 tracks that surfaced the sim, rebuilt
@@ -193,7 +193,7 @@ _Katabasis_ unaided in playtest.
   which stops a soulless first descent.
 - **Help & glossary.** Tooltips on resources, the seven outcome tiers and the modifier readouts; a
   short glossary that explains the Latin without anglicizing it (ADR-020).
-- **Settings panel.** Audio controls (after the audio track below) and the `DegradePass` knobs (the
+- **Settings panel.** Volume for calls and sound effects (after the audio track below) and the `DegradePass` knobs (the
   engine already exposes them).
 
 ### Audio (5.3, ADR-014)
@@ -202,7 +202,7 @@ Sound plays today through plain HTML5 `<audio>`: the title music, the background
 ambient score, the incoming-call recordings and vibration, the jumpscare, and two cues (Fausto's
 knock, the Banshee's scream) through the `apps/web/src/audio/audio.ts` facade, whose other events are still silent.
 Remaining: settle the event taxonomy, supply the rest of the asset set, move to Howler when richer
-mixing is needed, and add mute/volume to Settings. **Done when** the core events have sound.
+mixing is needed, and add a volume for calls and sound effects to Settings (music has one). **Done when** the core events have sound.
 
 ### Testing
 

@@ -15,6 +15,12 @@ import {
 } from './BackgroundMusic.js';
 import { App } from '../App.js';
 import { useGameStore } from '../store/gameStore.js';
+import { DEFAULT_PREFERENCES } from '../store/preferences.js';
+import { MENU_MUSIC_VOLUME, TitleSequence } from '../ui/TitleSequence.js';
+import { KATABASIS_MUSIC_VOLUME } from '../menus/katabasisMusic.js';
+import { TRANSIT_HOLD_MS } from '../menus/Katabasis.js';
+import { KatabasisModal } from '../ui/KatabasisModal.js';
+import { musicGain } from './musicGain.js';
 
 // The room's canvas pass needs a real 2D context (none under jsdom).
 vi.mock('../menus/DegradedScene.js', () => ({
@@ -59,6 +65,7 @@ beforeEach(() => {
   });
   sounding.clear();
   localStorage.clear();
+  useGameStore.setState({ preferences: DEFAULT_PREFERENCES });
   container = document.createElement('div');
   document.body.appendChild(container);
   root = createRoot(container);
@@ -154,6 +161,63 @@ describe('BackgroundMusic', () => {
     expect(sounding.has(drums())).toBe(false);
     expect(el().volume).toBeCloseTo(FULL, 10);
     expect(sounding.has(el())).toBe(true);
+  });
+});
+
+describe('the music volume setting', () => {
+  const setVolume = (v: number): void => act(() => useGameStore.getState().setMusicVolume(v));
+
+  it('leaves the mix as designed at 100, silences it at 0, and falls steadily between', () => {
+    expect(musicGain(100)).toBe(1);
+    expect(musicGain(0)).toBe(0);
+    expect(musicGain(50)).toBeCloseTo(0.25, 10);
+  });
+
+  it('scales both tracks and the call rule, and never restarts a fade', () => {
+    const show = (ducked: boolean): void =>
+      act(() =>
+        root.render(createElement(BackgroundMusic, { playing: true, atAltar: true, ducked })),
+      );
+    show(false);
+    pass(5000);
+    const before = el().volume;
+    setVolume(50);
+    expect(el().volume).toBeCloseTo(before / 4, 10);
+    pass(5000); // the fade-in still ends on time
+    expect(el().volume).toBeCloseTo(FULL / 4, 10);
+    expect(drums().volume).toBeCloseTo(ALTAR_DRUMS_VOLUME / 4, 10);
+    show(true);
+    pass(CALL_DUCK_MS);
+    expect(el().volume).toBeCloseTo(FULL / 16, 10);
+    setVolume(0);
+    expect(el().volume).toBe(0);
+    show(false);
+    pass(CALL_DUCK_MS);
+    setVolume(100);
+    expect(el().volume).toBeCloseTo(FULL, 10);
+  });
+
+  it('reaches the title music, live', () => {
+    useGameStore.setState({ titleOpen: true });
+    act(() => root.render(createElement(TitleSequence)));
+    const title = container.querySelector('audio')!;
+    expect(title.volume).toBeCloseTo(MENU_MUSIC_VOLUME, 10);
+    setVolume(50);
+    expect(title.volume).toBeCloseTo(MENU_MUSIC_VOLUME / 4, 10);
+  });
+
+  it('reaches the Katabasis score, whose fade goes on beneath it', () => {
+    useGameStore.setState({ state: null, ready: false, titleOpen: false });
+    useGameStore.getState().init();
+    act(() => useGameStore.getState().beginKatabasis());
+    act(() => root.render(createElement(KatabasisModal)));
+    const score = container.querySelector('audio')!;
+    pass(TRANSIT_HOLD_MS / 2);
+    setVolume(50);
+    pass(TRANSIT_HOLD_MS / 2);
+    expect(score.volume).toBeCloseTo(KATABASIS_MUSIC_VOLUME / 4, 10);
+    setVolume(100);
+    expect(score.volume).toBeCloseTo(KATABASIS_MUSIC_VOLUME, 10);
   });
 });
 

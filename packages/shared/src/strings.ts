@@ -869,6 +869,10 @@ export const strings = {
   },
   settings: {
     title: 'Settings',
+    soundTitle: 'Sound',
+    musicHint:
+      'Sets the title, background and Katabasis music. Calls and sound effects keep their own volume.',
+    musicVolume: 'Music volume',
     popupsTitle: 'Pop-ups',
     unveilingHint:
       'The Unveiling shows each maleficium Emptio brings home. Turned off, new relics arrive quietly in the Loculi.',

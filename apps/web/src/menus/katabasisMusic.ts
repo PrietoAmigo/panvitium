@@ -1,4 +1,4 @@
-import { useEffect, type RefObject } from 'react';
+import { useEffect, useRef, type RefObject } from 'react';
 
 /**
  * The Katabasis ambient score: one looping HTML5 audio element (the same no-new-dependency approach
@@ -31,12 +31,24 @@ export function fadeVolume(from: number, to: number, t: number): number {
  * course changes. The element starts silent; it plays whenever the course heads above silence and
  * pauses once a fade lands on it. The fade is timed against the clock, not counted in frames, so a
  * slow or throttled frame never stretches it. The score never outlives its element's owner.
+ * `gain` (the player's music volume) scales what sounds without touching the course or its fade.
  */
 export function useAmbientScore(
   ref: RefObject<HTMLAudioElement>,
   target: number,
   ms: number,
+  gain: number,
 ): void {
+  // Where the score stands on its course, before the gain.
+  const level = useRef(0);
+  const gainRef = useRef(gain);
+
+  useEffect(() => {
+    gainRef.current = gain;
+    const a = ref.current;
+    if (a) a.volume = level.current * gain;
+  }, [ref, gain]);
+
   useEffect(() => {
     const a = ref.current;
     return () => a?.pause();
@@ -45,9 +57,13 @@ export function useAmbientScore(
   useEffect(() => {
     const a = ref.current;
     if (!a) return undefined;
+    const set = (v: number): void => {
+      level.current = v;
+      a.volume = v * gainRef.current;
+    };
     if (!a.src) {
       a.src = KATABASIS_MUSIC_SRC;
-      a.volume = 0;
+      set(0);
       a.onerror = () => undefined;
     }
     if (target > 0) {
@@ -57,9 +73,9 @@ export function useAmbientScore(
         /* media unsupported (e.g. test env) - ignore */
       }
     }
-    const from = a.volume;
+    const from = level.current;
     const land = (): void => {
-      a.volume = target;
+      set(target);
       if (target === 0) a.pause();
     };
     if (from === target || ms <= 0) {
@@ -74,7 +90,7 @@ export function useAmbientScore(
         land();
         return;
       }
-      a.volume = fadeVolume(from, target, t);
+      set(fadeVolume(from, target, t));
       raf = requestAnimationFrame(step);
     };
     raf = requestAnimationFrame(step);

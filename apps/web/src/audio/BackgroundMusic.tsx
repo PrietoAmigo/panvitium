@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, type ReactElement } from 'react';
 import { ASSET_BASE } from '../menus/degrade.data.js';
 import { fadeVolume } from '../menus/katabasisMusic.js';
+import { useMusicGain } from './musicGain.js';
 
 /**
  * The game's background music ("The Hollow Vigil"): looping HTML5 audio elements (the same
@@ -74,10 +75,19 @@ function Track({
   const presence = useRef(0);
   const duck = useRef(1);
 
+  // The player's music volume, read through a ref so that moving it never restarts a fade.
+  const gain = useMusicGain();
+  const gainRef = useRef(gain);
+
   const apply = useCallback((): void => {
     const el = ref.current;
-    if (el) el.volume = volume * presence.current * duck.current;
+    if (el) el.volume = volume * presence.current * duck.current * gainRef.current;
   }, [volume]);
+
+  useEffect(() => {
+    gainRef.current = gain;
+    apply();
+  }, [gain, apply]);
 
   useEffect(() => {
     const el = ref.current;
