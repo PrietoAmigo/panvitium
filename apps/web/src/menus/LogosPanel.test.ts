@@ -3,14 +3,13 @@
  * wiring the redesign introduced: the scroll is a self-framed dialog with a close affordance and
  * no visible title, each rite is a thought-button with its echo trail, the active rite lights its
  * echoes with progress and speaks its status line, a sealed rite shows only echoes of its seal-name
- * plus its Sin gate and cannot be spoken, dwelling on a rite recedes the others and makes the
- * drifting thoughts louder, and the overlay / close / Esc all dismiss. The store wiring and the
+ * plus its Sin gate and cannot be spoken, dwelling on a rite recedes the others and leaves the
+ * drifting thoughts alone, and the overlay / close / Esc all dismiss. The store wiring and the
  * action/cost math live in their own suites; this component is purely presentational.
  */
 import { describe, it, expect, afterEach } from 'vitest';
 import { act, createElement } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
-import { strings } from '@panvitium/shared';
 import { LogosPanel, type LogosActionView } from './LogosPanel.js';
 import {
   buildLogosThoughts,
@@ -18,21 +17,22 @@ import {
   logosPathKeyframes,
   logosSlitherKeyframes,
   logosSlitherName,
-  logosSlitherTilt,
   logosVertebrae,
   sampleLogosPath,
   LOGOS_ECHO_COUNT,
   LOGOS_ENTRANCE,
   LOGOS_FIELD_DIM,
-  LOGOS_LATIN,
   LOGOS_PATHS,
   LOGOS_PATH_COUNT,
   LOGOS_PATH_STEPS,
   LOGOS_RETURN,
   LOGOS_SERPENT,
   LOGOS_SLITHER_STEPS,
+  LOGOS_SLITHER_TILT,
+  LOGOS_STAGE_H,
+  LOGOS_STAGE_W,
   LOGOS_SWAY_LEVELS,
-  LOGOS_THOUGHT_COUNT,
+  LOGOS_THOUGHTS,
 } from './logosThoughts.js';
 
 let container: HTMLDivElement | null = null;
@@ -299,7 +299,7 @@ describe('Chthonic Logos (Obsessio)', () => {
     render({ actions: THREE, onClose: () => {} });
     const drift = container!.querySelector('.logos-drift')!;
     expect(drift.getAttribute('aria-hidden')).toBe('true');
-    expect(drift.querySelectorAll('.logos-mote').length).toBe(LOGOS_THOUGHT_COUNT);
+    expect(drift.querySelectorAll('.logos-mote').length).toBe(LOGOS_THOUGHTS.length);
     // The drift's keyframes ship with the panel.
     expect(container!.querySelector('style')?.textContent).toContain('@keyframes logos-path-1');
   });
@@ -350,7 +350,7 @@ describe('Chthonic Logos (Obsessio)', () => {
     const styled = Array.from(
       container!.querySelectorAll<HTMLElement>('.logos-thought, .logos-thought *, .logos-echo'),
     );
-    expect(styled.length).toBeGreaterThan(LOGOS_THOUGHT_COUNT);
+    expect(styled.length).toBeGreaterThan(LOGOS_THOUGHTS.length);
     for (const el of styled) {
       expect(el.style.filter).toBe('');
       expect(el.style.opacity).toBe('');
@@ -368,20 +368,22 @@ describe('Chthonic Logos thoughts', () => {
   it('builds the same field from the same seed, and a different one from another', () => {
     const a = buildLogosThoughts();
     expect(buildLogosThoughts()).toEqual(a);
-    expect(buildLogosThoughts(LOGOS_THOUGHT_COUNT, 'another')).not.toEqual(a);
+    expect(buildLogosThoughts('another')).not.toEqual(a);
   });
 
-  it('mixes the untranslated Latin with the English fragments from the strings table', () => {
-    const texts = buildLogosThoughts().map((t) => t.text);
-    const english = strings.opera.logosThoughts;
-    expect(texts.some((t) => LOGOS_LATIN.includes(t))).toBe(true);
-    expect(texts.some((t) => english.includes(t))).toBe(true);
-    expect(texts.every((t) => LOGOS_LATIN.includes(t) || english.includes(t))).toBe(true);
+  it('drifts exactly one of each thought', () => {
+    expect(buildLogosThoughts().map((t) => t.text)).toEqual(LOGOS_THOUGHTS);
+    expect(new Set(LOGOS_THOUGHTS).size).toBe(LOGOS_THOUGHTS.length);
   });
 
   it('varies heading, size, opacity and speed within readable bounds', () => {
     const field = buildLogosThoughts();
     for (const t of field) {
+      // Anchored on the stage: there is one of each, so none may drift wholly out of sight.
+      expect(t.x).toBeGreaterThanOrEqual(0);
+      expect(t.x).toBeLessThanOrEqual(LOGOS_STAGE_W);
+      expect(t.y).toBeGreaterThanOrEqual(0);
+      expect(t.y).toBeLessThanOrEqual(LOGOS_STAGE_H);
       expect(Math.abs(t.rotate)).toBeLessThanOrEqual(75);
       expect(t.path).toBeGreaterThanOrEqual(1);
       expect(t.path).toBeLessThanOrEqual(LOGOS_PATH_COUNT);
@@ -393,14 +395,13 @@ describe('Chthonic Logos thoughts', () => {
       expect(t.duration).toBeLessThanOrEqual(220);
     }
     // Not parallel, not uniform: the field spreads across headings, sizes and speeds.
-    expect(new Set(field.map((t) => t.rotate)).size).toBeGreaterThan(20);
-    expect(new Set(field.map((t) => t.fontSize)).size).toBeGreaterThan(15);
-    expect(new Set(field.map((t) => t.duration)).size).toBeGreaterThan(30);
+    expect(new Set(field.map((t) => t.rotate)).size).toBeGreaterThan(8);
+    expect(new Set(field.map((t) => t.fontSize)).size).toBeGreaterThan(8);
+    expect(new Set(field.map((t) => t.duration)).size).toBeGreaterThan(8);
   });
 
   it('fills the mind gradually and out of order, each thought returning 3-5 s after it leaves', () => {
     const field = buildLogosThoughts();
-    expect(field.length).toBe(LOGOS_THOUGHT_COUNT);
     const enters = field.map((t) => t.enter);
     for (const t of field) {
       expect(t.enter).toBeGreaterThanOrEqual(LOGOS_ENTRANCE.from);
@@ -416,12 +417,13 @@ describe('Chthonic Logos thoughts', () => {
     }
     // Gradual: they surface across the whole entrance, steadily, never in a burst.
     const sorted = [...enters].sort((a, b) => a - b);
-    expect(sorted[0]!).toBeLessThan(LOGOS_ENTRANCE.from + 0.5);
-    expect(sorted[sorted.length - 1]!).toBeGreaterThan(LOGOS_ENTRANCE.to - 0.5);
+    const slot = (LOGOS_ENTRANCE.to - LOGOS_ENTRANCE.from) / field.length;
+    expect(sorted[0]!).toBeLessThan(LOGOS_ENTRANCE.from + slot + 0.1);
+    expect(sorted[sorted.length - 1]!).toBeGreaterThan(LOGOS_ENTRANCE.to - slot - 0.1);
     const densest = Math.max(
       ...sorted.map((a) => sorted.filter((b) => b >= a && b < a + 0.5).length),
     );
-    expect(densest).toBeLessThanOrEqual(4);
+    expect(densest).toBeLessThanOrEqual(2);
     // Irregular: the waits between arrivals are uneven.
     const waits = sorted.slice(1).map((e, k) => Math.round((e - sorted[k]!) * 10) / 10);
     expect(new Set(waits).size).toBeGreaterThan(4);
@@ -478,15 +480,15 @@ describe('Chthonic Logos thoughts', () => {
     const top = LOGOS_SWAY_LEVELS.length - 1;
     const phaseOf = (delay: number): number => -delay / 2;
     for (const headFirst of [false, true]) {
-      const body = logosVertebrae('legio nomen mihi', true, headFirst, 0.3, 2);
-      expect(body.map((v) => v.ch).join('')).toBe('legio nomen mihi');
+      const body = logosVertebrae('non possum tacere', headFirst, 0.3, 2);
+      expect(body.map((v) => v.ch).join('')).toBe('non possum tacere');
       const fromHead = headFirst ? body : [...body].reverse();
       const head = fromHead[0]!;
       const tail = fromHead[fromHead.length - 1]!;
       expect(head.size).toBe(1);
       expect(tail.size).toBeCloseTo(1 - taper, 3);
-      expect(head.keyframes).toBe(logosSlitherName(true, headFirst, 0));
-      expect(tail.keyframes).toBe(logosSlitherName(true, headFirst, top));
+      expect(head.keyframes).toBe(logosSlitherName(headFirst, 0));
+      expect(tail.keyframes).toBe(logosSlitherName(headFirst, top));
       for (const v of body) {
         expect(v.delay).toBeLessThanOrEqual(0);
         expect(v.delay).toBeGreaterThan(-2);
@@ -499,13 +501,13 @@ describe('Chthonic Logos thoughts', () => {
     }
   });
 
-  it('heads each serpent the way it drifts, in its own voice, and slows the larger ones', () => {
+  it('heads each serpent the way it drifts, and slows the larger ones', () => {
     const field = buildLogosThoughts();
     for (const t of field) {
       const headFirst = LOGOS_PATHS[t.path - 1]!.reverse;
       expect(t.vertebrae.map((v) => v.ch).join('')).toBe(t.text);
       const sets = t.vertebrae.map((v) => v.keyframes);
-      const prefix = `logos-slither-${t.latin ? 'latin' : 'note'}-${headFirst ? 'w' : 'e'}`;
+      const prefix = `logos-slither-${headFirst ? 'w' : 'e'}`;
       expect(sets.every((k) => k.startsWith(prefix))).toBe(true);
     }
     const bySize = [...field].sort((a, b) => a.fontSize - b.fontSize);
@@ -529,24 +531,21 @@ describe('Chthonic Logos thoughts', () => {
       );
     };
     const top = LOGOS_SWAY_LEVELS.length - 1;
-    for (const latin of [true, false]) {
-      const tilt = logosSlitherTilt(latin);
-      expect(tilt).toBeGreaterThan(0);
-      expect(tilt).toBeLessThan(60);
-      for (const headFirst of [false, true]) {
-        const full = frames(logosSlitherName(latin, headFirst, top));
-        expect(full.length).toBe(LOGOS_SLITHER_STEPS + 1);
-        // A quarter turn in, the vertebra is at the crest (raised by the full sway, level).
-        const crest = full[LOGOS_SLITHER_STEPS / 4]!;
-        expect(crest.y).toBeCloseTo(-LOGOS_SERPENT.amplitude, 3);
-        expect(crest.turn).toBe(0);
-        // At the start it lies on the slope: turned one way heading east, the other heading west.
-        expect(Math.sign(full[0]!.turn)).toBe(headFirst ? 1 : -1);
-        expect(Math.abs(full[0]!.turn)).toBeCloseTo(tilt, 0);
-        // The head sways less than the body.
-        const head = frames(logosSlitherName(latin, headFirst, 0));
-        expect(Math.abs(head[LOGOS_SLITHER_STEPS / 4]!.y)).toBeLessThan(Math.abs(crest.y));
-      }
+    expect(LOGOS_SLITHER_TILT).toBeGreaterThan(0);
+    expect(LOGOS_SLITHER_TILT).toBeLessThan(60);
+    for (const headFirst of [false, true]) {
+      const full = frames(logosSlitherName(headFirst, top));
+      expect(full.length).toBe(LOGOS_SLITHER_STEPS + 1);
+      // A quarter turn in, the vertebra is at the crest (raised by the full sway, level).
+      const crest = full[LOGOS_SLITHER_STEPS / 4]!;
+      expect(crest.y).toBeCloseTo(-LOGOS_SERPENT.amplitude, 3);
+      expect(crest.turn).toBe(0);
+      // At the start it lies on the slope: turned one way heading east, the other heading west.
+      expect(Math.sign(full[0]!.turn)).toBe(headFirst ? 1 : -1);
+      expect(Math.abs(full[0]!.turn)).toBeCloseTo(LOGOS_SLITHER_TILT, 0);
+      // The head sways less than the body.
+      const head = frames(logosSlitherName(headFirst, 0));
+      expect(Math.abs(head[LOGOS_SLITHER_STEPS / 4]!.y)).toBeLessThan(Math.abs(crest.y));
     }
   });
 
