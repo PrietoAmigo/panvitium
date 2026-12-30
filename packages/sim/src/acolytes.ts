@@ -143,6 +143,16 @@ export function assignedCount(state: GameState, actionId: string): number {
 }
 
 /**
+ * How many acolytes are idle: working on NO action, and so free for `assignAcolyteToAction`. Never
+ * derive this from one action's `assignedCount`; the rest may be busy elsewhere.
+ */
+export function idleAcolyteCount(state: GameState): number {
+  let n = 0;
+  for (const a of state.lifetime.acolytes) if (a.assignedAction === null) n++;
+  return n;
+}
+
+/**
  * Advance every assigned acolyte by `deltaSeconds` through the shared runner engine. Each acolyte
  * runs its own channel at the acolyte efficiency: time-mode (Indagatio) and cost-outcome
  * (Logos) alike just count down — acolytes carry out their actions for free, so a channel
