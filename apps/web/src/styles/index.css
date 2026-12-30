@@ -2286,8 +2286,8 @@ body {
 .an-kpi-line {
   display: flex;
   align-items: baseline;
-  flex-wrap: wrap;
   gap: 10px;
+  white-space: nowrap;
 }
 .an-kpi-value {
   font-size: 51px;
@@ -2296,7 +2296,9 @@ body {
   letter-spacing: -0.01em;
   font-variant-numeric: tabular-nums;
 }
+/* Pinned to the block's right edge, so it holds still while the figure grows. */
 .an-kpi-cap {
+  margin-left: auto;
   font-size: 13px;
   color: var(--an-muted);
   font-variant-numeric: tabular-nums;
@@ -2331,7 +2333,10 @@ body {
   }
 }
 
-/* ── Ruled tables (Flows, Acolytes) ── */
+/* ── Ruled tables (Flows, Acolytes) ──
+   Every figure column is a fixed width, sized to the longest figure the formatters give
+   ("+888.88Qa/s", "28h 58m 58s") plus its 32 px gutter: an `auto` column would resize on every tick.
+   Pixelify Sans has no tabular figures (its 1 is narrow), so `tabular-nums` cannot hold one still. */
 .an-table {
   display: grid;
   column-gap: 0;
@@ -2395,7 +2400,7 @@ body {
   gap: 40px;
 }
 .an-flows {
-  grid-template-columns: minmax(0, 1fr) auto auto auto;
+  grid-template-columns: minmax(0, 1fr) repeat(3, 128px);
 }
 .an-ledger {
   display: flex;
@@ -2468,7 +2473,7 @@ body {
 /* The acolyte table centres each cell's content vertically inside the stretched cell, so the
    contents line up across the mixed type sizes. Idle acolytes read greyed throughout. */
 .an-acolytes {
-  grid-template-columns: auto auto minmax(0, 1fr) auto minmax(120px, 261px);
+  grid-template-columns: 88px 104px minmax(0, 1fr) 128px minmax(120px, 261px);
 }
 .an-acolytes .an-td {
   display: flex;
@@ -3400,7 +3405,7 @@ body {
 /* The KPI strip: four cells on a #ece7da frame, split by 3 px seams. */
 .ch-stats {
   display: grid;
-  grid-template-columns: repeat(4, 1fr);
+  grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 3px;
   padding: 3px;
   margin-top: 26px;
@@ -3474,17 +3479,22 @@ body {
   white-space: nowrap;
   clip-path: var(--ch-notch);
 }
+/* Wide enough for a two-digit multiplier, so the heading beside it never gives way. */
 .ch-pill--yield {
+  box-sizing: border-box;
+  min-width: 98px;
+  text-align: center;
   font-variant-numeric: tabular-nums;
   color: var(--ch-accent);
   background: var(--ch-accent-soft);
   box-shadow: inset 0 0 0 3px var(--ch-accent-border);
 }
+/* Three equal cells, whether or not the third (vesting) is there: a figure never pushes the next. */
 .ch-figures {
-  display: flex;
-  gap: 34px;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
   margin-top: 20px;
-  flex-wrap: wrap;
 }
 .ch-figure {
   font-size: 27px;

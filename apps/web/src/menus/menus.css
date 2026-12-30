@@ -3461,7 +3461,11 @@ body {
 .katabasis-flow .ins-intensity {
   color: var(--dim);
 }
+/* A fixed slot: the figure climbs while souls pour, and the centred line must not sway with it. */
 .katabasis-flow .ins-intensity .v {
+  display: inline-block;
+  min-width: 3em;
+  text-align: left;
   color: #e9ddd4;
   letter-spacing: 0.06em;
 }
@@ -3474,12 +3478,13 @@ body {
 .katabasis-flow .ins-body--dim {
   color: #9c948d;
 }
+/* The figure stands over its line, not beside it: it climbs many times a second while souls pour, and
+   on one centred line it would drag the words along. */
 .katabasis-flow .ins-devotion {
   display: flex;
-  align-items: baseline;
-  justify-content: center;
-  flex-wrap: wrap;
-  gap: 0.625rem;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.375rem;
 }
 .katabasis-flow .ins-dev {
   font-family: var(--font-display);
@@ -4758,7 +4763,9 @@ body {
 .logos-row--held .logos-cta {
   color: #ffb070;
 }
+/* Room for a three-digit cost, so the controls after it hold still as it climbs. */
 .logos-cost {
+  min-width: 138px;
   font-family: var(--font-display);
   font-style: normal;
   font-size: 12px;
@@ -4827,8 +4834,9 @@ body {
   gap: 6px;
   margin: 0;
 }
+/* Room for "10/10", so the + never moves as acolytes are assigned. */
 .logos-deleg .acolyte-count {
-  min-width: 0;
+  min-width: 38px;
   font-family: var(--font-body);
   font-style: italic;
   font-size: 16px;
