@@ -7,6 +7,7 @@ import {
   pixelSparkline,
   type ChIconName,
 } from './depraedatioPixel.js';
+import { Tip } from '../ui/Tip.js';
 
 /**
  * Depraedatio "Counting House" account (Claude Design redesign). A self-framed full-surface program
@@ -384,16 +385,17 @@ export function DepraedatioAccount(props: DepraedatioAccountProps): ReactElement
             <span className="ch-view-sub">{viewSub}</span>
           </div>
           <div className="ch-topbar-actions">
-            <button
-              type="button"
-              className="ch-privacy"
-              onClick={() => setMask((m) => !m)}
-              title={F.togglePrivacy}
-              aria-label={F.togglePrivacy}
-              aria-pressed={mask}
-            >
-              <PixelIcon name={mask ? 'privacyOn' : 'privacyOff'} />
-            </button>
+            <Tip tip={{ name: F.togglePrivacy }}>
+              <button
+                type="button"
+                className="ch-privacy"
+                onClick={() => setMask((m) => !m)}
+                aria-label={F.togglePrivacy}
+                aria-pressed={mask}
+              >
+                <PixelIcon name={mask ? 'privacyOn' : 'privacyOff'} />
+              </button>
+            </Tip>
             <div
               className={'ch-switch' + (view === 'contracts' ? ' ch-switch--contracts' : '')}
               role="group"

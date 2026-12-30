@@ -121,6 +121,30 @@ describe('Desidia HUD', () => {
     expect((useGameStore.getState().state as GameState).desidiaActive).toBe(false);
   });
 
+  it('says what it does on a hover card: the live time speed and drain, no prose', () => {
+    render();
+    const hover = (): void =>
+      act(() => {
+        vesselButton().dispatchEvent(
+          new MouseEvent('pointerover', { bubbles: true, relatedTarget: document.body }),
+        );
+      });
+    const lines = (): (string | null)[] =>
+      [...document.querySelectorAll('.tip-card-line')].map((l) => l.textContent);
+    hover();
+    expect(document.querySelector('.tip-card-name')?.textContent).toBe('Desidia');
+    expect(lines()).toEqual(['×1.33 time speed', '−1 Desidia per second']);
+    expect(vesselButton().getAttribute('aria-description')).toBe(
+      '×1.33 time speed, −1 Desidia per second',
+    );
+    expect(vesselButton().hasAttribute('title')).toBe(false);
+    // A Desidia-speed sigil (Foras #31) moves the figure on the open card.
+    const s = useGameStore.getState().state as GameState;
+    act(() => useGameStore.setState({ state: { ...s, sigilBindings: { 31: bn(1e6) } } }));
+    expect(lines()[0]).toMatch(/^×\d+(\.\d+)? time speed$/);
+    expect(lines()[0]).not.toBe('×1.33 time speed');
+  });
+
   it('renders nothing when there is no game state', () => {
     useGameStore.setState({ state: null });
     render();

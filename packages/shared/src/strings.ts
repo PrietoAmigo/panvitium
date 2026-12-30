@@ -73,11 +73,12 @@ export const strings = {
     desidia: 'Desidia',
   },
   // The Desidia vessel and toggle (ADR-033). Copy for the bottom-left cluster: the group /
-  // readout label and the vessel's hover hint (clicking the vessel toggles Desidia, so there is no
-  // button label). The numeric magnitudes (base 120 cap, 1.333x speed, 1/s drain) live in the sim.
+  // readout label and the vessel's hover card (clicking the vessel toggles Desidia, so there is no
+  // button label). `{n}` is the live magnitude (base 1.333x speed, 1/s drain; both live in the sim).
   desidia: {
     label: 'Desidia',
-    desidiaHint: 'Spend Desidia to make time run faster.',
+    speed: '\u00d7{n} time speed',
+    drain: '\u2212{n} Desidia per second',
   },
   // The temporary-buffs HUD: a countdown ring per live single-use maleficium or answered call, in
   // the left column between the Influence and Desidia vessels. The effect lines are not authored
@@ -389,12 +390,13 @@ export const strings = {
     acolyte: 'Acolyte',
     assign: 'Assign one more',
     unassign: 'Recall one',
-    delegationLabel: 'Delegated acolytes',
-    idle: 'idle',
-    /** Shown on the (disabled) delegation control before the rite's toggle Sin level is reached. */
-    delegateLocked: 'Delegation unlocks at',
-    /** Shown on the (disabled) delegation control once delegatable but no acolytes exist yet. */
-    noAcolytes: 'No acolytes yet: each level of Ira grants one',
+    /** The delegation control's hover card: its name, then how many acolytes are free to assign. */
+    label: 'Acolytes',
+    idle: '{n} idle',
+    /** The card's line before the rite's toggle Sin level is reached. */
+    locked: 'Unlocks at {gate}',
+    /** The card's line once delegatable but no acolytes exist yet. */
+    noAcolytes: '+1 per level of Ira',
   },
   autoRepeat: {
     /** The control's label when the rite is NOT looping (click to start). Lower-case, as the
@@ -402,11 +404,12 @@ export const strings = {
     start: 'repeat',
     /** …and when it IS looping (click to stop). */
     stop: 'repeating',
-    /** Accessible / tooltip text. */
-    label: 'Repeat this rite automatically',
-    /** Shown on the (disabled) repeat toggle before the rite's toggle Sin level is reached. */
-    locked: 'Repeat unlocks at',
-    /** The (disabled) repeat toggle's own label until then; the gate rides along as its tooltip. */
+    /** The toggle's hover card (and accessible name): its name, then what it does. */
+    label: 'Repeat',
+    effect: 'Casts again until stopped',
+    /** The card's line before the rite's toggle Sin level is reached. */
+    locked: 'Unlocks at {gate}',
+    /** The (disabled) repeat toggle's own label until then; the gate rides along on its card. */
     lockedShort: 'repeat · locked',
   },
   invocations: {
@@ -419,8 +422,9 @@ export const strings = {
     free: 'no cost',
     /** The Magna Goetia cap-line value for an uncapped (stackable) invocation. */
     capUnlimited: 'Unlimited',
-    /** Tooltip on an apex's disabled Summon button once a different apex was summoned this lifetime. */
-    apexSpent: 'Another apex already answers this lifetime.',
+    /** Hover card on an apex's disabled Summon button once a different apex was summoned this
+     *  lifetime. */
+    apexSpent: 'One apex per lifetime',
     names: {
       familiar: 'Familiar',
       imp: 'Imp',
@@ -931,8 +935,8 @@ export const strings = {
     },
   },
   // The desk PC's Calculator (the Ubuntu desktop's own, GNOME Calculator in basic mode). The key
-  // faces are symbols set in the component; `keys` are their spoken names (and tooltips), keyed by
-  // the engine's key ids. The error lines follow GNOME Calculator's wording.
+  // faces are symbols set in the component; `keys` are their spoken names, keyed by the
+  // engine's key ids. The error lines follow GNOME Calculator's wording.
   calculator: {
     title: 'Calculator',
     keypad: 'Keypad',
@@ -940,7 +944,6 @@ export const strings = {
     history: 'History',
     clearHistory: 'Clear history',
     emptyHistory: 'No calculations yet.',
-    useResult: 'Use this result',
     errors: {
       divideByZero: 'Division by zero is undefined',
       negativeRoot: 'Negative numbers have no real square root',

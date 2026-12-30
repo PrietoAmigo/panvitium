@@ -140,7 +140,7 @@ describe('Calculator: the memory register', () => {
     expect(q('.calc-mem')).toBeNull();
     tap('4', '2', 'Memory add');
     expect(key('Memory recall').disabled).toBe(false);
-    expect(q('.calc-mem')?.getAttribute('title')).toBe('Memory: 42');
+    expect(q('.calc-mem')?.getAttribute('aria-label')).toBe('Memory: 42');
     tap('Clear', '8', 'Add', 'Memory recall', 'Equals');
     expect(line()).toBe('50');
     tap('Memory clear');

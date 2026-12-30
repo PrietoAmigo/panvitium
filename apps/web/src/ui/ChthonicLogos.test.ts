@@ -135,7 +135,7 @@ describe('ChthonicLogos — rite controls', () => {
     expect(auto!.disabled).toBe(true);
     expect(auto!.textContent).toBe(strings.autoRepeat.lockedShort);
     expect(auto!.textContent).not.toMatch(/\p{Extended_Pictographic}/u);
-    expect(auto!.title).toBe(`${strings.autoRepeat.locked} ${strings.opera.anySin} I`);
+    expect(auto!.getAttribute('aria-label')).toBe('Repeat: Unlocks at Any Sin I');
   });
 
   it('calls the unlocked toggle repeat, and repeating once it loops', () => {

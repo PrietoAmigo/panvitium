@@ -53,19 +53,21 @@ function ring(i: number): HTMLButtonElement {
 }
 
 function card(): HTMLElement | null {
-  return container!.querySelector('.buffs-hud-card');
+  return document.querySelector('.tip-card');
 }
 
-/** React synthesises mouseenter / mouseleave from mouseover / mouseout and their relatedTarget. */
+/** React synthesises pointerenter / pointerleave from pointerover / pointerout and their relatedTarget. */
 function hover(el: Element): void {
   act(() => {
-    el.dispatchEvent(new MouseEvent('mouseover', { bubbles: true, relatedTarget: document.body }));
+    el.dispatchEvent(
+      new MouseEvent('pointerover', { bubbles: true, relatedTarget: document.body }),
+    );
   });
 }
 
 function unhover(el: Element): void {
   act(() => {
-    el.dispatchEvent(new MouseEvent('mouseout', { bubbles: true, relatedTarget: document.body }));
+    el.dispatchEvent(new MouseEvent('pointerout', { bubbles: true, relatedTarget: document.body }));
   });
 }
 
@@ -136,15 +138,15 @@ describe('Buffs HUD', () => {
     answerCall('social-platform');
     expect(card()).toBeNull(); // nothing shows by default
     hover(tiles()[0]!);
-    expect(card()?.querySelector('.buffs-hud-card-name')?.textContent).toBe('Social Platform');
+    expect(card()?.querySelector('.tip-card-name')?.textContent).toBe('Social Platform');
     expect(card()?.textContent).not.toContain('Mai'); // no origin label: the name says enough
-    const effects = [...card()!.querySelectorAll('.buffs-hud-card-effect')];
+    const effects = [...card()!.querySelectorAll('.tip-card-line')];
     expect(effects.map((e) => e.textContent)).toEqual([
       'Influence regeneration doubles',
       'Reprobate generation halves',
     ]);
     expect(effects.map((e) => e.classList.contains('is-debuff'))).toEqual([false, true]);
-    expect(card()?.querySelector('.buffs-hud-card-time')?.textContent).toBe('1h 0m 0s remaining');
+    expect(card()?.querySelector('.tip-card-foot')?.textContent).toBe('1h 0m 0s remaining');
     unhover(tiles()[0]!);
     expect(card()).toBeNull();
   });
@@ -154,17 +156,15 @@ describe('Buffs HUD', () => {
     render();
     hover(tiles()[0]!);
     hover(tiles()[1]!);
-    expect(container!.querySelectorAll('.buffs-hud-card')).toHaveLength(1);
-    expect(card()?.querySelector('.buffs-hud-card-name')?.textContent).toBe('Defixio');
+    expect(document.querySelectorAll('.tip-card')).toHaveLength(1);
+    expect(card()?.querySelector('.tip-card-name')?.textContent).toBe('Defixio');
   });
 
   it('opens the card for a keyboard focus too', () => {
     setMaleficiaBuffs({ crossroads_dirt: 411 });
     render();
     act(() => ring(0).focus());
-    expect(card()?.querySelector('.buffs-hud-card-effect')?.textContent).toBe(
-      '−15% Indagatio time',
-    );
+    expect(card()?.querySelector('.tip-card-line')?.textContent).toBe('−15% Indagatio time');
     act(() => ring(0).blur());
     expect(card()).toBeNull();
   });

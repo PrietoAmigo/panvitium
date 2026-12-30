@@ -34,8 +34,6 @@ interface PadKey {
   readonly key: CalcKey;
   readonly face: string;
   readonly tone: Tone;
-  /** The keyboard key that presses it too, named in its tooltip where it is not obvious. */
-  readonly shortcut?: string;
 }
 
 /**
@@ -47,31 +45,31 @@ const PAD: readonly PadKey[] = [
   { key: 'mr', face: 'MR', tone: 'mem' },
   { key: 'mplus', face: 'M+', tone: 'mem' },
   { key: 'mminus', face: 'M\u2212', tone: 'mem' },
-  { key: 'negate', face: '±', tone: 'fn', shortcut: 'F9' },
-  { key: 'exp', face: 'EXP', tone: 'fn', shortcut: 'E' },
+  { key: 'negate', face: '±', tone: 'fn' },
+  { key: 'exp', face: 'EXP', tone: 'fn' },
   { key: '7', face: '7', tone: 'digit' },
   { key: '8', face: '8', tone: 'digit' },
   { key: '9', face: '9', tone: 'digit' },
-  { key: 'divide', face: '÷', tone: 'op', shortcut: '/' },
-  { key: 'backspace', face: '', tone: 'fn', shortcut: 'Backspace' },
-  { key: 'clear', face: 'C', tone: 'fn', shortcut: 'Esc' },
+  { key: 'divide', face: '÷', tone: 'op' },
+  { key: 'backspace', face: '', tone: 'fn' },
+  { key: 'clear', face: 'C', tone: 'fn' },
   { key: '4', face: '4', tone: 'digit' },
   { key: '5', face: '5', tone: 'digit' },
   { key: '6', face: '6', tone: 'digit' },
-  { key: 'multiply', face: '×', tone: 'op', shortcut: '*' },
+  { key: 'multiply', face: '×', tone: 'op' },
   { key: 'open', face: '(', tone: 'fn' },
   { key: 'close', face: ')', tone: 'fn' },
   { key: '1', face: '1', tone: 'digit' },
   { key: '2', face: '2', tone: 'digit' },
   { key: '3', face: '3', tone: 'digit' },
-  { key: 'subtract', face: '\u2212', tone: 'op', shortcut: '-' },
-  { key: 'square', face: 'x²', tone: 'fn', shortcut: 'Q' },
-  { key: 'sqrt', face: '√', tone: 'fn', shortcut: '@' },
+  { key: 'subtract', face: '\u2212', tone: 'op' },
+  { key: 'square', face: 'x²', tone: 'fn' },
+  { key: 'sqrt', face: '√', tone: 'fn' },
   { key: '0', face: '0', tone: 'digit' },
   { key: 'point', face: '.', tone: 'digit' },
   { key: 'percent', face: '%', tone: 'fn' },
   { key: 'add', face: '+', tone: 'op' },
-  { key: 'equals', face: '=', tone: 'equals', shortcut: 'Enter' },
+  { key: 'equals', face: '=', tone: 'equals' },
 ];
 
 /** How long a key pressed on the keyboard stays lit on the keypad (ms). */
@@ -139,7 +137,6 @@ function Tape({
           type="button"
           className="calc-tape-clear"
           aria-label={S.clearHistory}
-          title={S.clearHistory}
           disabled={history.length === 0}
           onMouseDown={keepFocus}
           onClick={() => dispatch({ type: 'clearHistory' })}
@@ -159,7 +156,6 @@ function Tape({
                   type="button"
                   className="calc-tape-item"
                   aria-label={`${h.expression} = ${value}`}
-                  title={S.useResult}
                   onMouseDown={keepFocus}
                   onClick={() => dispatch({ type: 'recall', id: h.id })}
                 >
@@ -258,13 +254,15 @@ export function Calculator({ state, dispatch }: CalculatorProps): ReactElement {
             {state.memory === null ? (
               <span />
             ) : (
-              <span className="calc-mem" title={`${S.memory}: ${formatValue(state.memory)}`}>
+              <span
+                className="calc-mem"
+                role="img"
+                aria-label={`${S.memory}: ${formatValue(state.memory)}`}
+              >
                 M
               </span>
             )}
-            <span className="calc-context" title={state.context || undefined}>
-              {state.context === '' ? '' : `${state.context} =`}
-            </span>
+            <span className="calc-context">{state.context === '' ? '' : `${state.context} =`}</span>
           </div>
           <output ref={line} className="calc-line" style={fit}>
             <span className="calc-line-text">
@@ -293,7 +291,6 @@ export function Calculator({ state, dispatch }: CalculatorProps): ReactElement {
                 type="button"
                 className={`calc-key calc-key--${k.tone}${lit === k.key ? ' is-lit' : ''}`}
                 aria-label={name}
-                title={name !== undefined && k.shortcut ? `${name} (${k.shortcut})` : name}
                 disabled={(k.key === 'mc' || k.key === 'mr') && state.memory === null}
                 onMouseDown={keepFocus}
                 onClick={() => dispatch({ type: 'key', key: k.key })}

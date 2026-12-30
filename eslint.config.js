@@ -32,6 +32,14 @@ export default tseslint.config(
     rules: {
       'react-hooks/rules-of-hooks': 'error',
       'react-hooks/exhaustive-deps': 'warn',
+      // Every hover card is the game's own (`ui/Tip`), never the browser's.
+      'no-restricted-syntax': [
+        'error',
+        {
+          selector: "JSXOpeningElement[name.name=/^[a-z]/] > JSXAttribute[name.name='title']",
+          message: 'Wrap the element in <Tip> (apps/web/src/ui/Tip.tsx) instead of a native title.',
+        },
+      ],
     },
   },
 );

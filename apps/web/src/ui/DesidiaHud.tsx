@@ -1,7 +1,9 @@
 import { useEffect, useRef, type ReactElement } from 'react';
-import { desidiaMax } from '@panvitium/sim';
+import { computeModifiers, desidiaDrainPerSecond, desidiaMax, desidiaSpeed } from '@panvitium/sim';
 import { strings } from '@panvitium/shared';
+import { trimDecimals } from '../game/format.js';
 import { useGameStore } from '../store/gameStore.js';
+import { Tip } from './Tip.js';
 import { usePrefersReducedMotion } from './usePrefersReducedMotion.js';
 import './desidia-hud.css';
 
@@ -9,6 +11,9 @@ import './desidia-hud.css';
 // glass channel left translucent so the green liquid reads through it). Served by Vite from public,
 // alongside influence-vessel-frame.png.
 const VESSEL_FRAME_SRC = '/assets/panvitium/hud/desidia-vessel-frame.png';
+
+// The readout label's green (.desidia-hud-label), which the hover card's name takes too.
+const DESIDIA_GREEN = '#8fbf84';
 
 // The glass channel inside the artwork, as fractions of the canvas (design handoff). The liquid is
 // clipped to a rounded rect over this box and fills left → right.
@@ -244,6 +249,9 @@ export function DesidiaHud(): ReactElement | null {
   // Nothing to spend and not already running → the vessel is inert (click is a no-op).
   const inert = value <= 0 && !active;
   const s = strings.desidia;
+  const mods = computeModifiers(state);
+  const speed = s.speed.replace('{n}', trimDecimals(desidiaSpeed(mods)));
+  const drain = s.drain.replace('{n}', trimDecimals(desidiaDrainPerSecond(mods)));
 
   return (
     <div className="desidia-hud" role="group" aria-label={s.label}>
@@ -253,21 +261,30 @@ export function DesidiaHud(): ReactElement | null {
           {Math.floor(value)} / {Math.floor(max)}
         </span>
       </div>
-      <button
-        type="button"
-        className={'desidia-hud-vessel-btn' + (inert ? ' is-inert' : '')}
-        aria-label="Desidia vessel: toggle time acceleration"
-        aria-pressed={active}
-        aria-disabled={inert}
-        title={s.desidiaHint}
-        onClick={() => {
-          if (!inert) toggleDesidia();
+      <Tip
+        side="right"
+        tip={{
+          name: s.label,
+          lines: [{ text: speed }, { text: drain, debuff: true }],
+          accent: DESIDIA_GREEN,
         }}
       >
-        <span className="desidia-hud-vessel-box">
-          <VesselCanvas frac={frac} active={active} reducedMotion={reducedMotion} />
-        </span>
-      </button>
+        <button
+          type="button"
+          className={'desidia-hud-vessel-btn' + (inert ? ' is-inert' : '')}
+          aria-label="Desidia vessel: toggle time acceleration"
+          aria-pressed={active}
+          aria-disabled={inert}
+          aria-description={`${speed}, ${drain}`}
+          onClick={() => {
+            if (!inert) toggleDesidia();
+          }}
+        >
+          <span className="desidia-hud-vessel-box">
+            <VesselCanvas frac={frac} active={active} reducedMotion={reducedMotion} />
+          </span>
+        </button>
+      </Tip>
     </div>
   );
 }

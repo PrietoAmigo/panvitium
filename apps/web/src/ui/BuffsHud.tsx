@@ -1,10 +1,11 @@
-import { useEffect, useState, type CSSProperties, type ReactElement } from 'react';
+import { type CSSProperties, type ReactElement } from 'react';
 import { strings } from '@panvitium/shared';
 import { buffAriaLabel, buildBuffs, ringFraction, type BuffView } from '../game/buffs.js';
 import { formatDuration, formatShortDuration } from '../game/format.js';
 import { PixelSprite } from '../menus/PixelRelic.js';
 import { RARITY } from '../menus/relics.js';
 import { useGameStore } from '../store/gameStore.js';
+import { Tip, type TipContent } from './Tip.js';
 import './buffs-hud.css';
 
 /** The relic art's box inside a ring, in px (design handoff). */
@@ -32,21 +33,17 @@ function RingArt({ ring }: { ring: BuffView }): ReactElement {
   );
 }
 
-/** The details card beside a hovered or focused ring. Its words are already in the ring's name. */
-function BuffCard({ ring }: { ring: BuffView }): ReactElement {
-  return (
-    <div className="buffs-hud-card" aria-hidden="true">
-      <span className="buffs-hud-card-name">{ring.name}</span>
-      {ring.effects.map((e, i) => (
-        <span key={i} className={'buffs-hud-card-effect' + (e.debuff ? ' is-debuff' : '')}>
-          {e.text}
-        </span>
-      ))}
-      <span className="buffs-hud-card-time">
-        {formatDuration(ring.remainingSec * 1000)} {strings.maleficia.buffRemaining}
-      </span>
-    </div>
-  );
+/** A call's accent, the muted rose its ring wears (`--buff-accent` in buffs-hud.css). */
+const CALL_ACCENT = '#de9493';
+
+/** The ring's hover card. Its words are already in the ring's name. */
+function buffTip(ring: BuffView): TipContent {
+  return {
+    name: ring.name,
+    lines: ring.effects,
+    foot: `${formatDuration(ring.remainingSec * 1000)} ${strings.maleficia.buffRemaining}`,
+    ...(ring.kind === 'call' ? { accent: CALL_ACCENT } : {}),
+  };
 }
 
 /**
@@ -54,8 +51,8 @@ function BuffCard({ ring }: { ring: BuffView }): ReactElement {
  * countdown rings between the Influence and Desidia vessels, one per live single-use maleficium or
  * answered call (maleficia first, each group soonest to expire first), wrapping into a further column
  * when the band is full. Each ring drains as its timer runs down and carries the relic art (or the
- * call's multiplier) with a short countdown beneath; hovering or focusing it opens a card with its
- * name, its effect lines and the exact time left. Renders nothing while no buff runs.
+ * call's multiplier) with a short countdown beneath; hovering or focusing it opens its hover card
+ * (`Tip`) with its name, its effect lines and the exact time left. Renders nothing while no buff runs.
  *
  * Reads the stable `state` and derives the rings in render (the repo's Zustand guidance); the store's
  * 10 Hz tick redraws the countdowns, and a ring leaves on the tick its buff expires. Mounting and
@@ -63,45 +60,32 @@ function BuffCard({ ring }: { ring: BuffView }): ReactElement {
  */
 export function BuffsHud(): ReactElement | null {
   const state = useGameStore((s) => s.state);
-  // The ring whose card is open: the last one hovered or focused (only one card at a time).
-  const [openId, setOpenId] = useState<string | null>(null);
   const rings = state ? buildBuffs(state) : [];
-  const openRingLive = rings.some((r) => r.id === openId);
-  // A ring that ran out under the pointer never saw its mouseleave. Forget it, or its card would
-  // spring open by itself when the same source runs again.
-  useEffect(() => {
-    if (openId !== null && !openRingLive) setOpenId(null);
-  }, [openId, openRingLive]);
 
   if (rings.length === 0) return null;
-  const release = (id: string): void => setOpenId((cur) => (cur === id ? null : cur));
 
   return (
     <div className="buffs-hud" role="group" aria-label={strings.buffs.label}>
       {rings.map((ring) => (
-        <div
-          key={ring.id}
-          className={`buffs-hud-tile buffs-hud-tile--${ring.kind}`}
-          onMouseEnter={() => setOpenId(ring.id)}
-          onMouseLeave={() => release(ring.id)}
-        >
-          <button
-            type="button"
-            className="buffs-hud-ring"
-            style={{ '--buff-fill': `${(ringFraction(ring) * 100).toFixed(2)}%` } as CSSProperties}
-            aria-label={buffAriaLabel(ring)}
-            onFocus={() => setOpenId(ring.id)}
-            onBlur={() => release(ring.id)}
-          >
-            <span className="buffs-hud-disc">
-              <RingArt ring={ring} />
+        <Tip key={ring.id} tip={buffTip(ring)} side="right">
+          <div className={`buffs-hud-tile buffs-hud-tile--${ring.kind}`}>
+            <button
+              type="button"
+              className="buffs-hud-ring"
+              style={
+                { '--buff-fill': `${(ringFraction(ring) * 100).toFixed(2)}%` } as CSSProperties
+              }
+              aria-label={buffAriaLabel(ring)}
+            >
+              <span className="buffs-hud-disc">
+                <RingArt ring={ring} />
+              </span>
+            </button>
+            <span className="buffs-hud-time" aria-hidden="true">
+              {formatShortDuration(ring.remainingSec * 1000)}
             </span>
-          </button>
-          <span className="buffs-hud-time" aria-hidden="true">
-            {formatShortDuration(ring.remainingSec * 1000)}
-          </span>
-          {openId === ring.id && <BuffCard ring={ring} />}
-        </div>
+          </div>
+        </Tip>
       ))}
     </div>
   );

@@ -15,6 +15,7 @@
 
 import { Fragment, useState } from 'react';
 import type { MagnaGoetiaBookProps } from './magna-goetia.types.js';
+import { Tip } from '../ui/Tip.js';
 
 /** The lore's `*…*` spans (the Latin, the quoted scripture) as upright `<em>`s on the italic page. */
 function loreText(lore: string): JSX.Element[] {
@@ -151,19 +152,27 @@ export function MagnaGoetiaBook({
             {entry.lore ? <p className="gb-lore">{loreText(entry.lore)}</p> : null}
             {/* Summon / Dispel close the leaf, in its bottom-right corner under the lore. */}
             <div className="gb-actions">
-              <button
-                type="button"
-                className="gb-summon"
-                disabled={!entry.unlocked || entry.atCap || entry.blocked !== undefined}
-                title={entry.blocked}
-                onClick={() => onSummon(entry.id)}
+              <Tip
+                tip={
+                  entry.blocked === undefined
+                    ? null
+                    : { name: 'Sealed', lines: [{ text: entry.blocked }] }
+                }
               >
-                {entry.atCap
-                  ? 'Bound'
-                  : entry.unlocked && entry.blocked === undefined
-                    ? 'Summon'
-                    : 'Sealed'}
-              </button>
+                <button
+                  type="button"
+                  className="gb-summon"
+                  disabled={!entry.unlocked || entry.atCap || entry.blocked !== undefined}
+                  aria-description={entry.blocked}
+                  onClick={() => onSummon(entry.id)}
+                >
+                  {entry.atCap
+                    ? 'Bound'
+                    : entry.unlocked && entry.blocked === undefined
+                      ? 'Summon'
+                      : 'Sealed'}
+                </button>
+              </Tip>
               {/* Always shown; with nothing bound there is nothing to unbind, so it reads disabled. */}
               <button
                 type="button"

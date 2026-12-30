@@ -5,6 +5,7 @@ import { PixelGlow, PixelSprite } from './PixelRelic.js';
 import { relicGrid } from './pixelArt.js';
 import { byRarity, parseEffect, RARITY, STAGE_FRAME, stagePx as px } from './relics.js';
 import type { Maleficium, OracleGroup } from './types.js';
+import { Tip } from '../ui/Tip.js';
 
 // ─────────────────────────────────────────────────────────────────────────────
 // The Loculi as a frameless RELIQUARY (Claude Design, "Loculi Reliquary" handoff, option 2a): the
@@ -128,14 +129,17 @@ function OracleReveal({ reveal }: { reveal: OracleGroup[] }): ReactElement {
               >
                 {a.tiers.map((t) =>
                   t.pct > 0 ? (
-                    <span
+                    <Tip
                       key={t.tier}
-                      title={`${t.label} ${Math.round(t.pct * 100)}%`}
-                      style={{
-                        width: `${t.pct * 100}%`,
-                        background: TIER_COLOR[t.tier] ?? '#7a7388',
-                      }}
-                    />
+                      tip={{ name: t.label, lines: [{ text: `${Math.round(t.pct * 100)}%` }] }}
+                    >
+                      <span
+                        style={{
+                          width: `${t.pct * 100}%`,
+                          background: TIER_COLOR[t.tier] ?? '#7a7388',
+                        }}
+                      />
+                    </Tip>
                   ) : null,
                 )}
               </div>
@@ -702,60 +706,67 @@ export function MaleficiaCabinet({
         {ordered.map((it, i) => {
           const on = i === idx;
           return (
-            <button
+            <Tip
               key={it.id}
-              type="button"
-              className={'reliquary-proc' + (on ? ' is-selected' : '')}
-              onClick={() => select(i)}
-              title={it.safe?.stored ? `${it.name} · ${S.storedInSafe}` : it.name}
-              aria-label={it.name}
-              aria-pressed={on}
-              style={{
-                flex: '0 0 auto',
-                // Auto margins centre a short procession yet let a long one start at the left
-                // edge and scroll (centred overflow would be unreachable).
-                marginLeft: i === 0 ? 'auto' : 0,
-                marginRight: i === n - 1 ? 'auto' : 0,
-                gap: px(8),
+              tip={{
+                name: it.name,
+                accent: RARITY[it.rarity].ember,
+                ...(it.safe?.stored ? { foot: S.storedInSafe } : {}),
               }}
             >
-              <div
+              <button
+                type="button"
+                className={'reliquary-proc' + (on ? ' is-selected' : '')}
+                onClick={() => select(i)}
+                aria-label={it.name}
+                aria-pressed={on}
                 style={{
-                  width: px(PROCESSION_BOX),
-                  height: px(PROCESSION_BOX),
-                  transform: on ? `translateY(${px(-10)})` : 'translateY(0px)',
-                  transition: 'transform .2s ease',
+                  flex: '0 0 auto',
+                  // Auto margins centre a short procession yet let a long one start at the left
+                  // edge and scroll (centred overflow would be unreachable).
+                  marginLeft: i === 0 ? 'auto' : 0,
+                  marginRight: i === n - 1 ? 'auto' : 0,
+                  gap: px(8),
                 }}
               >
-                <RelicArt
-                  item={it}
-                  longSide={PROCESSION_BOX}
-                  bob={false}
-                  still={reducedMotion}
-                  size="procession"
-                />
-              </div>
-              <div
-                style={{
-                  width: px(24),
-                  height: px(4),
-                  background: RARITY[it.rarity].ember,
-                  opacity: on ? 1 : 0,
-                }}
-              />
-              {/* The relic in the private safe carries a small gold seal under its step. */}
-              {it.safe?.stored && (
                 <div
-                  aria-hidden="true"
                   style={{
-                    width: px(6),
-                    height: px(6),
-                    transform: 'rotate(45deg)',
-                    background: '#c9a94a',
+                    width: px(PROCESSION_BOX),
+                    height: px(PROCESSION_BOX),
+                    transform: on ? `translateY(${px(-10)})` : 'translateY(0px)',
+                    transition: 'transform .2s ease',
+                  }}
+                >
+                  <RelicArt
+                    item={it}
+                    longSide={PROCESSION_BOX}
+                    bob={false}
+                    still={reducedMotion}
+                    size="procession"
+                  />
+                </div>
+                <div
+                  style={{
+                    width: px(24),
+                    height: px(4),
+                    background: RARITY[it.rarity].ember,
+                    opacity: on ? 1 : 0,
                   }}
                 />
-              )}
-            </button>
+                {/* The relic in the private safe carries a small gold seal under its step. */}
+                {it.safe?.stored && (
+                  <div
+                    aria-hidden="true"
+                    style={{
+                      width: px(6),
+                      height: px(6),
+                      transform: 'rotate(45deg)',
+                      background: '#c9a94a',
+                    }}
+                  />
+                )}
+              </button>
+            </Tip>
           );
         })}
       </div>

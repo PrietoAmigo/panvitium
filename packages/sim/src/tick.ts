@@ -32,7 +32,7 @@ import {
 } from './faeneratio.js';
 import { assetTracingInterval } from './syngraphae.js';
 import { advanceCallBuffs } from './callBuffs.js';
-import { DESIDIA_BASE_COST_PER_SECOND, DESIDIA_BASE_SPEED, desidiaMax } from './desidia.js';
+import { desidiaDrainPerSecond, desidiaMax, desidiaSpeed } from './desidia.js';
 import { BASE_GOLD_PER_SECOND, BASE_INFLUENCE_RATE } from './constants.js';
 import { applyReprobateDynamics } from './dynamics.js';
 import { type OutcomeEvent } from './events.js';
@@ -234,9 +234,9 @@ export function tick(state: GameState, deltaSeconds: number): TickResult {
   let simDelta = deltaSeconds;
   if (state.desidiaActive === true) {
     const dmods = computeModifiers(state);
-    const drainThisTick = DESIDIA_BASE_COST_PER_SECOND * dmods.desidiaDrainMul * deltaSeconds;
+    const drainThisTick = desidiaDrainPerSecond(dmods) * deltaSeconds;
     if (drainThisTick > 0 && state.desidia >= drainThisTick) {
-      simDelta = deltaSeconds * DESIDIA_BASE_SPEED * dmods.desidiaSpeedMul;
+      simDelta = deltaSeconds * desidiaSpeed(dmods);
       state = { ...state, desidia: state.desidia - drainThisTick };
     } else {
       state = { ...state, desidia: 0, desidiaActive: false };
