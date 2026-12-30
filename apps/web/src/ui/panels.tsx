@@ -89,18 +89,6 @@ export function Panel({ title, onClose, children }: PanelProps): ReactElement {
   );
 }
 
-/** A single outcome rendered as a terminal log line: "Suggestion · Good — +1 Reprobates". */
-function describeOutcome(e: OutcomeEvent): string {
-  const name = actionName(e.actionId);
-  const parts: string[] = [];
-  const sign = (n: number): string => (n > 0 ? `+${n}` : `${n}`);
-  if (e.soulsDelta !== 0) parts.push(`${sign(e.soulsDelta)} ${strings.resources.souls}`);
-  if (e.reprobateDelta !== 0) parts.push(`${sign(e.reprobateDelta)} ${strings.reprobates}`);
-  if (e.goldDelta !== 0) parts.push(`${sign(e.goldDelta)} ${strings.resources.gold}`);
-  const effect = parts.length > 0 ? ` — ${parts.join(', ')}` : '';
-  return `${name} · ${strings.tiers[e.tier]}${effect}`;
-}
-
 /** Sin level → Roman numeral for inline "<Sin> <level>" gate labels (e.g. "Luxuria III"). */
 const SIN_LEVEL_ROMAN = ['', 'I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII'] as const;
 const romanLevel = (n: number): string => SIN_LEVEL_ROMAN[n] ?? String(n);
@@ -236,9 +224,6 @@ function RiteControls({ actionId }: { actionId: string }): ReactElement {
 /** The three temptations in scroll order. Logos always presents exactly these three. */
 const LOGOS_ORDER = ['suggestion', 'logismoi', 'imperium'] as const;
 
-/** How many resolved temptations replay on the scroll; the full record is the PC's Logs. */
-const LOGOS_LEDGER_LINES = 5;
-
 /** Per-tier colour for the Logos ledger's outcome chip — candle-gold for the successes, warming
  *  to ember for the failures, light enough to read on the scroll's red-black. Keyed by the real
  *  OutcomeEvent tier. */
@@ -293,13 +278,12 @@ function logosLedgerText(e: OutcomeEvent): string {
  * A self-framed, full-surface overlay (mounted by App like Magna Goetia / the PC, NOT via PanelShell):
  * it feeds the designed rites with the real action, cost, and live progress, and preserves the
  * auto-repeat and acolyte delegation controls per rite. A sealed (locked) rite shows its seal-name
- * + Sin gate. The last few resolved temptations replay low on the right; the full record is the
- * PC's Logs program.
+ * + Sin gate. The last few resolved temptations replay low on the right.
  */
 export function ChthonicLogos({ onClose }: { onClose: () => void }): ReactElement {
   const state = useGameStore((s) => s.state);
   const act = useGameStore((s) => s.act);
-  const log = useGameStore((s) => s.log);
+  const logosLog = useGameStore((s) => s.logosLog);
   const head = useGameStore(
     (s) => s.state?.lifetime.actionQueue.find((t) => occupiesPlayerSlot(t.actionId)) ?? null,
   );
@@ -361,19 +345,16 @@ export function ChthonicLogos({ onClose }: { onClose: () => void }): ReactElemen
     };
   });
 
-  // The scroll's ledger: the last few resolved temptations (this program's rites only), newest
-  // first, each an outcome tier beside its net resource deltas.
-  const ledgerRows = log
-    .filter((e) => (LOGOS_ORDER as readonly string[]).includes(e.actionId))
-    .slice(0, LOGOS_LEDGER_LINES);
+  // The scroll's ledger: the store's last few resolved temptations, newest first, each an outcome
+  // tier beside its net resource deltas.
   const ledger = (
     <div className="logos-ledger">
       <div className="logos-ledger-head">{strings.opera.logosLedgerHeading}</div>
-      {ledgerRows.length === 0 ? (
+      {logosLog.length === 0 ? (
         <p className="logos-ledger-empty">{strings.opera.logosEmptyLedger}</p>
       ) : (
         <div>
-          {ledgerRows.map((e, i) => (
+          {logosLog.map((e, i) => (
             <div className="logos-ledger-row" key={`${i}-${e.actionId}-${e.tier}`}>
               <span className="logos-ledger-tier" style={{ color: LOGOS_TIER_COLOR[e.tier] }}>
                 {strings.tiers[e.tier]}
@@ -389,28 +370,12 @@ export function ChthonicLogos({ onClose }: { onClose: () => void }): ReactElemen
   return <DesignedLogos {...headerProps} actions={actions} ledger={ledger} />;
 }
 
-/** The terminal log (02 §10): the last hundred outcomes, newest first. */
-function OutcomeLog(): ReactElement {
-  const log = useGameStore((s) => s.log);
-  if (log.length === 0) return <p className="pc-empty">{strings.opera.emptyLog}</p>;
-  return (
-    <ul className="pc-log">
-      {log.map((e, i) => (
-        <li className={`pc-log-line tier-${e.tier}`} key={`${i}-${e.actionId}-${e.tier}`}>
-          {describeOutcome(e)}
-        </li>
-      ))}
-    </ul>
-  );
-}
-
 type PcGroupId =
   | 'depraedatio'
   | 'indagatio'
   | 'analytics'
   | 'achievements'
   | 'emails'
-  | 'logs'
   | 'calculator';
 
 /**
@@ -778,7 +743,6 @@ function PcGroupBody({ group }: { group: PcGroupId }): ReactElement {
   if (group === 'analytics') return <AnalyticsGroup />;
   if (group === 'emails') return <EmailsGroup />;
   if (group === 'achievements') return <AchievementsGroup />;
-  if (group === 'logs') return <OutcomeLog />;
   if (group === 'calculator') return <CalculatorProgram />;
   return <p className="pc-empty">{strings.opera.notYet}.</p>;
 }

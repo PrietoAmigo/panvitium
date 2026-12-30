@@ -513,7 +513,7 @@ The 2015-era seat of the worldly operation: a desk, a PC, a smartphone, a window
 - **The PC.** Opens the worldly programs: the **Depraedatio** panel (the Thesaurus tab — the
   Mutuum loan book, the hoard, deposit/withdraw, the global Foedus badge — and the Syngraphae
   contract tree), the *Indagatio* actions, the *Emptio* market, achievements, the
-  event log, and the **email** client (the content channel — `00-lore-bible.md` §10).
+  calculator, and the **email** client (the content channel — `00-lore-bible.md` §10).
 - **The smartphone** carries the incoming and outgoing calls.
 - **The Chthonic Logos.** The scroll on the Studio table that holds the *Logos* actions. The
   player is writing it themselves, from their notes on worldly and otherworldly experience (the

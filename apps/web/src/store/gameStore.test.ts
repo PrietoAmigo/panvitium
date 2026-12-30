@@ -11,7 +11,7 @@ import {
   devotionForLevel,
   type GameState,
 } from '@panvitium/sim';
-import { SEARCH_LOG_CAP, useGameStore } from './gameStore.js';
+import { LOGOS_LOG_CAP, SEARCH_LOG_CAP, useGameStore } from './gameStore.js';
 import { loadGame } from './persistence.js';
 import { DEFAULT_PREFERENCES } from './preferences.js';
 import { FAUSTO_SUBLIMINALS } from '../game/subliminals.js';
@@ -46,7 +46,7 @@ beforeEach(() => {
     saveVersion: 0,
     deviceId: '',
     ready: false,
-    log: [],
+    logosLog: [],
     searchLog: [],
     unveilQueue: [],
     lastObtained: null,
@@ -61,10 +61,11 @@ beforeEach(() => {
 });
 
 describe('gameStore — action wiring', () => {
-  it('starts a fresh game on init with an empty log', () => {
+  it('starts a fresh game on init with empty logs', () => {
     expect(store().ready).toBe(true);
     expect(store().state).not.toBeNull();
-    expect(store().log).toHaveLength(0);
+    expect(store().logosLog).toHaveLength(0);
+    expect(store().searchLog).toHaveLength(0);
   });
 
   it('queues an affordable action and clears any notice', () => {
@@ -218,7 +219,7 @@ describe('gameStore — the Unveiling queue (maleficia brought home)', () => {
       if (purchase(seed)) {
         homes += 1;
         expect(store().unveilQueue).toHaveLength(before + 1);
-        expect(store().log[0]?.maleficiaAcquired).toEqual(['witch_bottle']);
+        expect(store().searchLog[0]?.maleficiaAcquired).toEqual(['witch_bottle']);
       } else {
         failures += 1;
         expect(store().unveilQueue).toHaveLength(before);
@@ -350,24 +351,31 @@ describe('gameStore — subliminal plates', () => {
   });
 });
 
-describe('gameStore — outcome log', () => {
-  it('records an outcome when a queued action resolves', () => {
+describe('gameStore — Logos log', () => {
+  it('records a temptation when it resolves', () => {
     patchInfluence(50);
     store().act('suggestion');
     store().advance(10); // resolves the 1 s Suggestion
     expect(store().state?.lifetime.actionQueue).toHaveLength(0);
-    expect(store().log.length).toBeGreaterThanOrEqual(1);
-    expect(store().log[0]?.actionId).toBe('suggestion');
+    expect(store().logosLog.length).toBeGreaterThanOrEqual(1);
+    expect(store().logosLog[0]?.actionId).toBe('suggestion');
   });
 
-  it('caps the log at 100 entries, newest first', () => {
-    for (let i = 0; i < 120; i++) {
+  it('leaves out the other rites', () => {
+    store().act('indagatio');
+    store().advance(ACTIONS.indagatio!.baseTimeSeconds + 1);
+    expect(store().searchLog).toHaveLength(1);
+    expect(store().logosLog).toHaveLength(0);
+  });
+
+  it(`keeps only the last ${LOGOS_LOG_CAP}, newest first`, () => {
+    for (let i = 0; i < LOGOS_LOG_CAP + 3; i++) {
       patchInfluence(50);
       store().act('suggestion');
       store().advance(10);
     }
-    expect(store().log).toHaveLength(100);
-    expect(store().log[0]?.actionId).toBe('suggestion');
+    expect(store().logosLog).toHaveLength(LOGOS_LOG_CAP);
+    expect(store().logosLog[0]?.actionId).toBe('suggestion');
   });
 });
 
@@ -395,7 +403,7 @@ describe('gameStore — Indagatio search log', () => {
     patchInfluence(50);
     store().act('suggestion');
     store().advance(10);
-    expect(store().log[0]?.actionId).toBe('suggestion');
+    expect(store().logosLog[0]?.actionId).toBe('suggestion');
     expect(store().searchLog).toHaveLength(0);
 
     search();
@@ -405,20 +413,19 @@ describe('gameStore — Indagatio search log', () => {
     expect(store().searchLog[0]?.target).toBe('witch_bottle');
   });
 
-  it(`keeps only the last ${SEARCH_LOG_CAP}, newest first, however busy the PC log gets`, () => {
+  it(`keeps only the last ${SEARCH_LOG_CAP}, newest first, however busy the Logos rites get`, () => {
     buy();
     for (let i = 0; i < SEARCH_LOG_CAP; i++) search();
     // The Emptio was the oldest of four: it has dropped off, leaving the three searches.
     expect(store().searchLog).toHaveLength(SEARCH_LOG_CAP);
     expect(store().searchLog.every((e) => e.actionId === 'indagatio')).toBe(true);
 
-    // A hundred looping Suggestions flush the shared PC log, but not the search log.
-    for (let i = 0; i < 110; i++) {
+    // Looping Suggestions never flush the search log.
+    for (let i = 0; i < LOGOS_LOG_CAP + 3; i++) {
       patchInfluence(50);
       store().act('suggestion');
       store().advance(10);
     }
-    expect(store().log.some((e) => e.actionId === 'indagatio')).toBe(false);
     expect(store().searchLog).toHaveLength(SEARCH_LOG_CAP);
   });
 

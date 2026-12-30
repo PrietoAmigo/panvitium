@@ -611,7 +611,7 @@ body {
   margin: 0.4rem 0 0;
 }
 
-/* ── PC terminal: Win95-light sections + green-on-black log (02 §10) ──────── */
+/* ── PC terminal: Win95-light sections (02 §10) ──────────────────────────── */
 .pc-section {
   margin-bottom: 1rem;
 }
@@ -625,35 +625,6 @@ body {
 .pc-empty {
   opacity: 0.6;
   font-style: italic;
-}
-.pc-log {
-  list-style: none;
-  margin: 0;
-  padding: 0.5rem 0.6rem;
-  max-height: 220px;
-  overflow-y: auto;
-  background: #050807;
-  border: 1px solid var(--ink);
-  border-radius: 3px;
-  font-family: 'Courier New', monospace;
-  font-size: 0.82rem;
-  color: #6fae6f;
-}
-.pc-log-line {
-  padding: 0.1rem 0;
-  white-space: nowrap;
-}
-.pc-log-line.tier-stellar {
-  color: var(--blood-bright);
-}
-.pc-log-line.tier-excellent {
-  color: var(--candle);
-}
-.pc-log-line.tier-terrible {
-  color: #9a6fae;
-}
-.pc-log-line.tier-apocalyptic {
-  color: #6fa8c9;
 }
 .pc-stub {
   opacity: 0.5;

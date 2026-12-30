@@ -2,8 +2,8 @@
  * Render smoke tests for the Chthonic Logos's outcome ledger (the Index Suasionum). The scroll's
  * rites / echoes / dismissal are covered by LogosPanel.test.ts; this pins the ledger wiring the
  * wrapper introduces: the heading + empty state before anything resolves, a real Logos outcome
- * surfacing as a tier chip beside its soul yield, filtered to this program's rites (another
- * program's outcome in the same log must not leak in), and only the last five replayed.
+ * surfacing as a tier chip beside its soul yield, and a reprobate loss naming its fate. Which
+ * outcomes reach the ledger (Logos only, the last five) is the store's: see gameStore.test.ts.
  */
 import { describe, it, expect, afterEach, beforeEach } from 'vitest';
 import { act, createElement } from 'react';
@@ -27,7 +27,7 @@ function render(): void {
 
 beforeEach(() => {
   localStorage.clear();
-  useGameStore.setState({ state: null, ready: false, log: [] });
+  useGameStore.setState({ state: null, ready: false, logosLog: [] });
   store().init();
 });
 
@@ -58,9 +58,9 @@ describe('ChthonicLogos — outcome ledger', () => {
     expect(container!.querySelector('.logos-index .logos-drift')).toBeNull();
   });
 
-  it('replays only the last five temptations, newest first', () => {
+  it('replays the logged temptations in order, newest first', () => {
     useGameStore.setState({
-      log: Array.from({ length: 8 }, (_, i) => ({
+      logosLog: Array.from({ length: 5 }, (_, i) => ({
         actionId: 'suggestion',
         tier: 'good' as const,
         soulsDelta: i + 1,
@@ -77,17 +77,15 @@ describe('ChthonicLogos — outcome ledger', () => {
     expect(texts[4]).toContain('+5');
   });
 
-  it('surfaces a resolved Logos outcome as a tier chip beside its soul yield, filtered to its rites', () => {
+  it('surfaces a resolved Logos outcome as a tier chip beside its soul yield', () => {
     useGameStore.setState({
-      log: [
+      logosLog: [
         { actionId: 'suggestion', tier: 'good', soulsDelta: 5, reprobateDelta: 0, goldDelta: 0 },
-        // Another program's outcome in the same log must NOT leak into the Logos ledger.
-        { actionId: 'indagatio', tier: 'stellar', soulsDelta: 0, reprobateDelta: 0, goldDelta: 0 },
       ],
     });
     render();
     const rows = Array.from(container!.querySelectorAll('.logos-ledger-row'));
-    expect(rows.length).toBe(1); // only the Logos outcome
+    expect(rows.length).toBe(1);
     expect(rows[0]!.querySelector('.logos-ledger-tier')?.textContent).toBe(strings.tiers.good);
     const text = rows[0]!.querySelector('.logos-ledger-text')?.textContent ?? '';
     expect(text).toContain(strings.opera.suggestion); // the rite name
@@ -97,7 +95,7 @@ describe('ChthonicLogos — outcome ledger', () => {
 
   it('names a reprobate loss as a suicide (with its souls) or a plain loss', () => {
     useGameStore.setState({
-      log: [
+      logosLog: [
         { actionId: 'suggestion', tier: 'good', soulsDelta: 3, reprobateDelta: -3, goldDelta: 0 },
         // A vast soul hoard rounds the suicides' yield out of the event delta: still a suicide.
         { actionId: 'suggestion', tier: 'good', soulsDelta: 0, reprobateDelta: -2, goldDelta: 0 },

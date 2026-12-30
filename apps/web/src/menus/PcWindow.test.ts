@@ -52,7 +52,14 @@ describe('PcWindow Calculator tile', () => {
     const names = Array.from(container!.querySelectorAll('.pc-file-name')).map(
       (n) => n.textContent,
     );
-    expect(names.at(-1)).toBe('Calculator');
+    expect(names).toEqual([
+      'Depraedatio',
+      'Indagatio',
+      'Analytics',
+      'Achievements',
+      'Emails',
+      'Calculator',
+    ]);
     const grid = tile('Calculator')?.querySelector('.pc-file-glyph-grid');
     expect(grid?.getAttribute('aria-hidden')).toBe('true');
     expect(Array.from(grid?.children ?? []).map((c) => c.textContent)).toEqual([
