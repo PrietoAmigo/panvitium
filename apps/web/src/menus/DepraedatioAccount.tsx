@@ -23,8 +23,8 @@ import {
  * glyphs and the sparkline are drawn here on that grid from depraedatioPixel.ts.
  *
  * Layout: Portfolio is the balance summary (four KPI tiles in one row, then the realised-income line
- * since account inception), then the Reserve Account beside the Account status card (stretched to
- * one height). Contracts is three relationship-tier rows of three equal-height contract cards; one
+ * since account inception), then the Reserve Account beside the Account status card (each as tall
+ * as its content). Contracts is three relationship-tier rows of three equal-height contract cards; one
  * contract per tier, held for the lifetime once chosen (the tier gates only the choice).
  *
  * Purely presentational: the wrapper computes every figure from the sim and passes pre-formatted
@@ -258,18 +258,16 @@ export function DepraedatioAccount(props: DepraedatioAccountProps): ReactElement
   const viewTitle = view === 'portfolio' ? F.portfolio : F.contracts;
   const viewSub = view === 'portfolio' ? F.portfolioSubtitle : F.contractsSubtitle;
 
-  /** The meta line under a contract card, by state. */
-  const contractMeta = (c: DepContractView, t: DepTierView): string => {
+  /** Why a contract cannot be chosen, under its card; null for an available or active one. */
+  const contractMeta = (c: DepContractView, t: DepTierView): string | null => {
     const tierRoman = ROMAN[t.tier] ?? String(t.tier);
     switch (c.state) {
-      case 'active':
-        return F.inForce;
       case 'locked':
         return `${F.requiresTier} ${tierRoman} · ${t.thresholdStr} ${F.inReserve}`;
       case 'foreclosed':
         return F.otherChosen;
       default:
-        return F.finalNote;
+        return null;
     }
   };
 
@@ -594,7 +592,7 @@ export function DepraedatioAccount(props: DepraedatioAccountProps): ReactElement
                   </div>
                 </section>
 
-                {/* Right: the relationship tier (stretched to the Reserve card's height) */}
+                {/* Right: the relationship tier */}
                 <section className="ch-status">
                   <div className="ch-eyebrow ch-eyebrow--dark">{F.accountStatus}</div>
                   <div className="ch-status-tier">{tierLabel}</div>
@@ -658,50 +656,55 @@ export function DepraedatioAccount(props: DepraedatioAccountProps): ReactElement
                     </span>
                   </div>
                   <div className="ch-terms">
-                    {t.contracts.map((c) => (
-                      <div className={'ch-term ch-term--' + c.state} key={c.id}>
-                        <div className="ch-term-head">
-                          <span className="ch-term-title">{c.title}</span>
-                          {c.state === 'active' && (
-                            <span className="ch-term-badge">{F.active}</span>
+                    {t.contracts.map((c) => {
+                      const meta = contractMeta(c, t);
+                      return (
+                        <div className={'ch-term ch-term--' + c.state} key={c.id}>
+                          <div className="ch-term-head">
+                            <span className="ch-term-title">{c.title}</span>
+                            {c.state === 'active' && (
+                              <span className="ch-term-badge">{F.active}</span>
+                            )}
+                          </div>
+                          <p className="ch-term-effect">{c.effect}</p>
+                          {c.live !== undefined && <div className="ch-term-live">{c.live}</div>}
+                          {c.state !== 'active' && (
+                            <div className="ch-term-foot">
+                              {meta !== null && <div className="ch-term-meta">{meta}</div>}
+                              {c.state === 'available' &&
+                                (confirmId === c.id ? (
+                                  <div className="ch-term-actions">
+                                    <button
+                                      type="button"
+                                      className="ch-sign ch-sign--confirm"
+                                      onClick={() => choose(c)}
+                                      aria-label={`${F.confirm} ${c.title}`}
+                                    >
+                                      {F.confirm} {'·'} {F.noFee}
+                                    </button>
+                                    <button
+                                      type="button"
+                                      className="ch-ghost"
+                                      onClick={() => setConfirmId(null)}
+                                    >
+                                      {F.cancel}
+                                    </button>
+                                  </div>
+                                ) : (
+                                  <button
+                                    type="button"
+                                    className="ch-sign"
+                                    onClick={() => setConfirmId(c.id)}
+                                    aria-label={`${F.choose} ${c.title}`}
+                                  >
+                                    {F.choose}
+                                  </button>
+                                ))}
+                            </div>
                           )}
                         </div>
-                        <p className="ch-term-effect">{c.effect}</p>
-                        {c.live !== undefined && <div className="ch-term-live">{c.live}</div>}
-                        <div className="ch-term-foot">
-                          <div className="ch-term-meta">{contractMeta(c, t)}</div>
-                          {c.state === 'available' &&
-                            (confirmId === c.id ? (
-                              <div className="ch-term-actions">
-                                <button
-                                  type="button"
-                                  className="ch-sign ch-sign--confirm"
-                                  onClick={() => choose(c)}
-                                  aria-label={`${F.confirm} ${c.title}`}
-                                >
-                                  {F.confirm} {'·'} {F.noFee}
-                                </button>
-                                <button
-                                  type="button"
-                                  className="ch-ghost"
-                                  onClick={() => setConfirmId(null)}
-                                >
-                                  {F.cancel}
-                                </button>
-                              </div>
-                            ) : (
-                              <button
-                                type="button"
-                                className="ch-sign"
-                                onClick={() => setConfirmId(c.id)}
-                                aria-label={`${F.choose} ${c.title}`}
-                              >
-                                {F.choose}
-                              </button>
-                            ))}
-                        </div>
-                      </div>
-                    ))}
+                      );
+                    })}
                   </div>
                 </section>
               ))}
