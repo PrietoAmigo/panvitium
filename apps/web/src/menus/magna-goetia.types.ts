@@ -36,6 +36,9 @@ export interface GoetiaEntry {
   /** True when at its max-active cap (the apexes cap at 1). REAL. Summoning itself is free: an
    *  invocation's whole cost is its per-second upkeep (`cost`). */
   atCap: boolean;
+  /** Why an entry that may pass its gate still cannot be summoned (a different apex was already
+   *  summoned this lifetime). REAL. Omit when nothing blocks it. */
+  blocked?: string;
   /** Pre-formatted bound badge, e.g. 'bound' or 'bound ×2'. Omit when nothing is bound. REAL. */
   bound?: string;
 }

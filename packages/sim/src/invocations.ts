@@ -220,6 +220,13 @@ export function isApexInvocation(def: InvocationDef): boolean {
   return def.sinLevel === 3;
 }
 
+/** True when `def` is an apex shut out for the rest of this lifetime because a DIFFERENT apex kind was
+ * already summoned (dispelling that one does not reopen it; only the next Katabasis does). */
+export function apexSpentThisLifetime(state: GameState, def: InvocationDef): boolean {
+  const already = state.lifetime.apexInvoked;
+  return isApexInvocation(def) && already !== undefined && already !== def.id;
+}
+
 /**
  * Summon one of `id`. Checks: known id, gates met, under the max-active cap, and the
  * one-apex-kind-per-lifetime rule. Summoning is free (the cost is the per-second upkeep); on
@@ -245,11 +252,8 @@ export function invoke(state: GameState, id: string): InvokeResult {
   }
   // One apex kind per lifetime: once any apex is invoked, only that same kind may be re-summoned
   // (subject to its cap) until the next Katabasis. A different apex is refused.
-  if (isApexInvocation(def)) {
-    const already = state.lifetime.apexInvoked;
-    if (already !== undefined && already !== id) {
-      return { ok: false, reason: 'another apex already answers this lifetime' };
-    }
+  if (apexSpentThisLifetime(state, def)) {
+    return { ok: false, reason: 'another apex already answers this lifetime' };
   }
   const cap = def.maxActive ?? Infinity;
   if (activeInvocationCount(state, id) >= cap) {

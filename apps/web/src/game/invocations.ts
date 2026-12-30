@@ -11,6 +11,7 @@ import {
   activeInvocationCount,
   currentInvokingPower,
   isApexInvocation,
+  apexSpentThisLifetime,
   invocationCostMul,
   type GameState,
   type InvocationDef,
@@ -123,6 +124,7 @@ export function buildGoetia(state: GameState): GoetiaView {
       // Optional fields omitted (not set to undefined) per exactOptionalPropertyTypes: a locked
       // entry carries its real gate; the effect/lore/bound lines degrade to absent.
       ...(unlocked ? {} : { gate: gateLabel(def) }),
+      ...(apexSpentThisLifetime(state, def) ? { blocked: strings.invocations.apexSpent } : {}),
       ...(bound ? { bound } : {}),
       ...(effect ? { effect } : {}),
       ...(lore ? { lore } : {}),

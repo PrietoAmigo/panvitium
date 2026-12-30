@@ -419,6 +419,8 @@ export const strings = {
     free: 'no cost',
     /** The Magna Goetia cap-line value for an uncapped (stackable) invocation. */
     capUnlimited: 'Unlimited',
+    /** Tooltip on an apex's disabled Summon button once a different apex was summoned this lifetime. */
+    apexSpent: 'Another apex already answers this lifetime.',
     names: {
       familiar: 'Familiar',
       imp: 'Imp',
