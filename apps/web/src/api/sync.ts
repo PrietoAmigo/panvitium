@@ -7,7 +7,7 @@
  * re-validate on the way out (the server validates inputs) but we DO Zod-parse the responses we
  * care about so a malformed payload becomes a `SyncError` instead of a runtime crash deep in the
  * UI. Errors are surfaced as a tagged result (`{ ok: false, reason }`) rather than thrown — the
- * store can route them to the SyncPanel without try/catch ceremony at the call site.
+ * store can route them to the Cloud Archive without try/catch ceremony at the call site.
  */
 import {
   AUTH_PATHS,

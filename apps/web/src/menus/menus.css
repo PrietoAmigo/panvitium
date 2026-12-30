@@ -1101,11 +1101,6 @@ body {
   opacity: 0.4;
   cursor: not-allowed;
 }
-.opera-btn--secondary {
-  background: transparent;
-  color: var(--ink);
-  border-color: #7a6740;
-}
 /* Deactivation buttons (business Shutdown, ceremony End, invocation Dispel) read green — a clear
    "turn this active thing off" affordance, distinct from the blood-red BEGIN/Summon. Defined here in
    menus.css (not index.css) because this stylesheet loads last and wins the per-property cascade for

@@ -18,7 +18,7 @@ import { usePrefersReducedMotion } from './ui/usePrefersReducedMotion.js';
 import { AchievementToast } from './ui/AchievementToast.js';
 import { Unveiling } from './ui/Unveiling.js';
 import { KatabasisModal } from './ui/KatabasisModal.js';
-import { SyncPanel } from './ui/SyncPanel.js';
+import { CloudArchiveProbe } from './ui/CloudArchive.js';
 import { ConflictModal } from './ui/ConflictModal.js';
 import { SettingsPanel } from './ui/SettingsPanel.js';
 import { TitleSequence } from './ui/TitleSequence.js';
@@ -400,7 +400,7 @@ export function App(): ReactElement {
       </main>
       <AchievementToast />
       <KatabasisModal />
-      <SyncPanel />
+      <CloudArchiveProbe />
       <ConflictModal />
       <SettingsPanel />
       <TitleSequence />
