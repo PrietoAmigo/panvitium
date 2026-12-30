@@ -93,8 +93,9 @@ Load-bearing consequences:
    happens off the edge of the game.
 2. **Allocation is permanent.** A restless soul does not settle on its own, and a settled soul
    cannot be pulled back into disturbance. Once a soul is committed to a pole it stays there. No
-   take-backs, in either direction. The contest is therefore only ever over the **uncommitted**: the
-   living, and the not-yet-settled dead.
+   take-backs, in either direction. The contest is therefore only ever over the **uncommitted**, and
+   the uncommitted are the **living**. There is no harvest of the already deceased: a soul is claimed
+   from a living, corrupted person, once, in the act that ends that life (ADR-045).
 3. **Souls are mass, not score.** Every soul in a state strengthens that state, and whoever holds
    it. More souls thrown into disturbance grow disturbance overall, and grow *you*. This is why
    souls are the resource: your hoard is literally your power.
@@ -232,7 +233,9 @@ The reveal is a milestone and a credits beat, not an exit from the game's post-r
 
 ## 8. Setting, period, and medium
 
-The setting is **circa 2015**. You are a person of means who studies the occult and keeps your Lair,
+The game **opens on 1 January 2015** and time passes: an hour of play is a day, and every completed
+descent costs four months (ADR-044, `07-world-and-calendar.md`), so a playthrough covers a few years to
+a little over a decade. The years after 2015 are invented and never tied to real events. You are a person of means who studies the occult and keeps your Lair,
 a **mansion** built around an ancient found altar. The wealth makes a large, isolated, incurious
 house unremarkable; the altar sits in a lower room, and the **Studio** holds the PC and the phone.
 The era is dressed in degraded retro-digital horror: the interface is cursed and Win95-adjacent in
@@ -250,8 +253,14 @@ up, the periodic liquidations form a pattern, you return from each descent visib
 suspicions of Fausto, Reuben, and the Church's investigator (§11) escalate from nothing toward
 certainty. Turn one is fresh ground.
 
+**The world answers.** What you do is felt first in the county, then the country, then abroad, then
+everywhere, and it is told almost wholly through ordinary mail: registrars, freight clerks, a parish
+pantry, the editor of a county newsletter. None of them knows the cause, none knows you, and the
+occult is never offered as an explanation. No letter states how many you have claimed.
+
 **Communication runs through two devices.** A **PC** carries the email system. A **smartphone** sits
-on the desk of the **Studio** room and carries its own messages. Both are 2015-era, and both are
+on the desk of the **Studio** room and carries its own messages. Both are 2015-era and go on
+ageing in the Studio as the years pass, and both are
 incoming-content channels (see §10). Use the difference: email for longer, formal, business and
 clerical traffic; the phone for shorter, more immediate, more personal pings.
 
@@ -292,8 +301,8 @@ and the role-slots already known to be wanted, left unnamed on purpose.
 - **Your invocations can be interacted with.** The entities you summon are yours, and you sometimes
   deal with them directly. They are the one infernal-adjacent presence with any back-and-forth,
   distinct from the voiceless Princes and the silent Goetia.
-- **The contested are abstract by default.** The living and the unsettled dead are populations and
-  probability inputs, not individuals, unless one is deliberately elevated into a character.
+- **The contested are abstract by default.** The living are a population and a
+  probability input, not individuals, unless one is deliberately elevated into a character.
 
 **The realized cast** that fills these roles (priest, bishop, adversary, the one who suspects, the
 household, and more) is in §11. Any character added later must obey the constraints above.
@@ -432,8 +441,8 @@ constraints in §9, and voices and channels follow the matrix in §10.
 
 - **Maren Holt**, a palliative nurse who sits with the dying. Not an antagonist and not a force you
   track. She should appear perhaps twice in the whole game, almost in passing. She has no idea you
-  exist, yet she quietly brings the dying to peace, and the few she settles are gone to rest, past
-  anything you will ever reach. Use her sparingly, as the single faint note of grace in a dark world:
+  exist, yet she quietly brings the dying to peace, and the few she settles, still living when
+  she sits with them, are gone to rest, past anything you will ever reach. Use her sparingly, as the single faint note of grace in a dark world:
   two parish lines and little more. A player who finds the Ashby story can end her: Stahl, sitting
   with her on the ward when he rings, kills her under Imperium. The only notice is the local
   newsletter's report of the murder-suicide, which does not even give her name. Her death mints no
@@ -442,7 +451,8 @@ constraints in §9, and voices and channels follow the matrix in §10.
 
 **The possessed**
 
-- **Clare Ashby**, seventeen, twenty years dead. A minor demon took her (no name worth giving, a
+- **Clare Ashby**, seventeen when she died in the autumn of **1995** (Stahl was a curate, not a year
+  ordained). A minor demon took her (no name worth giving, a
   servant that said its master "had not yet come"; it answers to the player now by rank, though
   nothing on screen says so). Young Father Stahl led the Rite for nine days and lost her; the
   inquest said her heart, and her soul went down, not to rest. In her last days she gouged the

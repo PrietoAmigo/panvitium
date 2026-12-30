@@ -8,7 +8,7 @@ This document defines the Studio smartphone: the device, the rules that govern i
 
 ## 1. The device
 
-A smartphone of the period (circa 2015) sitting on the desk of the Studio, beside the PC.
+A smartphone of the period (circa 2015) sitting on the desk of the Studio, beside the PC. Its status bar shows the time of the game's own calendar, never the host's (ADR-044).
 
 The phone is, like the PC, primarily an incoming-content channel (00 sec. 10), with one addition the PC does not have: a keypad you can dial out from. Use the difference from email deliberately.
 

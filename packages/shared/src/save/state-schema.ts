@@ -8,6 +8,7 @@
 import { z } from 'zod';
 import {
   type GameState,
+  type ReceivedEmail,
   type Sin,
   type SigilId,
   type BigNum,
@@ -69,7 +70,32 @@ const inboxEntrySchema = z.object({
   // Reply/delete bookkeeping. Additive-optional (ADR-023): absent on pre-reply saves.
   answeredReply: z.number().int().nullable().optional(),
   deleted: z.boolean().optional(),
+  // The date in the game's world the email was sent (ADR-044), in civil ms. Required since v16:
+  // there is no fallback that could show a real year in its place.
+  sentAt: z.number().int(),
+  // Frozen at delivery: whether the date is a migration's estimate, which copy was sent, and the
+  // numbers it quotes. Then the date of the reply. All optional; omitted from the wire when absent.
+  sentApprox: z.boolean().optional(),
+  variant: z.string().optional(),
+  vars: z.record(z.string(), z.number()).optional(),
+  answeredOn: z.number().int().optional(),
 });
+
+/** An inbox entry's fields in either direction: the wire form and the runtime form are the same. */
+function copyInboxEntry(e: ReceivedEmail | z.infer<typeof inboxEntrySchema>): ReceivedEmail {
+  return {
+    id: e.id,
+    receivedAt: e.receivedAt,
+    readAt: e.readAt,
+    ...(e.answeredReply != null ? { answeredReply: e.answeredReply } : {}),
+    ...(e.deleted ? { deleted: true } : {}),
+    sentAt: e.sentAt,
+    ...(e.sentApprox === true ? { sentApprox: true } : {}),
+    ...(e.variant !== undefined ? { variant: e.variant } : {}),
+    ...(e.vars !== undefined ? { vars: { ...e.vars } } : {}),
+    ...(e.answeredOn !== undefined ? { answeredOn: e.answeredOn } : {}),
+  };
+}
 
 const lifetimeSchema = z.object({
   gold: bigNumString,
@@ -161,6 +187,18 @@ export const serializedGameStateSchema = z.object({
   lastTickAt: z.number().int(),
   // Game-start clock for the runtime score. Additive-optional; old saves default to lastTickAt.
   startedAt: z.number().int().optional(),
+  // The fictional calendar (ADR-044), in civil ms, never a real clock. Required since v16.
+  calendar: z.object({ at: z.number().int(), carry: z.number().nonnegative() }),
+  // The world's reaction (ADR-045): stage -> the fictional date it was first reached, the live play
+  // left before the next background letter, and the Sin a descent in progress left behind.
+  // Optional: omitted from the wire while nothing has been recorded.
+  world: z
+    .object({
+      stageAt: z.record(z.string(), z.number().int()).optional(),
+      mailGap: z.number().nonnegative().optional(),
+      departureSin: z.enum(SINS as readonly [Sin, ...Sin[]]).optional(),
+    })
+    .optional(),
   // Unlocked achievement ids (03 §7). Additive-optional; old saves default to []. Re-evaluated
   // against current state on the next tick, so absence never loses an already-earned unlock.
   achievements: z.array(z.string()).optional(),
@@ -183,6 +221,8 @@ export const serializedGameStateSchema = z.object({
   // Permanent story flag (05): Father Stahl's ward call answered with Imperium. Additive-optional
   // (ADR-023): absent ≡ false; omitted from the wire when false.
   flagMarenDead: z.boolean().optional(),
+  // The fictional date of that night, for its report. Optional: absent ≡ not recorded.
+  wardAt: z.number().int().optional(),
   // The once-per-playthrough empty-handed warning has played (presentation bookkeeping). Permanent;
   // carried across lifetimes. Additive-optional (ADR-023): absent ≡ false.
   emptyHandedWarned: z.boolean().optional(),
@@ -204,6 +244,16 @@ export const serializedGameStateSchema = z.object({
 
 /** The JSON-safe form of GameState. */
 export type SerializedGameState = z.infer<typeof serializedGameStateSchema>;
+
+/** The world's record, each part omitted while it holds nothing. */
+function serializeWorld(world: GameState['world']): Pick<SerializedGameState, 'world'> {
+  const parts = {
+    ...(Object.keys(world.stageAt).length > 0 ? { stageAt: { ...world.stageAt } } : {}),
+    ...(world.mailGap > 0 ? { mailGap: world.mailGap } : {}),
+    ...(world.departureSin !== undefined ? { departureSin: world.departureSin } : {}),
+  };
+  return Object.keys(parts).length > 0 ? { world: parts } : {};
+}
 
 /** Convert a runtime GameState into its JSON-safe form (BigNum -> string). */
 export function serializeGameState(state: GameState): SerializedGameState {
@@ -290,13 +340,7 @@ export function serializeGameState(state: GameState): SerializedGameState {
         : {}),
       ...(state.lifetime.inbox.length > 0
         ? {
-            inbox: state.lifetime.inbox.map((e) => ({
-              id: e.id,
-              receivedAt: e.receivedAt,
-              readAt: e.readAt,
-              ...(e.answeredReply != null ? { answeredReply: e.answeredReply } : {}),
-              ...(e.deleted ? { deleted: true } : {}),
-            })),
+            inbox: state.lifetime.inbox.map(copyInboxEntry),
           }
         : {}),
       // Email arm timers (05): omit when empty so fresh games keep a minimal wire form (ADR-023).
@@ -331,6 +375,8 @@ export function serializeGameState(state: GameState): SerializedGameState {
     rngState: state.rngState,
     lastTickAt: state.lastTickAt,
     startedAt: state.startedAt,
+    calendar: { at: state.calendar.at, carry: state.calendar.carry },
+    ...serializeWorld(state.world),
     // Omit when empty/zero so fresh and pre-achievements saves keep the prior wire form.
     ...(state.achievements.length > 0 ? { achievements: [...state.achievements] } : {}),
     ...(state.katabasisCount > 0 ? { katabasisCount: state.katabasisCount } : {}),
@@ -349,6 +395,7 @@ export function serializeGameState(state: GameState): SerializedGameState {
       ? { callsPlaced: [...state.callsPlaced] }
       : {}),
     ...(state.flagMarenDead === true ? { flagMarenDead: true } : {}),
+    ...(state.wardAt !== undefined ? { wardAt: state.wardAt } : {}),
     ...(typeof state.erinyesEfficiencyStacks === 'number' && state.erinyesEfficiencyStacks > 0
       ? { erinyesEfficiencyStacks: state.erinyesEfficiencyStacks }
       : {}),
@@ -428,13 +475,7 @@ export function deserializeGameState(s: SerializedGameState): GameState {
             ]
           : [],
       ),
-      inbox: (s.lifetime.inbox ?? []).map((e) => ({
-        id: e.id,
-        receivedAt: e.receivedAt,
-        readAt: e.readAt,
-        ...(e.answeredReply != null ? { answeredReply: e.answeredReply } : {}),
-        ...(e.deleted ? { deleted: true } : {}),
-      })),
+      inbox: (s.lifetime.inbox ?? []).map(copyInboxEntry),
       // Email arm timers (05): additive-optional (ADR-023) — absent in old saves means {}.
       emailArmedAt: { ...(s.lifetime.emailArmedAt ?? {}) },
       // Fausto-arc per-lifetime flags: conditional spread keeps them optional under EOPT.
@@ -463,6 +504,12 @@ export function deserializeGameState(s: SerializedGameState): GameState {
     lastTickAt: s.lastTickAt,
     // Old saves predating the runtime score default startedAt to lastTickAt (runtime starts now).
     startedAt: s.startedAt ?? s.lastTickAt,
+    calendar: { at: s.calendar.at, carry: s.calendar.carry },
+    world: {
+      stageAt: { ...(s.world?.stageAt ?? {}) },
+      mailGap: s.world?.mailGap ?? 0,
+      ...(s.world?.departureSin !== undefined ? { departureSin: s.world.departureSin } : {}),
+    },
     // Old saves predating achievements default to none / zero; the next tick re-evaluates.
     achievements: s.achievements ? [...s.achievements] : [],
     katabasisCount: s.katabasisCount ?? 0,
@@ -479,6 +526,7 @@ export function deserializeGameState(s: SerializedGameState): GameState {
     // Placed calls: absent ≡ empty; the Maren flag: absent ≡ false (conditional spreads, EOPT).
     ...(s.callsPlaced && s.callsPlaced.length > 0 ? { callsPlaced: [...s.callsPlaced] } : {}),
     ...(s.flagMarenDead === true ? { flagMarenDead: true } : {}),
+    ...(s.wardAt !== undefined ? { wardAt: s.wardAt } : {}),
     ...(typeof s.erinyesEfficiencyStacks === 'number' && s.erinyesEfficiencyStacks > 0
       ? { erinyesEfficiencyStacks: s.erinyesEfficiencyStacks }
       : {}),

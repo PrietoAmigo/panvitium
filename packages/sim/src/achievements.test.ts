@@ -96,7 +96,7 @@ describe('Predicates fire under the right condition', () => {
     const commanded = { ...fresh(), flagMarenDead: true };
     expect(earned(commanded).has('the_last_rite')).toBe(false);
     const s = fresh();
-    s.lifetime.inbox = [{ id: 'newsletter-ward', receivedAt: 0, readAt: null }];
+    s.lifetime.inbox = [{ id: 'newsletter-ward', receivedAt: 0, readAt: null, sentAt: 0 }];
     expect(earned(s).has('the_last_rite')).toBe(true);
   });
 

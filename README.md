@@ -97,7 +97,7 @@ becomes unbearably noisy, loosen one of those two flags rather than `strict` as 
 
 ## Status
 
-**Current test count: 1615** (sim 645 · shared 102 · api 20 · web 848). Save schema: **v15**.
+**Current test count: 1706** (sim 701 · shared 128 · api 20 · web 857). Save schema: **v16**.
 
 The game is mechanically complete and playable end-to-end. Phases 2 (infrastructure), 3 (gameplay)
 and 4 (content depth), the economy-parity pass, and the Phase 5 tracks that surfaced the sim, rebuilt
@@ -112,6 +112,10 @@ the merged pull requests; this README lists only what is still open.
 ### Design and balance decisions
 
 Each needs a design or spreadsheet decision before it becomes a coding slice.
+
+**Living-only economy.** The compulsory offerings (16.8 billion souls) exceed the living population of
+2015, and the flock is uncapped. The proposal, its measured pacing and its effect on saves are in
+`docs/07-world-and-calendar.md` §4.
 
 **Balance audit 2026-10-08.** Fourteen open findings, ranked and quantified in
 `docs/balance-audit-2026-10-08.md` (its numbers predate the 2026-10-20 Suggestion retune; its

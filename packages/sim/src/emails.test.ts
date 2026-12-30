@@ -248,7 +248,7 @@ describe('emails — a new letter closes the replies to the last', () => {
   /** A state holding these emails, delivered in order (all on one tick). */
   function withMail(...ids: string[]): GameState {
     const base = createInitialState('seed', 0);
-    const inbox = ids.map((id) => ({ id, receivedAt: 1, readAt: null }));
+    const inbox = ids.map((id) => ({ id, receivedAt: 1, readAt: null, sentAt: 0 }));
     return { ...base, lifetime: { ...base.lifetime, inbox } };
   }
 
@@ -276,7 +276,10 @@ describe('emails — a new letter closes the replies to the last', () => {
 
   it('keeps a reply sent before the new letter came', () => {
     const answered = answerEmail(withMail('gideon-1'), 'gideon-1', 0, 5);
-    const inbox = [...answered.lifetime.inbox, { id: 'gideon-2', receivedAt: 9, readAt: null }];
+    const inbox = [
+      ...answered.lifetime.inbox,
+      { id: 'gideon-2', receivedAt: 9, readAt: null, sentAt: 0 },
+    ];
     const s: GameState = { ...answered, lifetime: { ...answered.lifetime, inbox } };
     expect(emailReplyClosed(s, 'gideon-1')).toBe(true);
     expect(s.lifetime.inbox[0]!.answeredReply).toBe(0);

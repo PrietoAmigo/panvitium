@@ -1,5 +1,5 @@
 import { useEffect, useState, type ReactElement, type ReactNode } from 'react';
-import { strings } from '@panvitium/shared';
+import { civilClock, strings } from '@panvitium/shared';
 import {
   bn,
   floor,
@@ -782,6 +782,7 @@ export function PhoneDialer({
   onCall: (callId: string) => void;
 }): ReactElement {
   const dial = useGameStore((s) => s.dial);
+  const clock = useGameStore((s) => (s.state ? civilClock(s.state.calendar.at) : ''));
   const onDial = (raw: string): DialResult => {
     const outcome = dial(raw);
     if (outcome.kind === 'call') {
@@ -799,5 +800,5 @@ export function PhoneDialer({
     // boon code still only shows its copy: its effect is a hook for the outgoing-call engine.
     return { kind: outcome.kind, message: strings.phone.codes[outcome.code] ?? '' };
   };
-  return <SmartphoneDialer onClose={onClose} onDial={onDial} />;
+  return <SmartphoneDialer onClose={onClose} onDial={onDial} clock={clock} />;
 }

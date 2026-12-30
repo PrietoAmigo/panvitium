@@ -1,40 +1,23 @@
 import { useEffect, useState, type CSSProperties, type ReactElement } from 'react';
-import { strings } from '@panvitium/shared';
+import {
+  civilDateTime,
+  civilMonth,
+  civilRowDate,
+  renderMail,
+  strings,
+  type MailReply,
+} from '@panvitium/shared';
 import { emailReplyClosed, type ReceivedEmail } from '@panvitium/sim';
 import { useGameStore } from '../store/gameStore.js';
 
 const E = strings.emails;
-
-/** A preset reply the player can send. `text` is shown; `effect` is the developer-facing spec for the
- *  (currently empty) reply-effect hook in the sim — it is intentionally never rendered. */
-interface Reply {
-  text: string;
-  effect: string;
-}
-
-/** Catalog content for one email. `addr` and `replies` are optional: existing mail omits them (the
- *  reply mechanic is wired but left unauthored), and the client degrades to a plain, unanswerable
- *  message when they are absent. */
-interface EmailMeta {
-  from: string;
-  subject: string;
-  body: string;
-  addr?: string;
-  replies?: readonly Reply[];
-}
-
-const CATALOG = E.catalog as Record<string, EmailMeta | undefined>;
 
 /** The id of Fausto Cescru's fourth letter — the one that carries his curse (sim: `flagFaustoCurse`,
  *  set on its delivery, lifted when it is deleted). While the curse is in force this email glows in
  *  the inbox list, so the player can find — and break — the words holding it. */
 const CURSE_EMAIL_ID = 'fausto-4';
 
-function meta(id: string): EmailMeta {
-  return CATALOG[id] ?? { from: E.from, subject: id, body: '' };
-}
-
-// --- Derived presentation (the catalog has no avatar / snippet / date fields) ---------------------
+// --- Derived presentation (a rendered email has no avatar or snippet) ---------------------
 
 const AVATAR_BG = [
   '#5a6b8c',
@@ -78,36 +61,22 @@ function snippet(body: string): string {
   return line.length > 110 ? `${line.slice(0, 110).trimEnd()}\u2026` : line;
 }
 
-const fmtClock = new Intl.DateTimeFormat(undefined, { hour: 'numeric', minute: '2-digit' });
-const fmtWeekday = new Intl.DateTimeFormat(undefined, { weekday: 'short' });
-const fmtMonthDay = new Intl.DateTimeFormat(undefined, { month: 'short', day: 'numeric' });
-const fmtFull = new Intl.DateTimeFormat(undefined, {
-  weekday: 'short',
-  month: 'short',
-  day: 'numeric',
-  year: 'numeric',
-  hour: 'numeric',
-  minute: '2-digit',
-});
-
-/** Short list-row stamp: clock for today, weekday within the week, else month + day. */
-function fmtTime(ms: number): string {
-  const d = new Date(ms);
-  const startOfDay = (t: Date): number => new Date(t).setHours(0, 0, 0, 0);
-  const days = Math.floor((startOfDay(new Date()) - startOfDay(d)) / 86_400_000);
-  if (days <= 0) return fmtClock.format(d);
-  if (days < 7) return fmtWeekday.format(d);
-  return fmtMonthDay.format(d);
+/**
+ * An entry's date for the reading pane. Every date in the inbox is the game's own (ADR-044), fixed when
+ * the mail was sent: the real `receivedAt` is never shown. Mail from a save older than the calendar is
+ * known only to the month.
+ */
+function fullDate(entry: ReceivedEmail): string {
+  return entry.sentApprox === true ? civilMonth(entry.sentAt) : civilDateTime(entry.sentAt);
 }
 
-/**
- * Full reading-pane date. Per the email-content date rule (05), the displayed year is ALWAYS 2015 —
- * the real receipt date, re-stamped to the game's fixed year — so the inbox reads as period mail.
- */
-function fmtDate(ms: number): string {
-  const d = new Date(ms);
-  d.setFullYear(2015);
-  return fmtFull.format(d);
+/** Newest first by the world's calendar; mail of the same date keeps its order of delivery. */
+function newestFirst(inbox: readonly ReceivedEmail[]): ReceivedEmail[] {
+  return inbox
+    .map((entry, at) => ({ entry, at }))
+    .filter(({ entry }) => !entry.deleted)
+    .sort((a, b) => b.entry.sentAt - a.entry.sentAt || b.at - a.at)
+    .map(({ entry }) => entry);
 }
 
 // --- Static styles --------------------------------------------------------------------------------
@@ -266,7 +235,7 @@ export function EmailsGroup(): ReactElement {
   const [replying, setReplying] = useState(false);
 
   const inbox: ReceivedEmail[] = state ? state.lifetime.inbox : [];
-  const visible = inbox.filter((e) => !e.deleted).sort((a, b) => b.receivedAt - a.receivedAt);
+  const visible = newestFirst(inbox);
   // Fausto's curse in force — the letter carrying it glows in the list until it's deleted.
   const curseActive = state?.lifetime.flagFaustoCurse === true;
 
@@ -282,6 +251,8 @@ export function EmailsGroup(): ReactElement {
 
   if (!state) return <p className="pc-empty">{strings.opera.notYet}.</p>;
 
+  // Relative row dates compare with the game's own today, never the host's.
+  const today = state.calendar.at;
   const badge = visible.filter((e) => e.readAt === null).length;
 
   const select = (id: string): void => {
@@ -313,8 +284,8 @@ export function EmailsGroup(): ReactElement {
   );
 
   const renderOpen = (entry: ReceivedEmail): ReactElement => {
-    const m = meta(entry.id);
-    const replies = m.replies ?? [];
+    const m = renderMail(entry);
+    const replies = m.replies;
     const ansIdx = entry.answeredReply;
     const isAnswered = ansIdx != null && ansIdx >= 0 && ansIdx < replies.length;
     const canReply = replies.length > 0 && !isAnswered && !emailReplyClosed(state, entry.id);
@@ -382,10 +353,10 @@ export function EmailsGroup(): ReactElement {
               </span>
               <div style={{ flex: 1, minWidth: 0 }}>
                 <div style={{ fontSize: 14.5, fontWeight: 600, color: '#1a1620' }}>{m.from}</div>
-                {m.addr != null && <div style={{ fontSize: 12.5, color: '#8d8a92' }}>{m.addr}</div>}
+                {m.addr !== '' && <div style={{ fontSize: 12.5, color: '#8d8a92' }}>{m.addr}</div>}
               </div>
               <div style={{ fontSize: 12.5, color: '#9a979f', textAlign: 'right' }}>
-                {fmtDate(entry.receivedAt)}
+                {fullDate(entry)}
               </div>
             </div>
           </div>
@@ -488,7 +459,8 @@ export function EmailsGroup(): ReactElement {
                 }}
               >
                 <span style={{ color: '#3a8a5a' }}>{'\u21A9'}</span>
-                {E.repliedLabel} {'\u00B7'} {fmtDate(entry.receivedAt)}
+                {E.repliedLabel}
+                {entry.answeredOn !== undefined && ` \u00B7 ${civilDateTime(entry.answeredOn)}`}
               </div>
               <div
                 style={{
@@ -501,7 +473,7 @@ export function EmailsGroup(): ReactElement {
                   lineHeight: 1.5,
                 }}
               >
-                {(replies[ansIdx as number] as Reply).text}
+                {(replies[ansIdx as number] as MailReply).text}
               </div>
             </div>
           )}
@@ -580,7 +552,7 @@ export function EmailsGroup(): ReactElement {
             </div>
           ) : (
             visible.map((e) => {
-              const m = meta(e.id);
+              const m = renderMail(e);
               const unread = e.readAt === null;
               const selected = e.id === current?.id;
               const answered = e.answeredReply != null;
@@ -667,7 +639,7 @@ export function EmailsGroup(): ReactElement {
                           <span style={{ fontSize: 11, color: '#3a8a5a' }}>{'\u21A9'}</span>
                         )}
                         <span style={{ fontSize: 11.5, color: '#9a979f' }}>
-                          {fmtTime(e.receivedAt)}
+                          {civilRowDate(e.sentAt, today, e.sentApprox)}
                         </span>
                       </span>
                     </span>

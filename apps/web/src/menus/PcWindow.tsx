@@ -1,4 +1,6 @@
 import { useState, type ReactElement } from 'react';
+import { civilDateTime } from '@panvitium/shared';
+import { useGameStore } from '../store/gameStore.js';
 
 interface PcWindowProps {
   /** Render the real body for a launched program (by its display id, e.g. "Depraedatio"). */
@@ -28,6 +30,12 @@ const FULLBLEED = new Set<string>([
   'Calculator',
 ]);
 
+/** The desktop clock: the date in the game's world (ADR-044), which a descent moves on by months. */
+function DesktopClock(): ReactElement | null {
+  const now = useGameStore((s) => (s.state ? civilDateTime(s.state.calendar.at) : null));
+  return now === null ? null : <span className="pc-clock">{now}</span>;
+}
+
 // The Studio desk PC — an Ubuntu-style file manager whose "files" are ritual programs. Full-screen
 // shell (does not use PanelShell). The chrome is the design; each launched program's body is the real
 // system component, supplied by `renderProgram`.
@@ -53,9 +61,12 @@ export function PcWindow({ renderProgram, onClose, badges }: PcWindowProps): Rea
                 </span>
                 <span className="pc-location">opera</span>
               </div>
-              <button type="button" className="pc-winbtn" onClick={onClose} aria-label="Close">
-                {'\u00D7'}
-              </button>
+              <div className="pc-tb-right">
+                <DesktopClock />
+                <button type="button" className="pc-winbtn" onClick={onClose} aria-label="Close">
+                  {'\u00D7'}
+                </button>
+              </div>
             </div>
             <div className="pc-body">
               <aside className="pc-sidebar">
@@ -108,9 +119,12 @@ export function PcWindow({ renderProgram, onClose, badges }: PcWindowProps): Rea
                 </button>
                 <span className="pc-location">{running}</span>
               </div>
-              <button type="button" className="pc-winbtn" onClick={onClose} aria-label="Close">
-                {'\u00D7'}
-              </button>
+              <div className="pc-tb-right">
+                <DesktopClock />
+                <button type="button" className="pc-winbtn" onClick={onClose} aria-label="Close">
+                  {'\u00D7'}
+                </button>
+              </div>
             </div>
             <div className={'pc-app' + (FULLBLEED.has(running) ? ' pc-app--fullbleed' : '')}>
               {FULLBLEED.has(running) ? (

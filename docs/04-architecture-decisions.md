@@ -1554,10 +1554,89 @@ click.
 
 ---
 
+## ADR-044: The fictional calendar and mail fixed at delivery
+
+**Status.** Accepted [2026-12-30]. Supersedes the date rule of `05` (real date, year always 2015) and the
+real device time of the phone's status bar. Schema v15 → v16.
+
+**Context.** Every descent costs months, people write about those absences, and yet every letter was dated
+2015 on the host's own day. The inbox could not show time passing, and a late letter could contradict
+an earlier one.
+
+**Decision.**
+
+- **One persisted date** (`calendar.ts`, `GameState.calendar`): whole civil milliseconds, handled as
+  UTC fields, so no host clock, time zone or daylight saving enters it. It opens on Thursday 1 January
+  2015 at 09:00.
+- **It moves in two places.** The live tick adds one day per hour of game time (`simDelta`, so the
+  hastened pace of Desidia counts, and Astiwihad's stillness and the frozen descent do not). The commit
+  of a Katabasis adds **four calendar months**, once, clamped to the month's end. Opening the menu,
+  leaving the Ledger, the Anabasis and a reload add nothing. Closing the game adds nothing (ADR-032).
+- **Four months is kept constant.** Measured completions take 5 to 33 descents, so a game ends between
+  2016 and 2026 and the cast ages by eleven years at most. No cap, no loop.
+- **The absence is dates only.** No income, no expiry, no arm timer and no part of the runtime score
+  moves for the months below.
+- **Mail is fixed at delivery.** An inbox entry stores `sentAt` (fictional), `variant` (which copy) and
+  `vars` (numbers it quotes). `renderMail` in `packages/shared` is the only reader. `receivedAt` stays
+  real, for the delays and the reply window, and is never shown.
+- **The date is shown** in the PC's title bar, the phone's status bar and the inbox. No new screen.
+- **Migration v15 → v16 is an approximation and says so.** The date is the opening plus the completed
+  descents (surface days were never recorded, so none are claimed). Old mail is spread between the known
+  moments in delivery order, marked `sentApprox` and shown to the month only. It keeps the words it
+  was delivered with (`variant: 'v15'`, `strings.mail.archive.ts`).
+
+**Consequences.**
+
+- A save made before this opens on a plausible date with its history intact and unread marks unmoved.
+- No RNG draw is added (ADR-011).
+- Editing a copy in the catalog still changes delivered mail that names it. A rewrite must add a new
+  key or archive the old text, as this one did.
+
+---
+
+## ADR-045: World stages and correspondence; souls come only from the living
+
+**Status.** Accepted [2026-12-30].
+
+**Context.** The world was meant to notice the player, but its twelve newsletters all arrive early and
+nothing carried the second half of a game. The design also needed its soul accounting stated, because
+the lore bible still listed "the not-yet-settled dead" among those who can be claimed.
+
+**Decision.**
+
+- **The measure is reach**, `totalSoulsObtained`: monotonic, raised only by `mintSouls`, lowered by nothing.
+  It is a proxy for living people lost and is never shown to the player as a toll.
+- **Six stages** (`world.ts`): local 0, regional 10⁴, national 10⁵, international 10⁶, worldwide 10⁷,
+  civilizational 10⁹. The three middle marks are a decade lower than first proposed: at the proposed
+  ones a measured game passed from national to civilizational in half an hour to two hours.
+- **Background letters are a table and one rule** (`bulletins.ts`): the current stage's lead, else the letter
+  whose span closes soonest, else table order. One at a time; 6 minutes of live play after a lead or a
+  newsletter, 12 after any other; at most two dated inside an absence. A skipped stage is never
+  reported late: the next lead is sent in a condensed copy that looks back. Story mail is independent.
+- **The prominent Sin** colours the national inquiry and the remedy that fails: the highest level; of
+  two tied, the larger Devotion, then the order of the Sins; three or more tied, or none, is neutral.
+  During an absence it is the one that led at departure.
+- **There is no harvest of the already deceased.** One living, corrupted person gives one soul, in the
+  transaction that removes them. Reports, spending, binding, loading and migrating give none, and
+  neither do Reuben Marsh, Maren Holt or Father Stahl.
+- **The balance is not changed here.** The permanent offerings a finished game needs exceed the number
+  of people alive (`07`, "The living population"). That is recorded with a proposal, not patched.
+
+**Consequences.**
+
+- The national and world story runs on any build, with no Devotion at all.
+- A save from before the tally existed starts from its unspent souls, a lower bound, so its world may
+  stand a stage behind.
+- Selection uses no randomness.
+
+---
+
 ## Open items not yet decided
 
 These are deliberate non-decisions, dated for revisit.
 
+- **Living-only economy** [2026-12-30]: the compulsory offerings (16,796,160,000 souls) exceed the living
+  population of 2015. Proposal and measurements in `07-world-and-calendar.md`; needs a sheet decision.
 - **Visual / art direction recipe constants** [2026-05-14; updated 2026-05-22] — direction and pipeline now resolved by ADR-021. Still open: the exact recipe constants (Pixelize block size, Indexed palette size, grade curve), animation count per layer, and whether UI / grimoire-page surfaces take the same block size as the rooms or a finer one. Will firm up as the first room is built.
 - **Audio direction** [2026-05-14] — see ADR-014. The slot is reserved; the content is open.
 - **Account-recovery flow** [2026-05-14] — see ADR-009. Magic-link auth leaves users locked out if their email is lost; resolve before launching accounts publicly.

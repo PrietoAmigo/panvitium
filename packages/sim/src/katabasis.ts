@@ -38,8 +38,11 @@ import {
   REMAINING_REPROBATE_PER_TRISTITIA_LEVEL,
 } from './constants.js';
 import { autoRecruitAcolytes } from './acolytes.js';
+import { deliverAbsenceMail } from './bulletins.js';
+import { calendarAfterDescent } from './calendar.js';
 import { devotionForLevel, sinLevel } from './progression.js';
 import { makeRng } from './rng.js';
+import { prominentSin } from './world.js';
 import { type GameState, type LifetimeState, type Sin, type SigilId } from './state.js';
 
 const clamp01 = (n: number): number => (n < 0 ? 0 : n > 1 ? 1 : n);
@@ -205,8 +208,11 @@ export function enterKatabasis(state: GameState): GameState {
     remainingSeconds: null,
   }));
   const { safeItem: _safe, ...rest } = liquidated.lifetime;
+  // The news of the absence is judged on the world as it was left, before anything is offered.
+  const departureSin = state.inKatabasis === true ? state.world.departureSin : prominentSin(state);
   return {
     ...liquidated,
+    ...(departureSin != null ? { world: { ...liquidated.world, departureSin } } : {}),
     inKatabasis: true, // freeze the lifetime in `tick` until commit
     desidiaActive: false, // a torn-down lifetime cannot be accelerated (ADR-033); desidia persists
     lifetime: {
@@ -346,12 +352,22 @@ export function commitKatabasis(
     // new apex kind can be invoked next lifetime.
   };
 
+  // The months below (ADR-044): this is the one place a descent moves the calendar. The letters of
+  // the absence are dated within it, from the state as it stood at departure.
+  const calendar = calendarAfterDescent(state.calendar);
+  const { departureSin: _departed, ...world } = state.world;
+  const returned = deliverAbsenceMail(
+    { ...state, lifetime, calendar, world },
+    state,
+    calendar.at,
+    now,
+  );
+
   return {
     // The new lifetime opens with its retinue already at the Ira cap, not a tick later, so the Altar
     // Room the player rises into shows the acolytes it will have.
     state: autoRecruitAcolytes({
-      ...state,
-      lifetime,
+      ...returned,
       inKatabasis: false, // descent complete — the new lifetime ticks again
       rngState: rng.state,
       lastTickAt: now,

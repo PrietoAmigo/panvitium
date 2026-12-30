@@ -41,6 +41,8 @@ import { removeReprobates } from './population.js';
 import { makeRng } from './rng.js';
 import { type ActionTimer, type GameState, totalReprobates } from './state.js';
 import { evaluateAchievements } from './achievements.js';
+import { advanceCalendar } from './calendar.js';
+import { recordWorldStages } from './world.js';
 import { deliverEmails } from './emails.js';
 
 /** The result of advancing the game: the new state, outcome events, and transient notices. */
@@ -517,8 +519,15 @@ export function tick(state: GameState, deltaSeconds: number): TickResult {
       : {}),
     lastTickAt: state.lastTickAt + Math.round(deltaSeconds * 1000),
     rngState: rng.state,
+    // The world's own date (ADR-044) runs on the surface time simulated, Desidia's haste included,
+    // and stands still whenever the simulation does (the descent, Astiwihad, offline).
+    calendar: advanceCalendar(state.calendar, simDelta),
+    // The spacing of the background letters is counted in live play, not in the world's days.
+    ...(state.world.mailGap > 0
+      ? { world: { ...state.world, mailGap: Math.max(0, state.world.mailGap - deltaSeconds) } }
+      : {}),
   };
-  const ach = evaluateAchievements(finalState);
+  const ach = evaluateAchievements(recordWorldStages(finalState));
 
   // 7. Impact-feedback mail (5.2 / content 05). Arm and deliver any newly-triggered emails against
   //    the fully-advanced state — last, like achievements, so one big delta also catches up

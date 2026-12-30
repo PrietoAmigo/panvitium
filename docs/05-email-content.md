@@ -4,9 +4,17 @@ This document captures the content and triggers for the email system. Each recor
 name, the sender email, the date, the subject, the body, the available answers (with their effects,
 where applicable) and the trigger.
 
-**Date rule.** Every email's displayed date is the real date on which it is received, with the year
-always rendered as 2015. In each record the date is written as a token, `{received date · year →
-2015}`, to be resolved at runtime.
+**Date rule** (ADR-044; supersedes "the real date with the year always rendered as 2015"). Every date
+in the inbox is the date of the game's own calendar on which the message was sent, fixed at delivery:
+`{sent date}` in the records below. The calendar opens on 1 January 2015, runs one day per hour of
+play and moves on four months at each completed descent. The real delivery time stays in the save for
+the timers and is never shown. See `07-world-and-calendar.md`.
+
+**Copy rule** (ADR-044, ADR-045). A message may exist in several copies. The copy, and any number it
+quotes, is chosen when it is delivered and stored with the inbox entry, so an old letter never
+changes. The active text is the strings catalog: `packages/shared/src/strings.ts` for the people of
+the story, `strings.mail.ts` for the newsletters and world correspondence. What was delivered before the
+rewrite keeps its old words from `strings.mail.archive.ts`.
 
 **Spacing rule (per sender).** Body whitespace characterises the writer, so the inbox reads like real
 mail. The reading pane renders bodies with `white-space: pre-wrap`, so in the strings catalog a blank
@@ -76,7 +84,7 @@ additive-optional pattern.
 
 ### Gideon Reyes #1
 - **From:** Gideon Reyes, `g.reyes@reyes-stewardship.com`
-- **Date:** {received date · year → 2015}
+- **Date:** {sent date}
 - **Subject:** Welcome home, and a frank word about the float
 - **Body:**
   > Welcome back. I will be blunt, because you pay me to be: while you were away the cash ran
@@ -93,7 +101,7 @@ additive-optional pattern.
 
 ### Gideon Reyes #2
 - **From:** Gideon Reyes, `g.reyes@reyes-stewardship.com`
-- **Date:** {received date · year → 2015}
+- **Date:** {sent date}
 - **Subject:** A delicate matter about the house
 - **Body:**
   > A delicate one. I have had word, more than once now, that the household helps itself while you
@@ -109,7 +117,7 @@ additive-optional pattern.
 
 ### Gideon Reyes #3
 - **From:** Gideon Reyes, `g.reyes@reyes-stewardship.com`
-- **Date:** {received date · year → 2015}
+- **Date:** {sent date}
 - **Subject:** Whoever it is, don't let them poach you
 - **Body:**
   > I have to say it: your last few calls have been inspired. The timing on the new ventures, the way
@@ -124,7 +132,7 @@ additive-optional pattern.
 
 ### Gideon Reyes #4
 - **From:** Gideon Reyes, `g.reyes@reyes-stewardship.com`
-- **Date:** {received date · year → 2015}
+- **Date:** {sent date}
 - **Subject:** I have stopped asking questions
 - **Body:**
   > I do not know what you did, and I have decided not to ask. Everything, and I mean everything, is
@@ -140,171 +148,67 @@ additive-optional pattern.
 
 ---
 
-## The world / commerce emails
+## The world: newsletters
 
-Twelve subscribed newsletters and reactive messages that surface the player's impact on the world,
-mixed with mundane noise and a few that have nothing to do with the player, for variety. Each fires
-**randomly, at most once per run (lifetime)**. Where an eligibility gate is noted, the email only
-enters the random pool once that condition holds, so it lands as a consequence of what the player has
-built. None carry mechanical effects unless stated.
+Fifteen once-only newsletters: the original twelve, rewritten, and one each for the three Sins that had
+none. Each fires at a deterministic moment 1 to 10 minutes after it first becomes eligible, at most once
+per game, and none has a mechanical effect or a reply. Its copy is chosen by the world's stage at that
+moment (L local, R regional, N national, I international, W worldwide, C civilizational; thresholds
+in `07-world-and-calendar.md`), so a first issue that arrives late is a late issue. Full text:
+`packages/shared/src/strings.mail.ts`. A dated sample of both a slow and a fast game:
+`review/mail-sample.md`.
 
-### Newsletter #1: Markets (impact)
-- **From:** Cinder & Vale Research, `brief@cindervale-research.com`
-- **Date:** {received date · year → 2015}
-- **Subject:** The quiet money is in vice
-- **Body:**
-  > Weekly note. The sin trades lead the tape again: gaming, lending, and private leisure outpacing
-  > the broad market for a fifth straight week, with a cluster of privately held operators rumoured
-  > to be behind the move. Analysts cannot name the buyers; the flows are off exchange and patient.
-  > Our read: where appetite is the product, the cycle never turns. Positioned accordingly.
-- **Answers:** none.
-- **Trigger:** random, once per run; eligible once you own at least one Avaritia (Mammon) business of
-  tier 3 or higher.
+| Id | Sender | Eligible | Copies (first stage) |
+|---|---|---|---|
+| `newsletter-local` | The Riverside Almanac | always | ordinary, strained (R), crisis (I) |
+| `newsletter-broker` | Aldous Pike, Acquisitions | always | ordinary, crisis (N) |
+| `newsletter-charity` | Brightwater Children's Fund | always | ordinary (Oct to Mar), ordinary-warm (Apr to Sep), crisis (N) |
+| `newsletter-wealth` | Meridian Private | always | ordinary, strained (N), crisis (W) |
+| `newsletter-seismic` | Regional Micro Seismic Watch | always | ordinary, corroborated (I) |
+| `newsletter-markets` | Cinder & Vale Research | Depraedatio Relationship Tier II | ordinary, strained (N), crisis (W) |
+| `newsletter-class-action` | Hollis, Renner & Pratt LLP | Gula I | ordinary, strained (N), crisis (W) |
+| `newsletter-health` | County Health Dispatch | Acedia I | ordinary, strained (R), crisis (I) |
+| `newsletter-attention` | Loop Weekly | Acedia II | ordinary, crisis (N) |
+| `newsletter-outrage` | PARSE Daily | Vanagloria I | ordinary, crisis (N) |
+| `newsletter-crime` | The Aldermoor Courier | Ira I | ordinary, strained (R), crisis (I) |
+| `newsletter-discipline` | ASCEND | Superbia I | ordinary, crisis (N) |
+| `newsletter-luxuria` | Linden House Family Counselling | Luxuria I | ordinary, crisis (N) |
+| `newsletter-avaritia` | Tallow Street Advice Centre | Avaritia I | ordinary, crisis (N) |
+| `newsletter-tristitia` | Canal Side Allotment Society | Tristitia I | ordinary, crisis (N) |
 
-### Newsletter #2: Class action (impact)
-- **From:** Hollis, Renner & Pratt LLP, `claims@hrp-massaction.com`
-- **Date:** {received date · year → 2015}
-- **Subject:** Were you or a loved one harmed? You may be entitled to compensation
-- **Body:**
-  > Legal notice. Our firm is investigating a major processed and fast food operator for knowingly
-  > engineering its products to be over consumed, and for the downstream harm to its customers'
-  > health. If you or someone you know suffered as a result, you may qualify to join a class action.
-  > No fee unless we recover. Time limits apply.
-- **Answers:** none.
-- **Trigger:** random, once per run; eligible once you own at least one Gula (Beelzebub) business of
-  tier 3 or higher.
+*Author note on the seismic watch: it brushes the truth (two epicentres for the two descenders) and
+never confirms it. "Tremor", "epicentre" and "Richter" are ordinary seismology terms; no banned soul
+vocabulary is used.*
 
-### Newsletter #3: Public health bulletin (impact, news framing)
-- **From:** County Health Dispatch, `dispatch@countyhealth.org`
-- **Date:** {received date · year → 2015}
-- **Subject:** Overdose deaths climb for the eleventh straight quarter
-- **Body:**
-  > Public bulletin. The county coroner reports another record quarter for fatal overdoses,
-  > concentrated in prescription sedatives and pain medication. Officials note that a small number of
-  > high volume clinics and pharmacies sit far outside the normal range, but name no parties pending
-  > review. Families are urged to secure medication and to seek help. Resources are listed below.
-- **Answers:** none.
-- **Trigger:** random, once per run; eligible once you own at least one Acedia (Belphegor) business
-  of tier 2 or higher.
+## The world: correspondence
 
-### Newsletter #4: Local weekly (mundane variety)
-- **From:** The Riverside Almanac, `editor@riverside-almanac.com`
-- **Date:** {received date · year → 2015}
-- **Subject:** Fair results, a record squash, and a note on the footbridge
-- **Body:**
-  > This week: congratulations to the Pelham family, whose squash took first at the county fair at a
-  > frankly alarming forty one pounds. The relay team placed third at regionals; well run, all. The
-  > footbridge by the mill is closed for repair through the month, so plan the long way round. Lost:
-  > a grey terrier answering to Biscuit, last seen near the canal. Be kind to one another.
-- **Answers:** none.
-- **Trigger:** random, once per run.
+Twenty-one bulletins that carry the world's reaction, from the county to everywhere and back (ADR-045).
+They need no Sin, reply, call or opened mail. One is sent at a time and only while it is still news
+(its span of stages); the rule of choice and the gaps are in `07-world-and-calendar.md`.
 
-### Newsletter #5: Broker (commerce opening)
-- **From:** Aldous Pike, Acquisitions, `apike@pike-acquisitions.com`
-- **Date:** {received date · year → 2015}
-- **Subject:** Off market, discreet, yours first
-- **Body:**
-  > A mutual acquaintance suggested you appreciate opportunity that others find distasteful. A
-  > private nightlife and adult entertainment group one county over is quietly distressed; the family
-  > wants out fast and clean, no press. The figures are better than they have any right to be, for a
-  > buyer who is not squeamish about the trade. I show this to three people. You are the first. Say
-  > the word.
-- **Answers:** none.
-- **Trigger:** random, once per run.
-- *Author note: designed as a corruption opening the player recognises. No mechanical effect wired
-  yet; a future hook could surface a discounted business or an Emptio listing on engagement.*
-
-### Newsletter #6: Culture / outrage digest (impact)
-- **From:** PARSE Daily, `team@parsedaily.com`
-- **Date:** {received date · year → 2015}
-- **Subject:** The internet has decided. Again.
-- **Body:**
-  > Today's cycle: a daytime personality's old footage resurfaced, the pile on hit critical mass by
-  > lunch, three sponsors fled by dinner, and a tearful apology video is already past four million
-  > views. By tomorrow no one will remember the cause, only the appetite for the next one. The
-  > outrage machine is the only thing in this country that never sleeps, and business has never been
-  > better for the people who feed it.
-- **Answers:** none.
-- **Trigger:** random, once per run; eligible once you own at least one Vanagloria (Rosier) business
-  of tier 2 or higher.
-
-### Newsletter #7: Charity appeal (mundane variety)
-- **From:** Brightwater Children's Fund, `give@brightwaterfund.org`
-- **Date:** {received date · year → 2015}
-- **Subject:** A warm coat is a small thing. To a child it is everything.
-- **Body:**
-  > Winter is coming early this year, and our coat drive is short by two hundred. For the price of a
-  > coffee you can keep a child warm on the walk to school. We are a small fund, and every gift
-  > reaches a child in the county directly. Thank you for caring. However you can help, it matters.
-- **Answers:** none.
-- **Trigger:** random, once per run.
-
-### Newsletter #8: Wealth letter (commerce opening)
-- **From:** Meridian Private, The Quiet Letter, `letter@meridian-private.com`
-- **Date:** {received date · year → 2015}
-- **Subject:** For clients who prefer not to be seen
-- **Body:**
-  > This month: why visible wealth is a liability, and how our clients structure theirs to be neither
-  > here nor there. We do not advertise, we do not appear in rankings, and our best clients like it
-  > that way. If your affairs have grown complicated enough to need this letter, you already know who
-  > to call. Discretion is the only product worth paying for.
-- **Answers:** none.
-- **Trigger:** random, once per run.
-- *Author note: a quieter bait than #5; corruption as commerce, no mechanical effect wired.*
-
-### Newsletter #9: Regional crime wire (impact)
-- **From:** The Aldermoor Courier, Morning Wire, `wire@aldermoor-courier.com`
-- **Date:** {received date · year → 2015}
-- **Subject:** Violent incidents up sharply; a quiet boom in the trade behind them
-- **Body:**
-  > Morning wire. Reported assaults and weapons seizures are up across the county for the third month
-  > running, and a regional fight promotion is under scrutiny after a death in the cage. Off the
-  > record, two distributors are doing the best business of their careers and saying nothing about
-  > it. Our editorial asks the question no one wants asked: who profits when a place turns mean?
-- **Answers:** none.
-- **Trigger:** random, once per run; eligible once you own at least one Ira (Satan) business of tier
-  2 or higher.
-
-### Newsletter #10: Attention culture (impact)
-- **From:** Loop Weekly, `hello@loopweekly.com`
-- **Date:** {received date · year → 2015}
-- **Subject:** We cannot put it down (and neither can you)
-- **Body:**
-  > The numbers are in and they are obscene: average daily watch time crossed five hours this
-  > quarter, a new record, with one platform quietly capturing most of the gain. Designers call it
-  > engagement. Everyone else calls it not being able to stop. Whatever you call it, a great many
-  > people did very little else this week, and someone made a fortune from exactly that.
-- **Answers:** none.
-- **Trigger:** random, once per run; eligible once you own at least one Acedia (Belphegor) business
-  of tier 3 or higher.
-
-### Newsletter #11: Discipline letter (impact)
-- **From:** ASCEND, the discipline letter, `coach@ascend-letter.com`
-- **Date:** {received date · year → 2015}
-- **Subject:** Comfort is the enemy. Day 47.
-- **Body:**
-  > Most men are asleep at the wheel of their own lives. Not you, because you opened this. The
-  > clinics are full of men finally optimising, the schools are full of men finally grinding, and the
-  > ones who laugh at us are the ones we left behind. Pain is just weakness leaving. Reply ASCEND to
-  > lock in next quarter at the founder rate.
-- **Answers:** none.
-- **Trigger:** random, once per run; eligible once you own at least one Superbia (Lucifer) business
-  of tier 2 or higher.
-
-### Newsletter #12: Seismic watch (eerie variety, not about the player)
-- **From:** Regional Micro Seismic Watch, `bulletin@geomonitor-network.org`
-- **Date:** {received date · year → 2015}
-- **Subject:** Tremor swarm with no mapped fault, and a second cluster abroad
-- **Body:**
-  > Volunteer bulletin. Our sensors logged a small swarm of micro tremors under the county this
-  > month, none above 2.1 on the Richter scale, all from a point with no fault on any map we hold.
-  > Odder still, a colleague in Spain reports a near identical swarm under no fault either, the two
-  > clusters keeping a strange sort of time with one another. Probably instrument error at both ends.
-  > Probably. We will keep watching.
-- **Answers:** none.
-- **Trigger:** random, once per run.
-- *Author note: brushes the truth (two epicentres for the two descenders) and never confirms it. No
-  banned soul vocabulary used; "tremor", "epicentre" and "Richter" are ordinary seismology terms.*
+| Id | Sender | Span | Also needs | Copies |
+|---|---|---|---|---|
+| `gideon-office` | Gideon Reyes | L to N | 3 days after Gideon #1; at home | ordinary |
+| `gideon-daniel` | Gideon Reyes | L to C | 3 years after `gideon-office`; at home | ordinary, crisis (N) |
+| `almanac-fair` | The Riverside Almanac | L to I | `newsletter-local`; a fair since 2015, or N | ordinary, crisis (N) |
+| `regional-staffing` | Three Counties Health Partnership | R, **lead** | | ordinary |
+| `gideon-insurer` | Gideon Reyes | R to N | at home | ordinary |
+| `national-returns` | Office of National Returns | N, **lead** | | ordinary |
+| `national-inquiry` | Joint Inquiry | N to I | | one per prominent Sin, balanced |
+| `national-intervention` | National Contingencies Office | N to W | 21 days of N | appetite, stillness, violence, balanced |
+| `parish-pantry` | Sacred Heart Pantry | N to W | | ordinary, crisis (I) |
+| `intl-registry` | Kitahama Laboratory, Osaka | I, **lead** | | ordinary, condensed |
+| `intl-shipping` | Cape Freight Conference, Durban | I to W | | ordinary |
+| `intl-hospital` | Dr. Lucía Arriagada, Valparaíso | I to W | | ordinary |
+| `national-correction` | Office of National Returns | I to W | 14 days since N | ordinary |
+| `seismic-followup` | Regional Micro Seismic Watch | I to C | 14 days after an ordinary `newsletter-seismic` | ordinary |
+| `almanac-bridge` | The Riverside Almanac | I to C | `newsletter-local` | ordinary |
+| `gideon-renewal` | Gideon Reyes | I to C | at home | ordinary |
+| `world-settlement` | The Clearing Union, Rotterdam | W, **lead** | | ordinary, condensed |
+| `world-rationing` | Office of Supply | W to C | | ordinary |
+| `civil-registry` | Office of National Returns | C, **lead** | | ordinary, condensed |
+| `civil-post` | National Post and Telephones | C | | ordinary |
+| `almanac-last` | The Riverside Almanac | C | `newsletter-local` | ordinary; closes the Almanac |
 
 ---
 
@@ -312,7 +216,7 @@ built. None carry mechanical effects unless stated.
 
 ### Father Tom Brennan #1
 - **From:** Fr. Tom Brennan, `frtom@sacredheart-parish.org`
-- **Date:** {received date · year → 2015}
+- **Date:** {sent date}
 - **Subject:** It has been an age, my friend
 - **Body:**
   > My friend, it has been an age. I notice these things, you know: an empty pew where a familiar
@@ -329,7 +233,7 @@ built. None carry mechanical effects unless stated.
 
 ### Parish Newsletter #1
 - **From:** Sacred Heart Parish, `bulletin@sacredheart-parish.org`
-- **Date:** {received date · year → 2015}
+- **Date:** {sent date}
 - **Subject:** Weekly bulletin: hard months, and a little grace
 - **Body:**
   > Sacred Heart Parish, weekly bulletin. It would be untrue to say these have been easy months.
@@ -343,7 +247,7 @@ built. None carry mechanical effects unless stated.
 
 ### Father Tom Brennan #2
 - **From:** Fr. Tom Brennan, `frtom@sacredheart-parish.org`
-- **Date:** {received date · year → 2015}
+- **Date:** {sent date}
 - **Subject:** Bless you, and pay the whispers no mind
 - **Body:**
   > Bless you, truly. The gift came through and it has already done real good: the boiler in the old
@@ -365,7 +269,7 @@ built. None carry mechanical effects unless stated.
 
 ### Bishop Adelard Crane #3
 - **From:** Bishop Adelard Crane, `a.crane@aldermoor-diocese.org`
-- **Date:** {received date · year → 2015}
+- **Date:** {sent date}
 - **Subject:** A courtesy, and a line money does not move
 - **Body:**
   > We have not met, and I will keep this brief and plain, as my office requires. Your contributions
@@ -381,7 +285,7 @@ built. None carry mechanical effects unless stated.
 
 ### Father Emil Stahl #4
 - **From:** Fr. Emil Stahl, `e.stahl@aldermoor-diocese.org`
-- **Date:** {received date · year → 2015}
+- **Date:** {sent date}
 - **Subject:** This is not an inquiry
 - **Body:**
   > You do not know me. I have known you for some time. I will not insult either of us by pretending
@@ -397,7 +301,7 @@ built. None carry mechanical effects unless stated.
 
 ### Parish Newsletter #2
 - **From:** Sacred Heart Parish, `bulletin@sacredheart-parish.org`
-- **Date:** {received date · year → 2015}
+- **Date:** {sent date}
 - **Subject:** Weekly bulletin: be the rock the storm breaks against
 - **Body:**
   > Sacred Heart Parish, weekly bulletin. There is no soft way to say it: the world outside these
@@ -411,7 +315,7 @@ built. None carry mechanical effects unless stated.
 
 ### Father Emil Stahl #5
 - **From:** Fr. Emil Stahl, `e.stahl@aldermoor-diocese.org`
-- **Date:** {received date · year → 2015}
+- **Date:** {sent date}
 - **Subject:** I have stood in the street and watched it
 - **Body:**
   > God forgive me, I did not want to believe it of any living soul, and now I have stood in the
@@ -428,7 +332,7 @@ built. None carry mechanical effects unless stated.
 
 ### Parish Newsletter #3
 - **From:** Sacred Heart Parish, `bulletin@sacredheart-parish.org`
-- **Date:** {received date · year → 2015}
+- **Date:** {sent date}
 - **Subject:** Weekly bulletin: what are we for, if not this
 - **Body:**
   > Sacred Heart Parish, weekly bulletin. We have lost more of our own this year, good people who
@@ -443,12 +347,12 @@ built. None carry mechanical effects unless stated.
 
 ### Father Anselm Greaves #1
 - **From:** Fr. Anselm Greaves, `rectory@stdymphna-parish.org`
-- **Date:** {received date · year → 2015}
+- **Date:** {sent date}
 - **Subject:** Ashby file
 - **Body:**
   > Below I copy-paste the same email I have sent multiple times.
   >
-  > Twenty years ago this autumn a family called Ashby brought their daughter to St. Dymphna's.
+  > In the autumn of 1995 a family called Ashby brought their daughter to St. Dymphna's.
   > Clare was seventeen. The doctors had done everything doctors do and had nothing left to try, and
   > in the end the bishop gave his leave for the Rite. I was pastor then. Emil Stahl was my curate,
   > not a year ordained and so certain of God that I let him lead. I knelt at his side and held the
@@ -474,21 +378,13 @@ built. None carry mechanical effects unless stated.
 
 ### The Riverside Almanac: the ward
 - **From:** The Riverside Almanac, `editor@riverside-almanac.com`
-- **Date:** {received date · year → 2015}
-- **Subject:** A terrible night on the hospital ward
-- **Body:**
-  > We do not print news like this, and we wish we did not have to now.
-  >
-  > Late last night, on the palliative ward of the county hospital, a nurse was found strangled by
-  > a priest who had come to sit with a dying man. He then opened his own throat with a scalpel from
-  > the dressing trolley. A patient too weak to leave her bed saw all of it.
-  >
-  > Police say there was no quarrel between them that anyone knows of.
-  >
-  > The nurse was very active in the community and known for helping people in need. There will be
-  > a vigil at Sacred Heart on Sunday.
-  >
-  > Be kind to one another.
+- **Date:** {sent date}
+- **Copies** (`newsletter-ward` in `strings.mail.ts`): *ordinary*; *delayed*, when more than three
+  fictional days have passed since the night (a descent straight after the call); *notice*, a single
+  sheet, when the Almanac has already sent its last number. Each has its own subject.
+- **Body:** the editor reports the date of the night itself (`{ward|when}`, frozen from `wardAt`), the
+  strangled nurse, the priest who had come to sit with a dying man, the scalpel, the one witness, and
+  what the parish did afterwards. Neither is named and no cause is offered.
 - **Answers:** none.
 - **Trigger:** 2 minutes after `flagMarenDead = 1` (Father Stahl's call answered with [IMPERIUM]).
 - **Effect:** its arrival earns the achievement "The Last Rite". No soul is minted for either
@@ -504,7 +400,7 @@ built. None carry mechanical effects unless stated.
 
 ### Fausto Cescru #1
 - **From:** Fausto Cescru, `fausto.cescru@cescru.es`
-- **Date:** {received date · year → 2015}
+- **Date:** {sent date}
 - **Subject:** I have decided to notice you
 - **Body:**
   > I do not write to strangers, and you will understand that this letter is itself a thing very few
@@ -526,7 +422,7 @@ built. None carry mechanical effects unless stated.
 
 ### Fausto Cescru #2
 - **From:** Fausto Cescru, `fausto.cescru@cescru.es`
-- **Date:** {received date · year → 2015}
+- **Date:** {sent date}
 - **Subject:** I will make something of you
 - **Body:**
   > I am impressed, and you should grasp how rarely I permit myself the word. What you have built, and
@@ -544,7 +440,7 @@ built. None carry mechanical effects unless stated.
 
 ### Fausto Cescru #3
 - **From:** Fausto Cescru, `fausto.cescru@cescru.es`
-- **Date:** {received date · year → 2015}
+- **Date:** {sent date}
 - **Subject:** You will tell me how you do it
 - **Body:**
   > Since you will not take what I held out to you, you will hand me something in its place instead. I
@@ -561,7 +457,7 @@ built. None carry mechanical effects unless stated.
 
 ### Fausto Cescru #4
 - **From:** Fausto Cescru, `fausto.cescru@cescru.es`
-- **Date:** {received date · year → 2015}
+- **Date:** {sent date}
 - **Subject:** Take this with you
 - **Body:**
   > Enough. I have spent upon you a courtesy that your blood was never owed, and you have answered it
@@ -587,7 +483,7 @@ built. None carry mechanical effects unless stated.
 
 ### Fausto Cescru #5
 - **From:** Fausto Cescru, `fausto.cescru@cescru.es`
-- **Date:** {received date · year → 2015}
+- **Date:** {sent date}
 - **Subject:** Little pig
 - **Body:**
   > Then I'll huff, and I'll puff...
@@ -604,7 +500,7 @@ built. None carry mechanical effects unless stated.
 
 ### Reuben Marsh #1
 - **From:** Reuben Marsh, `reubenmarsh.mason@gmail.com`
-- **Date:** {received date · year → 2015}
+- **Date:** {sent date}
 - **Subject:** about your bottom room what i built
 - **Body:**
   > Know what, I done your bottom room, the one with the black shiny floor and them white posts. All
@@ -623,7 +519,7 @@ built. None carry mechanical effects unless stated.
 
 ### Reuben Marsh #2
 - **From:** Reuben Marsh, `reubenmarsh.mason@gmail.com`
-- **Date:** {received date · year → 2015}
+- **Date:** {sent date}
 - **Subject:** i touched it and im sorry i had to tell someone
 - **Body:**
   > Ok, I'll just say it, I put me bare hand flat on the stone to feel the cut of them carvings. Before
@@ -645,7 +541,7 @@ built. None carry mechanical effects unless stated.
 
 ### Reuben Marsh #3
 - **From:** Reuben Marsh, `reubenmarsh.mason@gmail.com`
-- **Date:** {received date · year → 2015}
+- **Date:** {sent date}
 - **Subject:** theres others, i been mapping it
 - **Body:**
   > I been at this with pins and a big map and I'm not mad, whatever you lot think. There's others
@@ -668,7 +564,7 @@ built. None carry mechanical effects unless stated.
 
 ### Reuben Marsh #4
 - **From:** Reuben Marsh, `reubenmarsh.mason@gmail.com`
-- **Date:** {received date · year → 2015}
+- **Date:** {sent date}
 - **Subject:** i cant carry your room anymore
 - **Body:**
   > When I shut me eyes I'm down in your bottom room, on the down side of the stone, going under with
