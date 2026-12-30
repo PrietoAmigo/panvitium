@@ -5528,19 +5528,6 @@ body {
   background: radial-gradient(130% 90% at 50% 38%, transparent 52%, rgba(5, 4, 3, 0.5) 100%);
 }
 
-.callin-kicker {
-  position: absolute;
-  left: 26px;
-  top: 22px;
-  z-index: 2;
-  pointer-events: none;
-  font-family: 'Fragment Mono', 'JetBrains Mono', monospace;
-  font-size: 11px;
-  letter-spacing: 0.34em;
-  text-transform: uppercase;
-  color: rgba(231, 216, 180, 0.34);
-}
-
 /* the answered overlay wrapper — fades out (opacity → 0) on entering `fading` */
 .callin-answered {
   position: absolute;

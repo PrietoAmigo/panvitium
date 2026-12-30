@@ -1325,8 +1325,7 @@ export const strings = {
     // untranslated (ADR-020). Canonical content: docs/PANVITIUM-CALLS-IN.md. `title` names the call
     // outside the call stage (the buffs HUD rings).
     callIn: {
-      // Top-left corner mark on the call stage, and the hint under a playing recording.
-      kicker: 'Panvitium · the line',
+      // The hint under a playing recording.
       skip: 'tap to skip',
       // Display names for the buff/debuff fields an effect can touch, used to GENERATE each option's
       // sub-label (see `describeCallInEffects`). Stored lower-case for mid-sentence use; the generator
