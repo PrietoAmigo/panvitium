@@ -1,12 +1,12 @@
-import { useCallback, useEffect, useRef, type ReactElement } from 'react';
+import { useCallback, useEffect, useRef, useState, type ReactElement } from 'react';
 import { ASSET_BASE } from '../menus/degrade.data.js';
 import { fadeVolume } from '../menus/katabasisMusic.js';
+import { loadLoop, startLoop, type LoopVoice } from './gaplessLoop.js';
 import { useMusicGain } from './musicGain.js';
 
 /**
- * The game's background music ("The Hollow Vigil"): looping HTML5 audio elements (the same
- * no-new-dependency approach as the title music and the Katabasis score, ADR-014). The main track
- * plays the whole time the player is in the world above; its drums join it in the Altar Room alone.
+ * The game's background music ("The Hollow Vigil"): two tracks looped through Web Audio, whose wrap
+ * has no gap (see `gaplessLoop.ts`; no new dependency, ADR-014). The main track plays the whole time the player is in the world above; its drums join it in the Altar Room alone.
  * App decides when that is; the title menu and the descent have music of their own.
  */
 
@@ -58,7 +58,9 @@ function runFade(
 /**
  * One looping track. `playing` fades it in from its beginning, or out to a stop; `ducked` (a call is on the
  * line) holds it at `CALL_DUCK` of its volume. The two are separate gains multiplied together, so a
- * call taken during the long fade-in still leaves a quarter of whatever the fade has reached.
+ * call taken during the long fade-in still leaves a quarter of whatever the fade has reached. The
+ * track loads on mount, beneath the title menu; if play begins first, the fade-in waits for it, so
+ * the music never bursts in partway up.
  */
 function Track({
   src,
@@ -70,8 +72,9 @@ function Track({
   volume: number;
   playing: boolean;
   ducked: boolean;
-}): ReactElement {
-  const ref = useRef<HTMLAudioElement>(null);
+}): null {
+  const [buffer, setBuffer] = useState<AudioBuffer | null>(null);
+  const voice = useRef<LoopVoice | null>(null);
   const presence = useRef(0);
   const duck = useRef(1);
 
@@ -80,8 +83,7 @@ function Track({
   const gainRef = useRef(gain);
 
   const apply = useCallback((): void => {
-    const el = ref.current;
-    if (el) el.volume = volume * presence.current * duck.current * gainRef.current;
+    voice.current?.setVolume(volume * presence.current * duck.current * gainRef.current);
   }, [volume]);
 
   useEffect(() => {
@@ -89,32 +91,43 @@ function Track({
     apply();
   }, [gain, apply]);
 
+  // Load on mount; a load that failed is tried again each time the track is next due to start or stop.
   useEffect(() => {
-    const el = ref.current;
-    return () => el?.pause();
-  }, []);
+    if (buffer) return undefined;
+    let live = true;
+    void loadLoop(src).then((b) => {
+      if (live && b) setBuffer(b);
+    });
+    return () => {
+      live = false;
+    };
+  }, [src, buffer, playing]);
+
+  useEffect(
+    () => () => {
+      voice.current?.stop();
+      voice.current = null;
+      presence.current = 0;
+    },
+    [],
+  );
 
   useEffect(() => {
-    const el = ref.current;
-    if (!el) return undefined;
     const set = (v: number): void => {
       presence.current = v;
       apply();
     };
     if (!playing) {
       return runFade(presence.current, 0, BACKGROUND_FADE_OUT_MS, set, () => {
-        el.pause();
-        el.currentTime = 0; // the next rise starts the track over
+        voice.current?.stop();
+        voice.current = null; // the next rise starts the track over
       });
     }
+    if (!buffer) return undefined;
+    voice.current ??= startLoop(buffer);
     apply();
-    try {
-      void el.play()?.catch(() => undefined);
-    } catch {
-      /* media unsupported (e.g. test env): ignore */
-    }
     return runFade(presence.current, 1, BACKGROUND_FADE_IN_MS, set);
-  }, [playing, apply]);
+  }, [playing, buffer, apply]);
 
   useEffect(
     () =>
@@ -125,7 +138,7 @@ function Track({
     [ducked, apply],
   );
 
-  return <audio ref={ref} src={src} loop preload="auto" aria-hidden="true" />;
+  return null;
 }
 
 /** The main track while `playing`, with the drums over it while the player is also `atAltar`. */

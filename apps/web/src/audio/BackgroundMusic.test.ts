@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { act, createElement } from 'react';
+import { act, createElement, type ReactElement } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
 import type { GameState } from '@panvitium/sim';
 import {
@@ -33,17 +33,34 @@ vi.mock('../ui/SyncPanel.js', () => ({ SyncPanel: () => null }));
 HTMLCanvasElement.prototype.getContext = (() =>
   null) as unknown as typeof HTMLCanvasElement.prototype.getContext;
 
-// jsdom has no real media element: track what is playing.
-const sounding = new Set<HTMLMediaElement>();
+// jsdom has no media element (the title music and the Katabasis score)...
 const media = window.HTMLMediaElement.prototype;
-media.play = function (this: HTMLMediaElement) {
-  sounding.add(this);
-  return Promise.resolve();
-};
-media.pause = function (this: HTMLMediaElement) {
-  sounding.delete(this);
-};
+media.play = () => Promise.resolve();
+media.pause = () => undefined;
 media.load = () => undefined;
+// ...and no Web Audio (the background tracks): stand in for the looper, noting each track's volume
+// while it sounds and how often it was started from its beginning.
+interface Sound {
+  volume: number;
+  playing: boolean;
+  starts: number;
+}
+const loops = vi.hoisted(() => ({
+  sounds: new Map<string, { volume: number; playing: boolean; starts: number }>(),
+  load: null as ((src: string) => Promise<unknown>) | null,
+}));
+const loadNow = (src: string): Promise<unknown> => Promise.resolve({ src });
+vi.mock('./gaplessLoop.js', () => ({
+  loadLoop: (src: string) => loops.load!(src),
+  startLoop: ({ src }: { src: string }) => {
+    const sound = { volume: 0, playing: true, starts: (loops.sounds.get(src)?.starts ?? 0) + 1 };
+    loops.sounds.set(src, sound);
+    return {
+      setVolume: (v: number) => void (sound.volume = v),
+      stop: () => void (sound.playing = false),
+    };
+  },
+}));
 
 const FULL = BACKGROUND_MUSIC_VOLUME;
 let container: HTMLDivElement;
@@ -63,7 +80,8 @@ beforeEach(() => {
       'Date',
     ],
   });
-  sounding.clear();
+  loops.sounds.clear();
+  loops.load = loadNow;
   localStorage.clear();
   useGameStore.setState({ preferences: DEFAULT_PREFERENCES });
   container = document.createElement('div');
@@ -76,22 +94,23 @@ afterEach(() => {
   vi.useRealTimers();
 });
 
-const el = (): HTMLAudioElement =>
-  container.querySelector<HTMLAudioElement>(`audio[src="${BACKGROUND_MUSIC_SRC}"]`)!;
-const drums = (): HTMLAudioElement =>
-  container.querySelector<HTMLAudioElement>(`audio[src="${ALTAR_DRUMS_SRC}"]`)!;
+const sound = (src: string): Sound =>
+  loops.sounds.get(src) ?? { volume: 0, playing: false, starts: 0 };
+const el = (): Sound => sound(BACKGROUND_MUSIC_SRC);
+const drums = (): Sound => sound(ALTAR_DRUMS_SRC);
+/** Mount and let the tracks finish loading. */
+const mount = (node: ReactElement): Promise<void> => act(async () => root.render(node));
 /** Let `ms` pass, and a couple of frames for a fade due by then to land. */
 const pass = (ms: number): void => act(() => void vi.advanceTimersByTime(ms + 40));
 
 describe('BackgroundMusic', () => {
-  const show = (playing: boolean, ducked = false, atAltar = false): void =>
-    act(() => root.render(createElement(BackgroundMusic, { playing, atAltar, ducked })));
+  const show = (playing: boolean, ducked = false, atAltar = false): Promise<void> =>
+    mount(createElement(BackgroundMusic, { playing, atAltar, ducked }));
 
-  it('loops, and rises from silence to full over ten seconds', () => {
+  it('loops, and rises from silence to full over ten seconds', async () => {
     expect(BACKGROUND_FADE_IN_MS).toBe(10_000);
-    show(true);
-    expect(el().loop).toBe(true);
-    expect(sounding.has(el())).toBe(true);
+    await show(true);
+    expect(el().playing).toBe(true);
     expect(el().volume).toBe(0);
     pass(5000);
     expect(el().volume).toBeGreaterThan(0);
@@ -102,65 +121,78 @@ describe('BackgroundMusic', () => {
     expect(el().volume).toBeCloseTo(FULL, 10);
   });
 
-  it('falls fast to a stop from wherever it stands, and starts over next time', () => {
-    show(true);
+  it('falls fast to a stop from wherever it stands, and starts over next time', async () => {
+    await show(true);
     pass(5000);
-    el().currentTime = 5;
-    show(false);
+    await show(false);
     pass(BACKGROUND_FADE_OUT_MS);
     expect(el().volume).toBe(0);
-    expect(sounding.has(el())).toBe(false);
-    expect(el().currentTime).toBe(0);
-    show(true);
-    expect(sounding.has(el())).toBe(true);
+    expect(el().playing).toBe(false);
+    await show(true);
+    expect(el().playing).toBe(true);
+    expect(el().starts).toBe(2);
     pass(BACKGROUND_FADE_IN_MS);
     expect(el().volume).toBeCloseTo(FULL, 10);
   });
 
-  it('drops to a quarter for a call and returns after it, never stopping', () => {
+  it('waits for a track still loading, then gives it the whole fade-in', async () => {
+    const arrivals: (() => void)[] = [];
+    loops.load = (src) => new Promise((resolve) => arrivals.push(() => resolve({ src })));
+    await show(true);
+    pass(8000);
+    expect(el().playing).toBe(false);
+    await act(async () => arrivals.forEach((arrive) => arrive()));
+    expect(el().playing).toBe(true);
+    expect(el().volume).toBe(0);
+    pass(5000);
+    expect(el().volume).toBeLessThan(FULL / 2);
+    pass(5000);
+    expect(el().volume).toBeCloseTo(FULL, 10);
+  });
+
+  it('drops to a quarter for a call and returns after it, never stopping', async () => {
     expect(CALL_DUCK).toBe(0.25);
-    show(true);
+    await show(true);
     pass(BACKGROUND_FADE_IN_MS);
-    show(true, true);
+    await show(true, true);
     pass(CALL_DUCK_MS);
     expect(el().volume).toBeCloseTo(FULL / 4, 10);
-    expect(sounding.has(el())).toBe(true);
-    show(true, false);
+    expect(el().playing).toBe(true);
+    await show(true, false);
     pass(CALL_DUCK_MS);
     expect(el().volume).toBeCloseTo(FULL, 10);
   });
 
-  it('a call during the fade-in holds a quarter of the fade, which goes on beneath it', () => {
-    show(true);
+  it('a call during the fade-in holds a quarter of the fade, which goes on beneath it', async () => {
+    await show(true);
     pass(4000);
-    show(true, true);
+    await show(true, true);
     pass(BACKGROUND_FADE_IN_MS);
     expect(el().volume).toBeCloseTo(FULL / 4, 10);
   });
 
-  it('lays the looping drums over the track at the altar, by the same fades and call rule', () => {
-    show(true);
+  it('lays the looping drums over the track at the altar, by the same fades and call rule', async () => {
+    await show(true);
     pass(BACKGROUND_FADE_IN_MS);
-    expect(sounding.has(drums())).toBe(false);
-    show(true, false, true);
-    expect(drums().loop).toBe(true);
+    expect(drums().playing).toBe(false);
+    await show(true, false, true);
     expect(ALTAR_DRUMS_VOLUME).toBeLessThan(FULL / 2); // behind the track, never in front
-    expect(sounding.has(drums())).toBe(true);
+    expect(drums().playing).toBe(true);
     expect(drums().volume).toBe(0);
     pass(5000);
     expect(drums().volume).toBeGreaterThan(0);
     expect(drums().volume).toBeLessThan(ALTAR_DRUMS_VOLUME / 2);
     pass(5000);
     expect(drums().volume).toBeCloseTo(ALTAR_DRUMS_VOLUME, 10);
-    show(true, true, true);
+    await show(true, true, true);
     pass(CALL_DUCK_MS);
     expect(drums().volume).toBeCloseTo(ALTAR_DRUMS_VOLUME / 4, 10);
-    show(true, false, false);
+    await show(true, false, false);
     pass(BACKGROUND_FADE_OUT_MS);
     // Out of the room the drums are gone; the track beneath never stopped.
-    expect(sounding.has(drums())).toBe(false);
+    expect(drums().playing).toBe(false);
     expect(el().volume).toBeCloseTo(FULL, 10);
-    expect(sounding.has(el())).toBe(true);
+    expect(el().playing).toBe(true);
   });
 });
 
@@ -173,12 +205,12 @@ describe('the music volume setting', () => {
     expect(musicGain(50)).toBeCloseTo(0.25, 10);
   });
 
-  it('scales both tracks and the call rule, and never restarts a fade', () => {
+  it('scales both tracks and the call rule, and never restarts a fade', async () => {
     const show = (ducked: boolean): void =>
       act(() =>
         root.render(createElement(BackgroundMusic, { playing: true, atAltar: true, ducked })),
       );
-    show(false);
+    await show(false);
     pass(5000);
     const before = el().volume;
     setVolume(50);
@@ -186,12 +218,12 @@ describe('the music volume setting', () => {
     pass(5000); // the fade-in still ends on time
     expect(el().volume).toBeCloseTo(FULL / 4, 10);
     expect(drums().volume).toBeCloseTo(ALTAR_DRUMS_VOLUME / 4, 10);
-    show(true);
+    await show(true);
     pass(CALL_DUCK_MS);
     expect(el().volume).toBeCloseTo(FULL / 16, 10);
     setVolume(0);
     expect(el().volume).toBe(0);
-    show(false);
+    await show(false);
     pass(CALL_DUCK_MS);
     setVolume(100);
     expect(el().volume).toBeCloseTo(FULL, 10);
@@ -235,77 +267,77 @@ describe('when the background music plays (App)', () => {
     });
     store().init();
   });
-  const enter = (): void => {
-    act(() => root.render(createElement(App)));
+  const enter = async (): Promise<void> => {
+    await mount(createElement(App));
     act(() => store().dismissTitle());
     pass(BACKGROUND_FADE_IN_MS);
   };
 
-  it('is silent under the title menu and rises once play begins', () => {
-    act(() => root.render(createElement(App)));
+  it('is silent under the title menu and rises once play begins', async () => {
+    await mount(createElement(App));
     pass(1000);
-    expect(sounding.has(el())).toBe(false);
+    expect(el().playing).toBe(false);
     act(() => store().dismissTitle());
-    expect(sounding.has(el())).toBe(true);
+    expect(el().playing).toBe(true);
     pass(BACKGROUND_FADE_IN_MS);
     expect(el().volume).toBeCloseTo(FULL, 10);
   });
 
-  it('drums in the Altar Room alone', () => {
+  it('drums in the Altar Room alone', async () => {
     const go = (label: string): void =>
       act(() =>
         container.querySelector<HTMLButtonElement>(`button[aria-label="${label}"]`)!.click(),
       );
-    enter();
+    await enter();
     expect(drums().volume).toBeCloseTo(ALTAR_DRUMS_VOLUME, 10);
     go('To the Studio');
     pass(BACKGROUND_FADE_OUT_MS);
-    expect(sounding.has(drums())).toBe(false);
+    expect(drums().playing).toBe(false);
     expect(el().volume).toBeCloseTo(FULL, 10);
     go('To the Altar');
-    expect(sounding.has(drums())).toBe(true);
+    expect(drums().playing).toBe(true);
     expect(drums().volume).toBe(0);
     pass(BACKGROUND_FADE_IN_MS);
     expect(drums().volume).toBeCloseTo(ALTAR_DRUMS_VOLUME, 10);
   });
 
-  it('plays on over the Ledger, which commits nothing', () => {
-    enter();
+  it('plays on over the Ledger, which commits nothing', async () => {
+    await enter();
     act(() => store().openKatabasis());
     pass(BACKGROUND_FADE_OUT_MS);
     expect(el().volume).toBeCloseTo(FULL, 10);
   });
 
-  it('falls silent on the descent, stays so through Anabasis, and rises on the landing', () => {
-    enter();
+  it('falls silent on the descent, stays so through Anabasis, and rises on the landing', async () => {
+    await enter();
     act(() => store().beginKatabasis());
     pass(BACKGROUND_FADE_OUT_MS);
-    expect(sounding.has(el())).toBe(false);
-    expect(sounding.has(drums())).toBe(false);
+    expect(el().playing).toBe(false);
+    expect(drums().playing).toBe(false);
     act(() => store().confirmKatabasis());
     pass(1000);
-    expect(sounding.has(el())).toBe(false);
-    expect(sounding.has(drums())).toBe(false);
+    expect(el().playing).toBe(false);
+    expect(drums().playing).toBe(false);
     act(() => store().landAnabasis());
-    expect(sounding.has(el())).toBe(true);
+    expect(el().playing).toBe(true);
     expect(el().volume).toBe(0);
     pass(BACKGROUND_FADE_IN_MS);
     expect(el().volume).toBeCloseTo(FULL, 10);
   });
 
-  it('falls silent from the first moment of the first-descent cinematic', () => {
-    enter();
+  it('falls silent from the first moment of the first-descent cinematic', async () => {
+    await enter();
     act(() => useGameStore.setState({ firstDescentPlaying: true }));
     pass(BACKGROUND_FADE_OUT_MS);
-    expect(sounding.has(el())).toBe(false);
+    expect(el().playing).toBe(false);
   });
 
-  it('stays silent when a save closed mid-Katabasis is reopened', () => {
+  it('stays silent when a save closed mid-Katabasis is reopened', async () => {
     act(() => store().beginKatabasis());
     useGameStore.setState({ state: { ...(store().state as GameState) }, katabasisEntry: null });
-    act(() => root.render(createElement(App)));
+    await mount(createElement(App));
     act(() => store().dismissTitle());
     pass(1000);
-    expect(sounding.has(el())).toBe(false);
+    expect(el().playing).toBe(false);
   });
 });
