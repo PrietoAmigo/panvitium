@@ -3704,7 +3704,7 @@ body {
   background: #8f3928;
 }
 
-/* ── Account status (dark) + recent activity ── */
+/* ── Account status (dark) ── */
 /* The old 168° wash as dither bands: the light tone, a checker band, the dark tone. */
 .ch-status {
   display: flex;
@@ -3784,62 +3784,6 @@ body {
 }
 .ch-status-row .ch-mono {
   color: #d9d3c4;
-}
-/* Pinned to the card's foot, so a stretched status card carries its slack above the body text. */
-.ch-status-body {
-  font-size: 12px;
-  line-height: 1.55;
-  color: #9aa098;
-  margin: auto 0 0;
-  padding-top: 18px;
-}
-.ch-activity {
-  padding: 23px 25px;
-}
-.ch-activity-title {
-  font-size: 17px;
-  margin-bottom: 14px;
-}
-.ch-activity-list {
-  display: flex;
-  flex-direction: column;
-}
-.ch-activity-row {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 10px;
-  padding: 12px 0 10px;
-  background: repeating-linear-gradient(90deg, #ece7da 0 3px, transparent 3px 6px) 0 0 / 100% 3px
-    no-repeat;
-}
-.ch-activity-desc {
-  min-width: 0;
-}
-.ch-activity-name {
-  font-size: 12px;
-  color: #3a362c;
-}
-.ch-activity-sub {
-  font-size: 10px;
-  color: #a29c8e;
-  margin-top: 2px;
-}
-.ch-activity-amt {
-  font-size: 13px;
-  font-variant-numeric: tabular-nums;
-  white-space: nowrap;
-}
-.ch-activity-amt--credit {
-  color: #2f6b4e;
-}
-.ch-activity-amt--debit {
-  color: #a2432f;
-}
-.ch-activity-empty {
-  font-size: 12px;
-  color: #a29c8e;
-  margin: 4px 0 0;
 }
 
 /* ── Contracts screen ── */

@@ -24,16 +24,14 @@ import {
  *
  * Layout: Portfolio is the balance summary (four KPI tiles in one row, then the realised-income line
  * since account inception), then the Reserve Account beside the Account status card (stretched to
- * one height), then the recent-activity ledger across the full width. Contracts is three
- * relationship-tier rows of three equal-height contract cards; one contract per tier, held for the
- * lifetime once chosen (the tier gates only the choice).
+ * one height). Contracts is three relationship-tier rows of three equal-height contract cards; one
+ * contract per tier, held for the lifetime once chosen (the tier gates only the choice).
  *
  * Purely presentational: the wrapper computes every figure from the sim and passes pre-formatted
  * strings for the money surfaces (game-consistent `formatBigNum`), plus raw numbers where the panel
  * does its own interaction math (deposit/withdraw validation, the surrender preview). This component
- * owns only UI-only state (ADR-003): the active view, the privacy mask, the deposit/withdraw inputs
- * and their confirm steps, and a session-local "recent activity" ledger of the player's own moves
- * (non-persisted, empty on open).
+ * owns only UI-only state (ADR-003): the active view, the privacy mask, and the deposit/withdraw
+ * inputs and their confirm steps.
  */
 
 /**
@@ -156,16 +154,6 @@ function fmtInt(n: number): string {
   return Math.round(n).toLocaleString('en-US');
 }
 
-/** One session-local ledger entry (the player's own move this session; non-persisted). */
-interface LedgerRow {
-  key: number;
-  desc: string;
-  sub: string;
-  /** Signed gold amount; absent for a note row (a contract choice moves no gold). */
-  amount?: number;
-  kind: 'credit' | 'debit' | 'note';
-}
-
 export function DepraedatioAccount(props: DepraedatioAccountProps): ReactElement {
   const {
     balanceStr,
@@ -211,8 +199,6 @@ export function DepraedatioAccount(props: DepraedatioAccountProps): ReactElement
   const [wText, setWText] = useState('');
   const [wConfirm, setWConfirm] = useState(false);
   const [confirmId, setConfirmId] = useState<string | null>(null);
-  const [ledger, setLedger] = useState<readonly LedgerRow[]>([]);
-  const [ledgerSeq, setLedgerSeq] = useState(0);
 
   // Accent-derived tokens: soft fill + hairline border as 8-digit hex, and the bevel's lit top edge
   // and shaded foot, exposed as CSS variables so the whole surface themes from the one accent knob.
@@ -230,18 +216,12 @@ export function DepraedatioAccount(props: DepraedatioAccountProps): ReactElement
   const tierLabel = tier > 0 ? `${F.tier} ${ROMAN[tier] ?? tier}` : F.noTier;
   const maxTier = tiers.length;
 
-  const pushLedger = (row: Omit<LedgerRow, 'key'>): void => {
-    setLedger((prev) => [{ ...row, key: ledgerSeq }, ...prev].slice(0, 8));
-    setLedgerSeq((n) => n + 1);
-  };
-
   const depAmount = Math.max(0, Math.floor(Number(depText) || 0));
   const depDisabled = depAmount < 1 || depAmount > cash;
   const doDeposit = (amount: number): void => {
     const amt = Math.min(Math.max(0, Math.floor(amount)), cash);
     if (amt < 1) return;
     onDeposit(amt);
-    pushLedger({ desc: F.ledgerDeposit, sub: F.ledgerDepositSub, amount: amt, kind: 'credit' });
     setDepText('');
   };
 
@@ -257,23 +237,12 @@ export function DepraedatioAccount(props: DepraedatioAccountProps): ReactElement
       return;
     }
     onWithdraw(wAmount);
-    pushLedger({
-      desc: F.ledgerWithdrawal,
-      sub: F.ledgerWithdrawalSub,
-      amount: -wAmount,
-      kind: 'debit',
-    });
     setWText('');
     setWConfirm(false);
   };
 
   const choose = (c: DepContractView): void => {
     onSign(c.id);
-    pushLedger({
-      desc: F.ledgerContract,
-      sub: `${c.title} · ${F.ledgerContractSub}`,
-      kind: 'note',
-    });
     setConfirmId(null);
   };
 
@@ -657,33 +626,8 @@ export function DepraedatioAccount(props: DepraedatioAccountProps): ReactElement
                     <span>{F.accountAge}</span>
                     <span className="ch-mono">{accountAgeStr ?? F.notOpened}</span>
                   </div>
-                  <p className="ch-status-body">{F.tierBody}</p>
                 </section>
               </div>
-
-              <section className="ch-card ch-activity">
-                <div className="ch-card-title ch-activity-title">{F.recentActivity}</div>
-                {ledger.length === 0 ? (
-                  <p className="ch-activity-empty">{F.noActivity}</p>
-                ) : (
-                  <div className="ch-activity-list">
-                    {ledger.slice(0, 4).map((r) => (
-                      <div className="ch-activity-row" key={r.key}>
-                        <div className="ch-activity-desc">
-                          <div className="ch-activity-name">{r.desc}</div>
-                          <div className="ch-activity-sub">{r.sub}</div>
-                        </div>
-                        {r.amount !== undefined && (
-                          <span className={'ch-activity-amt ch-activity-amt--' + r.kind}>
-                            {r.amount > 0 ? '+' : '−'}
-                            {maskStr(fmtInt(Math.abs(r.amount)))}
-                          </span>
-                        )}
-                      </div>
-                    ))}
-                  </div>
-                )}
-              </section>
             </div>
           ) : (
             <div className="ch-screen">

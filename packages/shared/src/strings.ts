@@ -318,23 +318,10 @@ export const strings = {
     accountAge: 'Account age',
     /** Shown in place of the account age before the first deposit. */
     notOpened: 'opens with the first deposit',
-    tierBody:
-      'The relationship tier follows the reserve balance: Tier I at 100 gold, Tier II at 10,000 gold, Tier III at 1,000,000 gold. Each tier opens one contract; once chosen, it holds until the account closes, whatever the balance does.',
-
-    // Recent activity (a session-local ledger of the player's own moves)
-    recentActivity: 'Recent activity',
-    noActivity: 'No activity yet this session.',
-    ledgerDeposit: 'Deposit',
-    ledgerDepositSub: 'from available cash',
-    ledgerWithdrawal: 'Withdrawal',
-    ledgerWithdrawalSub: 'surrender charge applied',
-    ledgerContract: 'Contract chosen',
-    /** "{name} \u00b7 no fee". */
-    ledgerContractSub: 'no fee',
 
     // Contracts screen
     contractsIntro:
-      'Standing terms with the counting house. Each relationship tier opens one contract, chosen once at no charge and held for the life of the account, even if the reserve later falls below its tier.',
+      'Each relationship tier opens one contract, chosen once at no charge and held for the life of the account, even if the reserve later falls below its tier.',
     reserveBalance: 'Reserve balance',
     /** "Relationship Tier {N}". */
     tierHeading: 'Relationship Tier',
@@ -348,7 +335,7 @@ export const strings = {
     confirm: 'Confirm',
     noFee: 'no fee',
     /** The meta line under an available contract. */
-    finalNote: 'One per tier, final for the life of the account.',
+    finalNote: 'One per tier.',
     /** "Requires Tier {N} \u00b7 {threshold} gold in reserve". */
     requiresTier: 'Requires Tier',
     otherChosen: 'Another contract holds this tier.',
