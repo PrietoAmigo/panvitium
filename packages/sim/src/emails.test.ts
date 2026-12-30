@@ -9,6 +9,7 @@ import {
   markAllEmailsRead,
   answerEmail,
   deleteEmail,
+  emailReplyClosed,
   applyEmailReplyEffect,
   totalSinLevel,
 } from './emails.js';
@@ -240,6 +241,45 @@ describe('emails — reply effects', () => {
     expect(totalSinLevel(high)).toBeGreaterThanOrEqual(20);
     const r = deliverEmails(high, 0);
     expect(r.state.lifetime.emailArmedAt['fausto-2']).toBeUndefined();
+  });
+});
+
+describe('emails — a new letter closes the replies to the last', () => {
+  /** A state holding these emails, delivered in order (all on one tick). */
+  function withMail(...ids: string[]): GameState {
+    const base = createInitialState('seed', 0);
+    const inbox = ids.map((id) => ({ id, receivedAt: 1, readAt: null }));
+    return { ...base, lifetime: { ...base.lifetime, inbox } };
+  }
+
+  it('refuses a reply once the same person has written again, effect included', () => {
+    expect(answerEmail(withMail('reuben-2'), 'reuben-2', 1, 5).flagReubenDead).toBe(true);
+    const s = withMail('reuben-2', 'reuben-3');
+    expect(emailReplyClosed(s, 'reuben-2')).toBe(true);
+    expect(answerEmail(s, 'reuben-2', 1, 5)).toBe(s);
+    // The latest letter is still open.
+    expect(emailReplyClosed(s, 'reuben-3')).toBe(false);
+    expect(answerEmail(s, 'reuben-3', 1, 5).flagReubenDead).toBe(true);
+  });
+
+  it('closes on a letter that takes no reply itself, and on one since deleted', () => {
+    const s = withMail('fausto-1', 'fausto-2');
+    expect(emailReplyClosed(s, 'fausto-1')).toBe(true);
+    expect(emailReplyClosed(deleteEmail(s, 'fausto-2'), 'fausto-1')).toBe(true);
+  });
+
+  it("ignores everyone else's mail", () => {
+    const s = withMail('fr-tom-2', 'gideon-1', 'fr-stahl-1', 'parish-1', 'newsletter-local');
+    expect(emailReplyClosed(s, 'fr-tom-2')).toBe(false);
+    expect(answerEmail(s, 'fr-tom-2', 1, 5).flagFatherMad).toBe(true);
+  });
+
+  it('keeps a reply sent before the new letter came', () => {
+    const answered = answerEmail(withMail('gideon-1'), 'gideon-1', 0, 5);
+    const inbox = [...answered.lifetime.inbox, { id: 'gideon-2', receivedAt: 9, readAt: null }];
+    const s: GameState = { ...answered, lifetime: { ...answered.lifetime, inbox } };
+    expect(emailReplyClosed(s, 'gideon-1')).toBe(true);
+    expect(s.lifetime.inbox[0]!.answeredReply).toBe(0);
   });
 });
 

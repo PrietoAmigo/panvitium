@@ -1,6 +1,6 @@
 import { useEffect, useState, type CSSProperties, type ReactElement } from 'react';
 import { strings } from '@panvitium/shared';
-import type { ReceivedEmail } from '@panvitium/sim';
+import { emailReplyClosed, type ReceivedEmail } from '@panvitium/sim';
 import { useGameStore } from '../store/gameStore.js';
 
 const E = strings.emails;
@@ -249,7 +249,8 @@ const SECTION_LABEL: CSSProperties = {
  * The Emails program (two-pane rework): a diegetic, light desktop mail client embedded in the dark PC.
  * Left is a decorative folder rail; the middle pane lists delivered correspondence (newest first) with
  * unread + answered markers; the right pane reads the selected message and — when the catalog email
- * defines `replies` — offers a preset reply or shows the one already sent, plus a working Delete.
+ * defines `replies` — offers a preset reply (until the same person writes again) or shows the one
+ * already sent, plus a working Delete.
  *
  * Read / answered / deleted all persist in the live game state; only the current selection and whether
  * the reply chooser is open are local. The inbox is read straight off `state.lifetime.inbox` (a stable
@@ -314,18 +315,17 @@ export function EmailsGroup(): ReactElement {
   const renderOpen = (entry: ReceivedEmail): ReactElement => {
     const m = meta(entry.id);
     const replies = m.replies ?? [];
-    const answerable = replies.length > 0;
     const ansIdx = entry.answeredReply;
     const isAnswered = ansIdx != null && ansIdx >= 0 && ansIdx < replies.length;
-    const isReplying = replying && answerable && !isAnswered;
-    const replyDisabled = !answerable || isAnswered;
+    const canReply = replies.length > 0 && !isAnswered && !emailReplyClosed(state, entry.id);
+    const isReplying = replying && canReply;
     return (
       <div style={{ flex: 1, minHeight: 0, display: 'flex', flexDirection: 'column' }}>
         <div style={TOOLBAR}>
           <button
             type="button"
-            style={replyDisabled ? DISABLED_TOOL : ACTIVE_REPLY}
-            disabled={replyDisabled}
+            style={canReply ? ACTIVE_REPLY : DISABLED_TOOL}
+            disabled={!canReply}
             onClick={() => setReplying(true)}
           >
             {'\u21A9'} {E.reply}
@@ -390,7 +390,7 @@ export function EmailsGroup(): ReactElement {
             </div>
           </div>
 
-          {answerable && !isAnswered && !isReplying && (
+          {canReply && !isReplying && (
             <div
               style={{
                 margin: '16px 28px 0',

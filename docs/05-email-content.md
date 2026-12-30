@@ -46,6 +46,9 @@ additive-optional pattern.
   Fausto flags persist with the inbox, so the threat branch stays closed and the curse holds until its
   letter is deleted. (Earlier drafts reset the inbox each descent, which replayed these beats; the
   "per run" framing on the world newsletters below is superseded by once-per-game delivery.)
+- **Reply window**: only a person's latest letter can be answered. When someone writes again, the
+  replies to all their earlier letters close, with their effects; a reply already sent stands, and
+  deleting the newer letter does not reopen them. Senders are independent of one another.
 - **Plutus**: the `plutus` invocation (static modifier-bundle contribution on Vitium Mercatura
   output). "First Plutus of the run" is the first transition of `lifetime.invocations.plutus` from 0
   to greater than 0 this lifetime. "Still active" means it is greater than 0 at fire time.

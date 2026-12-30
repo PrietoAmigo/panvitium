@@ -1,7 +1,8 @@
 import { describe, it, expect, afterEach } from 'vitest';
 import { act, createElement } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
-import { createInitialState, type GameState, type ReceivedEmail } from '@panvitium/sim';
+import { createInitialState, EMAIL_DEFS, type GameState, type ReceivedEmail } from '@panvitium/sim';
+import { strings } from '@panvitium/shared';
 import { useGameStore } from '../store/gameStore.js';
 import { EmailsGroup } from './Emails.js';
 
@@ -54,6 +55,47 @@ describe('EmailsGroup (two-pane client)', () => {
     expect(container!.textContent).toContain('I will be blunt, because you pay me to be');
     // Displaying it marked it read in the live state.
     expect(useGameStore.getState().state!.lifetime.inbox[0]!.readAt).not.toBeNull();
+  });
+
+  it('closes the reply on a letter once the same person writes again', () => {
+    const hint = strings.emails.replyHint;
+    const replyBtn = (): HTMLButtonElement =>
+      Array.from(container!.querySelectorAll('button')).find((b) =>
+        (b.textContent ?? '').endsWith(strings.emails.reply),
+      )!;
+    seed([{ id: 'gideon-1', receivedAt: 1, readAt: 0 }]);
+    render();
+    expect(replyBtn().disabled).toBe(false);
+    expect(container!.textContent).toContain(hint);
+    clickButtonWith(strings.emails.reply);
+    expect(container!.textContent).toContain(strings.emails.chooseReply);
+
+    // Gideon's second letter lands while the reply chooser is open on his first.
+    act(() =>
+      seed([
+        { id: 'gideon-1', receivedAt: 1, readAt: 0 },
+        { id: 'gideon-2', receivedAt: 2, readAt: 0 },
+      ]),
+    );
+    clickButtonWith(strings.emails.catalog['gideon-1'].subject);
+    expect(replyBtn().disabled).toBe(true);
+    expect(container!.textContent).not.toContain(hint);
+    expect(container!.textContent).not.toContain(strings.emails.chooseReply);
+    clickButtonWith(strings.emails.catalog['gideon-2'].subject);
+    expect(replyBtn().disabled).toBe(false);
+  });
+
+  it("agrees with the sim on who wrote each letter (one address per person, and every reply's)", () => {
+    const catalog = strings.emails.catalog as Record<string, { addr: string; replies?: unknown }>;
+    const addrOf = new Map<string, string>();
+    for (const { id, person } of EMAIL_DEFS) {
+      const { addr, replies } = catalog[id]!;
+      if (replies !== undefined) expect(person, id).toBeDefined();
+      if (person === undefined) continue;
+      expect(addrOf.get(person) ?? addr, id).toBe(addr);
+      addrOf.set(person, addr);
+    }
+    expect(new Set(addrOf.values()).size).toBe(addrOf.size);
   });
 
   it('deletes the open message and falls back to the next', () => {

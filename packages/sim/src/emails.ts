@@ -25,10 +25,15 @@ import { relationshipTier } from './syngraphae.js';
 import { callPlaced } from './phone.js';
 import { SINS, type GameState, type ReceivedEmail } from './state.js';
 
+/** The people who write to the player, as opposed to the newsletters and parish bulletins. */
+export type EmailPerson = 'gideon' | 'tom' | 'crane' | 'stahl' | 'greaves' | 'fausto' | 'reuben';
+
 /** A catalog email and the (id-keyed) conditions that schedule it. */
 export interface EmailDef {
   /** Id — also the strings-catalog key (`strings.emails.catalog[id]`). */
   id: string;
+  /** Who wrote it, when a person did: their next letter closes the replies to this one. */
+  person?: EmailPerson;
   /** The email is armed (timed/random) or delivered (immediate) the first tick this holds. */
   eligible: (state: GameState) => boolean;
   /** Fixed delay in seconds after arming before delivery. Omitted / 0 = immediate (no arming). */
@@ -124,16 +129,28 @@ const REUBEN_SIN_GATE = { one: 5, two: 13, three: 21 } as const;
  */
 export const EMAIL_DEFS: readonly EmailDef[] = [
   // ── Household — Gideon Reyes, the steward ──
-  { id: 'gideon-1', eligible: (s) => s.katabasisCount >= 1, delaySeconds: 2 * MIN },
-  { id: 'gideon-2', eligible: (s) => s.katabasisCount >= 2, delaySeconds: 2 * MIN },
+  {
+    id: 'gideon-1',
+    person: 'gideon',
+    eligible: (s) => s.katabasisCount >= 1,
+    delaySeconds: 2 * MIN,
+  },
+  {
+    id: 'gideon-2',
+    person: 'gideon',
+    eligible: (s) => s.katabasisCount >= 2,
+    delaySeconds: 2 * MIN,
+  },
   {
     id: 'gideon-3',
+    person: 'gideon',
     eligible: (s) => invCount(s, 'plutus') > 0,
     delaySeconds: 5 * MIN,
     fireGate: (s) => invCount(s, 'plutus') > 0, // only if Plutus is still active at the 5-min mark
   },
   {
     id: 'gideon-4',
+    person: 'gideon',
     eligible: (s) => s.lifetime.maleficia.includes('thirty_pieces_of_silver'),
     delaySeconds: 5 * MIN,
   },
@@ -183,12 +200,13 @@ export const EMAIL_DEFS: readonly EmailDef[] = [
   { id: 'newsletter-seismic', eligible: () => true, randomWindow: NEWSLETTER_WINDOW },
 
   // ── The Church — Father Tom, the parish bulletins, the diocese ──
-  { id: 'fr-tom-1', eligible: (s) => s.katabasisCount >= 1, delaySeconds: 12 * MIN },
+  { id: 'fr-tom-1', person: 'tom', eligible: (s) => s.katabasisCount >= 1, delaySeconds: 12 * MIN },
   { id: 'parish-1', eligible: (s) => soulsAtLeast(s, 1e6) },
-  { id: 'fr-tom-2', eligible: (s) => sinLevel(s.devotion.avaritia) >= 2 },
-  { id: 'bishop-crane', eligible: (s) => allSinsAtLeast(s, 2) && !fatherMad(s) },
+  { id: 'fr-tom-2', person: 'tom', eligible: (s) => sinLevel(s.devotion.avaritia) >= 2 },
+  { id: 'bishop-crane', person: 'crane', eligible: (s) => allSinsAtLeast(s, 2) && !fatherMad(s) },
   {
     id: 'fr-stahl-1',
+    person: 'stahl',
     eligible: (s) =>
       (allSinsAtLeast(s, 3) && !fatherMad(s)) || (allSinsAtLeast(s, 2) && fatherMad(s)),
   },
@@ -198,6 +216,7 @@ export const EMAIL_DEFS: readonly EmailDef[] = [
     // arrives first (it fires at every Sin III, or at II once the priest is mad). The letter once
     // answered a three-second burn of Panvitium, retired with the rite (ADR-039).
     id: 'fr-stahl-2',
+    person: 'stahl',
     eligible: (s) => allSinsAtLeast(s, 3),
     delaySeconds: 10 * MIN,
   },
@@ -209,6 +228,7 @@ export const EMAIL_DEFS: readonly EmailDef[] = [
     // passed (a player who learns the story late carries it into the next playthrough). Its arrival
     // opens the Imperium answer to that call (`the-ward`).
     id: 'fr-greaves-1',
+    person: 'greaves',
     eligible: (s) => callPlaced(s, 'the-rectory'),
     delaySeconds: 3 * MIN,
   },
@@ -223,21 +243,25 @@ export const EMAIL_DEFS: readonly EmailDef[] = [
   // ── The adversary — Fausto Cescru ──
   {
     id: 'fausto-1',
+    person: 'fausto',
     eligible: (s) => totalSinLevel(s) >= FAUSTO_SIN_GATE.one,
     delaySeconds: 7 * MIN,
   },
   {
     id: 'fausto-2',
+    person: 'fausto',
     eligible: (s) => totalSinLevel(s) >= FAUSTO_SIN_GATE.two && !fcThreatSent(s),
     delaySeconds: 7 * MIN,
   },
   {
     id: 'fausto-3',
+    person: 'fausto',
     eligible: (s) => totalSinLevel(s) >= FAUSTO_SIN_GATE.three && !fcThreatSent(s),
     delaySeconds: 7 * MIN,
   },
   {
     id: 'fausto-4',
+    person: 'fausto',
     eligible: (s) => totalSinLevel(s) >= FAUSTO_SIN_GATE.four,
     delaySeconds: 7 * MIN,
   },
@@ -246,6 +270,7 @@ export const EMAIL_DEFS: readonly EmailDef[] = [
     // come and stop you"), seven minutes on; with him dead no warning comes, and the mad priest is
     // enough to bring Fausto the moment the billion is reached.
     id: 'fausto-5',
+    person: 'fausto',
     eligible: (s) =>
       soulsAtLeast(s, 1e9) &&
       (reubenDead(s) ? fatherMad(s) : receivedSince(s, 'reuben-4', 7 * MIN)),
@@ -254,16 +279,19 @@ export const EMAIL_DEFS: readonly EmailDef[] = [
   // ── The madman — Reuben Marsh ──
   {
     id: 'reuben-1',
+    person: 'reuben',
     eligible: (s) => totalSinLevel(s) >= REUBEN_SIN_GATE.one,
     delaySeconds: 39 * MIN,
   },
   {
     id: 'reuben-2',
+    person: 'reuben',
     eligible: (s) => totalSinLevel(s) >= REUBEN_SIN_GATE.two,
     delaySeconds: 39 * MIN,
   },
   {
     id: 'reuben-3',
+    person: 'reuben',
     eligible: (s) => totalSinLevel(s) >= REUBEN_SIN_GATE.three && !reubenDead(s),
     delaySeconds: 39 * MIN,
   },
@@ -272,6 +300,7 @@ export const EMAIL_DEFS: readonly EmailDef[] = [
     // mean his third letter has come (it keys to souls OFFERED, and a hoard offers none), so that is
     // checked too: this one stays the last.
     id: 'reuben-4',
+    person: 'reuben',
     eligible: (s) => soulsAtLeast(s, 1e9) && !reubenDead(s) && received(s, 'reuben-3'),
     delaySeconds: 39 * MIN,
   },
@@ -398,10 +427,29 @@ export function applyEmailReplyEffect(state: GameState, id: string, replyIdx: nu
   }
 }
 
+const PERSON_BY_EMAIL: ReadonlyMap<string, EmailPerson | undefined> = new Map(
+  EMAIL_DEFS.map((d) => [d.id, d.person]),
+);
+
+/**
+ * True once the same person has written again since this email: only their latest letter can be
+ * answered. Read off the inbox's delivery order (entries are only ever appended), so letters
+ * delivered on the same tick still have a latest one, and a deleted newer letter still counts, since
+ * it was received. A reply already sent stands.
+ */
+export function emailReplyClosed(state: GameState, id: string): boolean {
+  const person = PERSON_BY_EMAIL.get(id);
+  if (person === undefined) return false;
+  const { inbox } = state.lifetime;
+  const at = inbox.findIndex((e) => e.id === id);
+  return at >= 0 && inbox.slice(at + 1).some((e) => PERSON_BY_EMAIL.get(e.id) === person);
+}
+
 /**
  * Record the player's chosen reply to an email: store the reply index, mark the message read if it
  * wasn't, then apply the reply effect. Idempotent — re-answering overwrites the recorded index and
- * re-runs the (idempotent) effect. No-op (same reference) if the id isn't a live inbox entry.
+ * re-runs the (idempotent) effect. No-op (same reference) if the id isn't a live inbox entry, or if
+ * its sender has written again since (`emailReplyClosed`).
  */
 export function answerEmail(
   state: GameState,
@@ -410,6 +458,7 @@ export function answerEmail(
   now: number,
 ): GameState {
   if (!state.lifetime.inbox.some((e) => e.id === id && !e.deleted)) return state;
+  if (emailReplyClosed(state, id)) return state;
   const inbox = state.lifetime.inbox.map((e) =>
     e.id === id ? { ...e, answeredReply: replyIdx, readAt: e.readAt ?? now } : e,
   );
