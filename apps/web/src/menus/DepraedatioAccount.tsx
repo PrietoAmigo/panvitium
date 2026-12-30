@@ -23,8 +23,8 @@ import {
  * glyphs and the sparkline are drawn here on that grid from depraedatioPixel.ts.
  *
  * Layout: Portfolio is the balance summary (four KPI tiles in one row, then the realised-income line
- * since account inception), then the Reserve Account beside the Account status card (stretched to
- * one height). Contracts is three relationship-tier rows of three equal-height contract cards; one
+ * since account inception), then the Reserve Account beside the Account status card (each as tall
+ * as its content). Contracts is three relationship-tier rows of three equal-height contract cards; one
  * contract per tier, held for the lifetime once chosen (the tier gates only the choice).
  *
  * Purely presentational: the wrapper computes every figure from the sim and passes pre-formatted
@@ -592,7 +592,7 @@ export function DepraedatioAccount(props: DepraedatioAccountProps): ReactElement
                   </div>
                 </section>
 
-                {/* Right: the relationship tier (stretched to the Reserve card's height) */}
+                {/* Right: the relationship tier */}
                 <section className="ch-status">
                   <div className="ch-eyebrow ch-eyebrow--dark">{F.accountStatus}</div>
                   <div className="ch-status-tier">{tierLabel}</div>

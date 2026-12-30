@@ -3439,13 +3439,13 @@ body {
   font-weight: 600;
 }
 
-/* ── Two-column holdings layout: the Reserve Account beside the Account status card, stretched to
-   one height so neither column leaves a gap under it. ── */
+/* ── Two-column holdings layout: the Reserve Account beside the Account status card, each
+   as tall as its own content. ── */
 .ch-columns {
   display: grid;
   grid-template-columns: 1.55fr 1fr;
   gap: 22px;
-  align-items: stretch;
+  align-items: start;
 }
 .ch-reserve {
   padding: 27px 29px;
