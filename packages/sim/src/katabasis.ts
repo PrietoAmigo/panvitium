@@ -10,7 +10,20 @@
  *
  * This module is the pure core; the menu UI and store orchestrate it. All randomness comes from the injected save RNG (ADR-011).
  */
-import { add, clamp, floor, isZero, mul, sub, ZERO, bn, type BigNum } from './bignum.js';
+import {
+  add,
+  clamp,
+  eq,
+  floor,
+  gte,
+  isZero,
+  min,
+  mul,
+  sub,
+  ZERO,
+  bn,
+  type BigNum,
+} from './bignum.js';
 import { liquidateThesaurus } from './faeneratio.js';
 import { privateSafeOpen, safeItem } from './syngraphae.js';
 import { sigilKatabasisBonus, sigilStrengthMul } from './sigils.js';
@@ -19,12 +32,13 @@ import {
   BASE_REMAINING_GOLD,
   BASE_REMAINING_MALEFICIA,
   BASE_REMAINING_REPROBATE,
+  MAX_SIN_LEVEL,
   REMAINING_GOLD_PER_AVARITIA_LEVEL,
   REMAINING_MALEFICIA_PER_SUPERBIA_LEVEL,
   REMAINING_REPROBATE_PER_TRISTITIA_LEVEL,
 } from './constants.js';
 import { autoRecruitAcolytes } from './acolytes.js';
-import { sinLevel } from './progression.js';
+import { devotionForLevel, sinLevel } from './progression.js';
 import { makeRng } from './rng.js';
 import { type GameState, type LifetimeState, type Sin, type SigilId } from './state.js';
 
@@ -78,15 +92,23 @@ export function unbindAllSigils(state: GameState): GameState {
 /**
  * Offer souls to a Prince — permanent, irreversible (02 §6). Moves up to the available unspent
  * pool from `souls` into `devotion[sin]`. The amount is floored (souls are natural numbers) and
- * clamped to what's available.
+ * clamped to what's available, and to what the Prince still needs: he takes exactly enough to be
+ * mastered (MAX_SIN_LEVEL) and nothing after, so the rest stays in the pool.
  */
 export function offerDevotion(state: GameState, sin: Sin, amount: BigNum | number): GameState {
-  const give = clamp(floor(amount), ZERO, floor(state.souls));
+  const mastery = devotionForLevel(MAX_SIN_LEVEL);
+  const paid = floor(state.devotion[sin]);
+  if (gte(paid, mastery)) return state;
+  // Both are below 2^53, so the difference is taken as plain integers, free of bignum drift.
+  const room = mastery.toNumber() - paid.toNumber();
+  const give = clamp(floor(amount), ZERO, min(floor(state.souls), room));
   if (isZero(give)) return state;
+  // The mastering offering lands on the threshold itself: a drifted sum could floor one soul short.
+  const total = eq(give, room) ? mastery : add(state.devotion[sin], give);
   return {
     ...state,
     souls: sub(state.souls, give),
-    devotion: { ...state.devotion, [sin]: add(state.devotion[sin], give) },
+    devotion: { ...state.devotion, [sin]: total },
   };
 }
 

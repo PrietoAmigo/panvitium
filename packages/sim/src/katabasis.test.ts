@@ -36,6 +36,30 @@ describe('offerDevotion', () => {
     expect(soulsOf(s)).toBe(0);
     expect(eq(s.devotion.gula, bn(1000))).toBe(true);
   });
+
+  it('takes exactly enough to master the Prince, and leaves the rest in the pool', () => {
+    const mastery = 180 ** 4;
+    // Offered from several depths, one soul short included: always lands on the threshold.
+    for (const paid of [0, 180, 7_654_321, mastery - 1]) {
+      const base = fresh(5e9);
+      const s = offerDevotion(
+        { ...base, devotion: { ...base.devotion, gula: bn(paid) } },
+        'gula',
+        2.5e9,
+      );
+      expect(sinLevel(s.devotion.gula)).toBe(4);
+      expect(floor(s.devotion.gula).toNumber()).toBe(mastery);
+      expect(soulsOf(s)).toBe(5e9 - (mastery - paid));
+    }
+  });
+
+  it('a mastered Prince takes nothing, an old save paid past mastery included', () => {
+    const base = fresh(1000);
+    for (const paid of [180 ** 4, 3e9]) {
+      const s = { ...base, devotion: { ...base.devotion, gula: bn(paid) } };
+      expect(offerDevotion(s, 'gula', 500)).toBe(s);
+    }
+  });
 });
 
 describe('sigil binding', () => {

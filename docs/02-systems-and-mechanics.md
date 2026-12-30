@@ -293,6 +293,7 @@ Souls **offered** to a Prince are permanent and irreversible — the strategic a
 tension with sigil binding: every soul offered is one that cannot be bound, and vice versa.
 
 Cumulative Devotion to reach Sin level X is `base^X` souls (base in `Globals`; levels run 0–4).
+A Prince at level 4 is mastered and takes no more: an offering stops exactly at that threshold.
 Each Cardinal Sin grants:
 
 - a **continuous skill** whose intensity rises with total Devotion along the fixed curve
