@@ -80,6 +80,9 @@ beforeEach(() => {
       'Date',
     ],
   });
+  // The clock runs on for seconds of play here: keep the random subliminal plates and calls, which
+  // roll as it does, from ever coming up.
+  vi.spyOn(Math, 'random').mockReturnValue(0.999);
   loops.sounds.clear();
   loops.load = loadNow;
   localStorage.clear();
@@ -92,6 +95,7 @@ afterEach(() => {
   act(() => root.unmount());
   container.remove();
   vi.useRealTimers();
+  vi.restoreAllMocks();
 });
 
 const sound = (src: string): Sound =>
