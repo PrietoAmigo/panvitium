@@ -48,6 +48,7 @@ import { ALTAR_SIGIL_SRC } from './AltarSigil.js';
 import { playExstinctio, prefersReducedMotion } from './exstinctio.js';
 import { snapshotRoom, type RoomSnapshot, type StageRect } from './roomSnapshot.js';
 import { KATABASIS_MUSIC_VOLUME, useAmbientScore } from './katabasisMusic.js';
+import { useMusicGain } from '../audio/musicGain.js';
 
 // Runtime art for the descent — served by Vite from apps/web/public. The four lightning frames and
 // the two carved-slab layers are placed here on apply (they live at the repo root + the design zip).
@@ -1045,7 +1046,7 @@ export function Katabasis(): ReactElement {
   // falling with the Anabasis (see `scoreCourse`).
   const [openedOn] = useState(screen);
   const course = scoreCourse(screen, openedOn, titleOpen);
-  useAmbientScore(audioRef, course.target, course.ms);
+  useAmbientScore(audioRef, course.target, course.ms, useMusicGain());
 
   // Auto-disarm the rise after the two-press window.
   useEffect(() => {

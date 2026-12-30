@@ -19,15 +19,16 @@ afterEach(() => {
 describe('preferences', () => {
   it('shows the Unveiling by default', () => {
     expect(DEFAULT_PREFERENCES.showUnveiling).toBe(true);
-    expect(loadPreferences()).toEqual({ showUnveiling: true });
+    expect(loadPreferences()).toEqual({ showUnveiling: true, musicVolume: 100 });
   });
 
   it('reads back a saved choice', () => {
-    savePreferences({ showUnveiling: false });
-    expect(JSON.parse(localStorage.getItem(KEY) ?? 'null')).toEqual({ showUnveiling: false });
-    expect(loadPreferences()).toEqual({ showUnveiling: false });
-    savePreferences({ showUnveiling: true });
-    expect(loadPreferences()).toEqual({ showUnveiling: true });
+    const quiet = { showUnveiling: false, musicVolume: 35 };
+    savePreferences(quiet);
+    expect(JSON.parse(localStorage.getItem(KEY) ?? 'null')).toEqual(quiet);
+    expect(loadPreferences()).toEqual(quiet);
+    savePreferences({ showUnveiling: true, musicVolume: 0 });
+    expect(loadPreferences()).toEqual({ showUnveiling: true, musicVolume: 0 });
   });
 
   it('falls back to the defaults for anything it cannot read', () => {
@@ -37,9 +38,16 @@ describe('preferences', () => {
     }
   });
 
+  it('takes the default music volume for one stored before it existed, mistyped or out of range', () => {
+    for (const musicVolume of [undefined, '50', null, -1, 101]) {
+      localStorage.setItem(KEY, JSON.stringify({ showUnveiling: false, musicVolume }));
+      expect(loadPreferences()).toEqual({ showUnveiling: false, musicVolume: 100 });
+    }
+  });
+
   it('keeps a known switch beside fields it does not know', () => {
     localStorage.setItem(KEY, JSON.stringify({ showUnveiling: false, volume: 0.4 }));
-    expect(loadPreferences()).toEqual({ showUnveiling: false });
+    expect(loadPreferences()).toEqual({ showUnveiling: false, musicVolume: 100 });
   });
 
   it('never throws when the store is blocked', () => {
@@ -50,6 +58,6 @@ describe('preferences', () => {
       throw new Error('blocked');
     });
     expect(loadPreferences()).toEqual(DEFAULT_PREFERENCES);
-    expect(() => savePreferences({ showUnveiling: false })).not.toThrow();
+    expect(() => savePreferences({ showUnveiling: false, musicVolume: 50 })).not.toThrow();
   });
 });

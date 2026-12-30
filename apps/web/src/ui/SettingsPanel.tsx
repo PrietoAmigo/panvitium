@@ -3,10 +3,10 @@ import { strings } from '@panvitium/shared';
 import { useGameStore } from '../store/gameStore.js';
 
 /**
- * Settings — a fixed gear in the top-right opening an overlay with this device's pop-up switch (the
- * Unveiling, on by default) and the local-first save tools: export (back up / move a game), import
- * (replace the current game from a pasted save), and a guarded hard reset. Audio and the
- * `DegradePass` knobs are deferred to the 5.3 art/audio track.
+ * Settings — a fixed gear in the top-right opening an overlay with this device's music volume and
+ * pop-up switch (the Unveiling, on by default) and the local-first save tools: export (back up / move a game), import
+ * (replace the current game from a pasted save), and a guarded hard reset. Volume for
+ * the other sounds and the `DegradePass` knobs are deferred to the 5.3 art/audio track.
  */
 export function SettingsPanel(): ReactElement {
   const open = useGameStore((s) => s.settingsOpen);
@@ -42,6 +42,8 @@ function SettingsOverlay({ onClose }: { onClose: () => void }): ReactElement {
   const hardReset = useGameStore((s) => s.hardReset);
   const showUnveiling = useGameStore((s) => s.preferences.showUnveiling);
   const setShowUnveiling = useGameStore((s) => s.setShowUnveiling);
+  const musicVolume = useGameStore((s) => s.preferences.musicVolume);
+  const setMusicVolume = useGameStore((s) => s.setMusicVolume);
 
   const [exported, setExported] = useState<string | null>(null);
   const [copied, setCopied] = useState(false);
@@ -79,6 +81,26 @@ function SettingsOverlay({ onClose }: { onClose: () => void }): ReactElement {
     <div className="settings-modal" role="dialog" aria-label={s.title}>
       <div className="settings-inner">
         <h2 className="settings-title">{s.title}</h2>
+
+        <section className="settings-section">
+          <h3 className="settings-section-title">{s.soundTitle}</h3>
+          <p className="settings-hint">{s.musicHint}</p>
+          <label className="settings-slider">
+            <span>{s.musicVolume}</span>
+            <input
+              type="range"
+              min={0}
+              max={100}
+              step={5}
+              value={musicVolume}
+              aria-valuetext={`${musicVolume}%`}
+              onChange={(e) => setMusicVolume(Number(e.currentTarget.value))}
+            />
+            <span className="settings-slider-value" aria-hidden="true">
+              {musicVolume}%
+            </span>
+          </label>
+        </section>
 
         <section className="settings-section">
           <h3 className="settings-section-title">{s.popupsTitle}</h3>
