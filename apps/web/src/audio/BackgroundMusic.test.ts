@@ -4,6 +4,7 @@ import { createRoot, type Root } from 'react-dom/client';
 import type { GameState } from '@panvitium/sim';
 import {
   ALTAR_DRUMS_SRC,
+  ALTAR_DRUMS_VOLUME,
   BACKGROUND_FADE_IN_MS,
   BACKGROUND_FADE_OUT_MS,
   BACKGROUND_MUSIC_SRC,
@@ -136,16 +137,17 @@ describe('BackgroundMusic', () => {
     expect(sounding.has(drums())).toBe(false);
     show(true, false, true);
     expect(drums().loop).toBe(true);
+    expect(ALTAR_DRUMS_VOLUME).toBeLessThan(FULL / 2); // behind the track, never in front
     expect(sounding.has(drums())).toBe(true);
     expect(drums().volume).toBe(0);
     pass(5000);
     expect(drums().volume).toBeGreaterThan(0);
-    expect(drums().volume).toBeLessThan(FULL / 2);
+    expect(drums().volume).toBeLessThan(ALTAR_DRUMS_VOLUME / 2);
     pass(5000);
-    expect(drums().volume).toBeCloseTo(FULL, 10);
+    expect(drums().volume).toBeCloseTo(ALTAR_DRUMS_VOLUME, 10);
     show(true, true, true);
     pass(CALL_DUCK_MS);
-    expect(drums().volume).toBeCloseTo(FULL / 4, 10);
+    expect(drums().volume).toBeCloseTo(ALTAR_DRUMS_VOLUME / 4, 10);
     show(true, false, false);
     pass(BACKGROUND_FADE_OUT_MS);
     // Out of the room the drums are gone; the track beneath never stopped.
@@ -191,7 +193,7 @@ describe('when the background music plays (App)', () => {
         container.querySelector<HTMLButtonElement>(`button[aria-label="${label}"]`)!.click(),
       );
     enter();
-    expect(drums().volume).toBeCloseTo(FULL, 10);
+    expect(drums().volume).toBeCloseTo(ALTAR_DRUMS_VOLUME, 10);
     go('To the Studio');
     pass(BACKGROUND_FADE_OUT_MS);
     expect(sounding.has(drums())).toBe(false);
@@ -200,7 +202,7 @@ describe('when the background music plays (App)', () => {
     expect(sounding.has(drums())).toBe(true);
     expect(drums().volume).toBe(0);
     pass(BACKGROUND_FADE_IN_MS);
-    expect(drums().volume).toBeCloseTo(FULL, 10);
+    expect(drums().volume).toBeCloseTo(ALTAR_DRUMS_VOLUME, 10);
   });
 
   it('plays on over the Ledger, which commits nothing', () => {

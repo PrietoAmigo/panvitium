@@ -1,4 +1,4 @@
-import { useEffect, useRef, type ReactElement } from 'react';
+import { useCallback, useEffect, useRef, type ReactElement } from 'react';
 import { ASSET_BASE } from '../menus/degrade.data.js';
 import { fadeVolume } from '../menus/katabasisMusic.js';
 
@@ -12,8 +12,11 @@ import { fadeVolume } from '../menus/katabasisMusic.js';
 export const BACKGROUND_MUSIC_SRC = `${ASSET_BASE}/music/the_hollow_vigil.mp3`;
 /** The drums laid over it. The two share no pulse, so they are never synced. */
 export const ALTAR_DRUMS_SRC = `${ASSET_BASE}/music/the_hollow_vigil_drums.mp3`;
-/** Each track at full presence. */
+/** The main track at full presence. */
 export const BACKGROUND_MUSIC_VOLUME = 0.3;
+/** The drums at full presence: faint, about 9 dB beneath the main track (their file is the louder
+ *  of the two by 2.6 dB). */
+export const ALTAR_DRUMS_VOLUME = 0.08;
 /** The long rise out of silence: after the title menu, after each Anabasis, and (the drums) on
  *  entering the Altar Room. */
 export const BACKGROUND_FADE_IN_MS = 10_000;
@@ -58,10 +61,12 @@ function runFade(
  */
 function Track({
   src,
+  volume,
   playing,
   ducked,
 }: {
   src: string;
+  volume: number;
   playing: boolean;
   ducked: boolean;
 }): ReactElement {
@@ -69,10 +74,10 @@ function Track({
   const presence = useRef(0);
   const duck = useRef(1);
 
-  const apply = (): void => {
+  const apply = useCallback((): void => {
     const el = ref.current;
-    if (el) el.volume = BACKGROUND_MUSIC_VOLUME * presence.current * duck.current;
-  };
+    if (el) el.volume = volume * presence.current * duck.current;
+  }, [volume]);
 
   useEffect(() => {
     const el = ref.current;
@@ -99,7 +104,7 @@ function Track({
       /* media unsupported (e.g. test env): ignore */
     }
     return runFade(presence.current, 1, BACKGROUND_FADE_IN_MS, set);
-  }, [playing]);
+  }, [playing, apply]);
 
   useEffect(
     () =>
@@ -107,7 +112,7 @@ function Track({
         duck.current = v;
         apply();
       }),
-    [ducked],
+    [ducked, apply],
   );
 
   return <audio ref={ref} src={src} loop preload="auto" aria-hidden="true" />;
@@ -125,8 +130,18 @@ export function BackgroundMusic({
 }): ReactElement {
   return (
     <>
-      <Track src={BACKGROUND_MUSIC_SRC} playing={playing} ducked={ducked} />
-      <Track src={ALTAR_DRUMS_SRC} playing={playing && atAltar} ducked={ducked} />
+      <Track
+        src={BACKGROUND_MUSIC_SRC}
+        volume={BACKGROUND_MUSIC_VOLUME}
+        playing={playing}
+        ducked={ducked}
+      />
+      <Track
+        src={ALTAR_DRUMS_SRC}
+        volume={ALTAR_DRUMS_VOLUME}
+        playing={playing && atAltar}
+        ducked={ducked}
+      />
     </>
   );
 }
