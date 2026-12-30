@@ -234,7 +234,7 @@ The quoted text after a take-option (— "…") is the **player-facing sub-label
 - Caller: Unknown
 - Requirements: none
 - Choices:
-    - [Mmm... how much cheaper?] -> nothing()
+    - [No, thanks.] -> nothing()
 
 * * *
 

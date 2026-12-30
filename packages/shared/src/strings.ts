@@ -1484,7 +1484,7 @@ export const strings = {
         'ISP-change': {
           title: 'ISP Change',
           tag: 'unknown caller',
-          choices: [{ label: 'Mmm... how much cheaper?' }],
+          choices: [{ label: 'No, thanks.' }],
         },
       } as Record<string, CallCopy>,
     },
