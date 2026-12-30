@@ -870,7 +870,7 @@ export const strings = {
         from: 'Fausto Cescru',
         addr: 'fausto.cescru@cescru.es',
         subject: 'Take this with you',
-        body: 'Enough. I have spent upon you a courtesy that your blood was never owed, and you have answered it with silence and the low cunning of the gutter you crawled out of. Do you imagine a man of my house cannot see you climbing your way up a stair my line bled nine generations to mount?\n\nYou are base blood. You found a thing in the dirt that was meant for better men than you, and you rode it up without earning a single step of the ascent. I will not stoop to beg a guttersnipe for his trick. I will do what my name has done to upstarts since before your grandfathers were filth on a road.\n\nOne gift remains for you. Blood such as yours would never recognise it as a gift, but recognition is no longer required. Every word that follows belongs to you now. You will carry what I have written.\n\nQui hanc epistulam legit aut tenet, maledictus esto. Marcescat sanguis eius, deficiant manus eius, et aurum eius in cinerem vertatur. Quamdiu haec verba manent, manet maledictio.',
+        body: 'Enough. I have spent upon you a courtesy that your blood was never owed, and you have answered it with silence and the low cunning of the gutter you crawled out of. Do you imagine a man of my house cannot see you climbing your way up a stair my line bled nine generations to mount?\n\nYou are base blood. You found a thing in the dirt that was meant for better men than you, and you rode it up without earning a single step of the ascent. I will not stoop to beg a guttersnipe for his trick. I will do what my name has done to upstarts since before your grandfathers were filth on a road.\n\nQui hanc epistulam legit aut tenet, maledictus esto. Marcescat sanguis eius, deficiant manus eius, et aurum eius in cinerem vertatur. Quamdiu haec verba manent, manet maledictio.',
       },
       'fausto-5': {
         from: 'Fausto Cescru',
@@ -1325,8 +1325,7 @@ export const strings = {
     // untranslated (ADR-020). Canonical content: docs/PANVITIUM-CALLS-IN.md. `title` names the call
     // outside the call stage (the buffs HUD rings).
     callIn: {
-      // Top-left corner mark on the call stage, and the hint under a playing recording.
-      kicker: 'Panvitium · the line',
+      // The hint under a playing recording.
       skip: 'tap to skip',
       // Display names for the buff/debuff fields an effect can touch, used to GENERATE each option's
       // sub-label (see `describeCallInEffects`). Stored lower-case for mid-sentence use; the generator
@@ -1484,7 +1483,7 @@ export const strings = {
         'ISP-change': {
           title: 'ISP Change',
           tag: 'unknown caller',
-          choices: [{ label: 'Mmm... how much cheaper?' }],
+          choices: [{ label: 'No, thanks.' }],
         },
       } as Record<string, CallCopy>,
     },

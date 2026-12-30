@@ -330,9 +330,6 @@ export function SmartphoneCallIn({
         <DegradedScene roomId="studio" backdrop={CALL_PLATE_ANSWERING} figures={figures} />
       </div>
       <div className="callin-vignette" aria-hidden="true" />
-      <div className="callin-kicker" aria-hidden="true">
-        {strings.phone.callIn.kicker}
-      </div>
 
       {/* the answered overlay — translucent, so the room stays behind */}
       <div className="callin-answered" style={{ opacity: overlayOpacity }}>

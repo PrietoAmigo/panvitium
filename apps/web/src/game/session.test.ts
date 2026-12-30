@@ -45,10 +45,10 @@ describe('session', () => {
     expect(r.inKatabasis).toBe(true);
   });
 
-  it('grants Desidia for the offline span (0.2/min), capped (ADR-033)', () => {
+  it('grants Desidia for the offline span (1/min), capped (ADR-033)', () => {
     const saved = startNewGame(0); // desidia 0, base cap 120
-    // 10 minutes away = 600 s → 600 × 0.2/60 = 2 desidia.
-    expect(resumeGame(saved, 600_000).desidia).toBeCloseTo(2, 6);
+    // 10 minutes away = 600 s → 600 × 1/60 = 10 desidia.
+    expect(resumeGame(saved, 600_000).desidia).toBeCloseTo(10, 6);
     // A long absence saturates at the cap.
     expect(resumeGame(saved, 1e12).desidia).toBe(120);
   });
