@@ -334,12 +334,9 @@ export const strings = {
     /** "Confirm \u00b7 no fee". */
     confirm: 'Confirm',
     noFee: 'no fee',
-    /** The meta line under an available contract. */
-    finalNote: 'One per tier.',
     /** "Requires Tier {N} \u00b7 {threshold} gold in reserve". */
     requiresTier: 'Requires Tier',
     otherChosen: 'Another contract holds this tier.',
-    inForce: 'In force for the life of the account.',
     /** The live multiplier readout for Long-term investing: "Now \u00d7{mult}". */
     liveNow: 'Now',
 
