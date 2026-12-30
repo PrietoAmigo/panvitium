@@ -97,7 +97,7 @@ becomes unbearably noisy, loosen one of those two flags rather than `strict` as 
 
 ## Status
 
-**Current test count: 1706** (sim 701 · shared 128 · api 20 · web 857). Save schema: **v16**.
+**Current test count: 1717** (sim 701 · shared 128 · api 20 · web 868). Save schema: **v16**.
 
 The game is mechanically complete and playable end-to-end. Phases 2 (infrastructure), 3 (gameplay)
 and 4 (content depth), the economy-parity pass, and the Phase 5 tracks that surfaced the sim, rebuilt
@@ -198,9 +198,9 @@ _Katabasis_ unaided in playtest.
 
 ### Audio (5.3, ADR-014)
 
-Sound plays today through plain HTML5 `<audio>`: the title music, the descent's ambient score, the
-incoming-call recordings and vibration, the jumpscare, and two cues (Fausto's knock, the Banshee's
-scream) through the `apps/web/src/audio/audio.ts` facade, whose other events are still silent.
+Sound plays today through plain HTML5 `<audio>`: the title music, the background music, the descent's
+ambient score, the incoming-call recordings and vibration, the jumpscare, and two cues (Fausto's
+knock, the Banshee's scream) through the `apps/web/src/audio/audio.ts` facade, whose other events are still silent.
 Remaining: settle the event taxonomy, supply the rest of the asset set, move to Howler when richer
 mixing is needed, and add mute/volume to Settings. **Done when** the core events have sound.
 
