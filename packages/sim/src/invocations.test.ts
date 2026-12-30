@@ -424,7 +424,7 @@ describe('Katabasis dispels all invocations (02 §7)', () => {
   });
 });
 
-describe('tick outcome source tagging (player-only PC log)', () => {
+describe('tick outcome source tagging (player-only outcome ledgers)', () => {
   it('tags acolyte outcomes; player outcomes stay untagged', () => {
     const base = fresh('source-tag', 0);
     const s: GameState = {

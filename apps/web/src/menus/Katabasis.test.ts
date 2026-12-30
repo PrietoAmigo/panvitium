@@ -101,7 +101,7 @@ beforeEach(() => {
     ready: false,
     katabasisPhase: null,
     katabasisEntry: null,
-    log: [],
+    logosLog: [],
     notice: null,
     emptyHandedWarning: false,
     firstDescentPlaying: false,

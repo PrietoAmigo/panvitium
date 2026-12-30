@@ -45,7 +45,7 @@ beforeEach(() => {
     saveVersion: 0,
     deviceId: '',
     ready: false,
-    log: [],
+    logosLog: [],
     notice: null,
     katabasisPhase: null,
     user: null,

@@ -14,7 +14,6 @@ const EXECUTABLES = [
   { id: 'Analytics', color: '#1f9e8f', glyph: '\u03A3' },
   { id: 'Achievements', color: '#c79a2b', glyph: '★' },
   { id: 'Emails', color: '#9e6b4a', glyph: '\u2709' },
-  { id: 'Logs', color: '#3a3a3e', glyph: '>_' },
   // A calculator's face: its signs in a 2 × 2 grid (decorative; the tile reads as its name).
   { id: 'Calculator', color: '#5a6170', glyph: '+\u2212\u00D7=', grid: true },
 ] as const;

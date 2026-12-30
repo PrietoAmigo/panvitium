@@ -4,14 +4,15 @@
  * helpers and the sim's `tick` / `startAction`. UI-only state (current room, open panel) lives in
  * components, not here.
  *
- * It also keeps transient, NON-persisted channels surfaced from the sim each tick: a rolling
- * outcome `log` (the PC's game log, 02 §10), the maleficia Emptio has just brought home, queued
- * for their Unveiling, and the subliminal plates waiting to flash. None of them is part of the
- * save; nor are the device-local `preferences` (the Settings switches), which live under their own
- * localStorage key (see preferences.ts).
+ * It also keeps transient, NON-persisted channels surfaced from the sim each tick: the last few
+ * Logos outcomes (`logosLog`) and Indagatio / Emptio outcomes (`searchLog`), the maleficia Emptio
+ * has just brought home, queued for their Unveiling, and the subliminal plates waiting to flash.
+ * None of them is part of the save; nor are the device-local `preferences` (the Settings switches),
+ * which live under their own localStorage key (see preferences.ts).
  */
 import { create } from 'zustand';
 import {
+  ACTIONS,
   tick,
   startAction,
   depositThesaurus as depositThesaurusSim,
@@ -88,8 +89,8 @@ import {
 } from '../api/sync.js';
 import { audio } from '../audio/audio.js';
 
-/** How many recent outcomes the PC log keeps (02 §10). */
-const LOG_CAP = 100;
+/** How many recent temptations the Chthonic Logos's ledger keeps. */
+export const LOGOS_LOG_CAP = 5;
 
 /** How many recent Indagatio / Emptio outcomes the Indagatio menu's log keeps. */
 export const SEARCH_LOG_CAP = 3;
@@ -168,12 +169,15 @@ interface GameStore {
   saveVersion: number;
   deviceId: string;
   ready: boolean;
-  /** Recent outcomes, newest first (transient; not persisted). */
-  log: OutcomeEvent[];
+  /**
+   * The last `LOGOS_LOG_CAP` Logos outcomes, newest first, for the scroll's ledger (transient; not
+   * persisted).
+   */
+  logosLog: OutcomeEvent[];
   /**
    * The last `SEARCH_LOG_CAP` Indagatio and Emptio outcomes, newest first, for the Indagatio menu's
-   * log (transient; not persisted). Kept apart from `log` because a looping Suggestion (1 s) would
-   * push a 30-minute search out of the shared hundred long before the next one lands.
+   * log (transient; not persisted). Kept apart from `logosLog` because a looping Suggestion (1 s)
+   * would push a 30-minute search out long before the next one lands.
    */
   searchLog: OutcomeEvent[];
   /** The id of the most recently unlocked achievement (03 §7), for a toast; null when dismissed. */
@@ -226,7 +230,7 @@ interface GameStore {
   preferences: Preferences;
   /** Load (or start) the game. Idempotent. */
   init: () => void;
-  /** Advance the sim by `deltaSeconds`, folding its outcomes into the log and the Unveilings. */
+  /** Advance the sim by `deltaSeconds`, folding its outcomes into the logs and the Unveilings. */
   advance: (deltaSeconds: number) => void;
   /** Begin an Opera action (pays its cost and queues it), or set a notice if it can't start. */
   act: (actionId: string, target?: string) => void;
@@ -464,7 +468,7 @@ export const useGameStore = create<GameStore>((set, get) => ({
   saveVersion: 0,
   deviceId: '',
   ready: false,
-  log: [],
+  logosLog: [],
   searchLog: [],
   ...NO_OBTAINED,
   subliminalQueue: [],
@@ -535,17 +539,19 @@ export const useGameStore = create<GameStore>((set, get) => ({
       return;
     }
     set((s) => {
-      // The PC Logs program is the player's own action log: acolyte outcomes are tagged with a
-      // source and excluded here (they have their own surface, the Analytics Actions tab). PI's
-      // automatic asset tracing is the player's own account at work, so its Indagatio shows.
+      // Both logs record the player's own actions: acolyte outcomes are tagged with a source and
+      // excluded here (they have their own surface, the Analytics Actions tab). PI's automatic
+      // asset tracing is the player's own account at work, so its Indagatio shows.
       const playerEvents = events.filter(
         (e) => e.source === undefined || e.source === 'player' || e.source === 'tracing',
       );
-      const log =
-        playerEvents.length > 0
-          ? [...playerEvents].reverse().concat(s.log).slice(0, LOG_CAP)
-          : s.log;
-      // The Indagatio menu's log reads the same outcomes, keeping only its own two rites.
+      // The Chthonic Logos's ledger keeps only the Logos rites.
+      const logosEvents = playerEvents.filter((e) => ACTIONS[e.actionId]?.category === 'logos');
+      const logosLog =
+        logosEvents.length > 0
+          ? [...logosEvents].reverse().concat(s.logosLog).slice(0, LOGOS_LOG_CAP)
+          : s.logosLog;
+      // The Indagatio menu's log keeps only its own two rites.
       const searchEvents = playerEvents.filter((e) => SEARCH_LOG_ACTIONS.has(e.actionId));
       const searchLog =
         searchEvents.length > 0
@@ -555,7 +561,7 @@ export const useGameStore = create<GameStore>((set, get) => ({
       const acquired = events.flatMap((e) => e.maleficiaAcquired ?? []);
       return {
         state,
-        log,
+        logosLog,
         searchLog,
         ...obtainedPatch(s.unveilQueue, acquired, s.preferences.showUnveiling),
         ...noticePatch,
@@ -775,7 +781,7 @@ export const useGameStore = create<GameStore>((set, get) => ({
       state,
       katabasisPhase: 'anabasis',
       katabasisEntry: null,
-      log: [],
+      logosLog: [],
       searchLog: [],
       ...NO_OBTAINED,
       notice: null,
@@ -825,7 +831,7 @@ export const useGameStore = create<GameStore>((set, get) => ({
     set({
       ...loaded,
       ready: true,
-      log: [],
+      logosLog: [],
       searchLog: [],
       ...NO_OBTAINED,
       notice: null,
@@ -935,7 +941,7 @@ export const useGameStore = create<GameStore>((set, get) => ({
     set({
       ...loaded,
       ready: true,
-      log: [],
+      logosLog: [],
       searchLog: [],
       ...NO_OBTAINED,
       notice: null,
@@ -1008,7 +1014,7 @@ export const useGameStore = create<GameStore>((set, get) => ({
       set({
         ...loaded,
         pendingConflict: null,
-        log: [],
+        logosLog: [],
         searchLog: [],
         ...NO_OBTAINED,
         notice: null,

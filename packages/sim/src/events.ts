@@ -1,6 +1,6 @@
 /**
  * Outcome events — the transient record of what an Opera action produced (02 §2), surfaced to the
- * UI for the log and the Unveiling. These are NOT part of the persisted state; `tick` returns the
+ * UI for the outcome ledgers and the Unveiling. These are NOT part of the persisted state; `tick` returns the
  * events generated that tick and the caller decides what to show.
  */
 import { type Tier } from './probability.js';
@@ -15,7 +15,7 @@ export interface OutcomeEvent {
   /**
    * Who produced this outcome. Absent ⇒ the player's own action (the default). Acolyte delegations
    * tag their outcomes so a consumer can separate them; PI's automatic asset tracing (the account's
-   * free Indagatio) tags `tracing`. The PC Logs program shows player and tracing outcomes.
+   * free Indagatio) tags `tracing`. The UI's outcome ledgers show player and tracing outcomes.
    * Transient (events are not persisted).
    */
   readonly source?: EventSource;
