@@ -73,6 +73,31 @@ describe('buildGoetia view-model adapter', () => {
   });
 });
 
+describe('buildGoetia blocks the other apexes once one is summoned this lifetime', () => {
+  const blockedIds = (lifetime: object): string[] => {
+    const base = richState();
+    return buildGoetia({ ...base, lifetime: { ...base.lifetime, ...lifetime } })
+      .entries.filter((e) => e.blocked !== undefined)
+      .map((e) => e.id);
+  };
+  const otherApexes = buildGoetia(richState())
+    .entries.filter((e) => e.isApex && e.id !== 'midas')
+    .map((e) => e.id);
+
+  it('blocks nothing before any apex is summoned', () => {
+    expect(blockedIds({})).toEqual([]);
+  });
+
+  it('blocks every other apex, and only those, while the summoned one is bound', () => {
+    expect(otherApexes.length).toBeGreaterThan(0);
+    expect(blockedIds({ invocations: { midas: 1 }, apexInvoked: 'midas' })).toEqual(otherApexes);
+  });
+
+  it('keeps them blocked after it is dispelled, leaving it free to be summoned again', () => {
+    expect(blockedIds({ invocations: {}, apexInvoked: 'midas' })).toEqual(otherApexes);
+  });
+});
+
 describe('buildGoetia effect lines (sim-derived, not stale static copy)', () => {
   const effectOf = (id: string): string => {
     const e = buildGoetia(richState()).entries.find((x) => x.id === id);

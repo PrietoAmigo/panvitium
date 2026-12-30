@@ -154,10 +154,15 @@ export function MagnaGoetiaBook({
               <button
                 type="button"
                 className="gb-summon"
-                disabled={!entry.unlocked || entry.atCap}
+                disabled={!entry.unlocked || entry.atCap || entry.blocked !== undefined}
+                title={entry.blocked}
                 onClick={() => onSummon(entry.id)}
               >
-                {entry.atCap ? 'Bound' : entry.unlocked ? 'Summon' : 'Sealed'}
+                {entry.atCap
+                  ? 'Bound'
+                  : entry.unlocked && entry.blocked === undefined
+                    ? 'Summon'
+                    : 'Sealed'}
               </button>
               {/* Always shown; with nothing bound there is nothing to unbind, so it reads disabled. */}
               <button

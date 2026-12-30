@@ -319,15 +319,10 @@ function PrinceInscription({
       </div>
 
       {maxed ? (
-        <>
-          <div className="ins-line ins-devotion" style={cutDelay(8)}>
-            {devotionFigure}
-            <span className="ins-toward">Devotion paid</span>
-          </div>
-          <div className="ins-line ins-sated" style={cutDelay(9)}>
-            It is sated. The rank is yours, and cannot be unmade.
-          </div>
-        </>
+        <div className="ins-line ins-devotion" style={cutDelay(8)}>
+          {devotionFigure}
+          <span className="ins-toward">Devotion paid</span>
+        </div>
       ) : (
         <div className="ins-line ins-devotion" style={cutDelay(8)}>
           {devotionFigure}
@@ -410,7 +405,8 @@ function StatuesPlace({
   const chosen = ended ? null : sel;
   const chosenMaxed = chosen !== null && sinLevel(state.devotion[chosen]) >= MAX_SIN_LEVEL;
   // Holding the chosen statue pours into his Sin through the hold ramp (a tap pours a little). A
-  // mastered Prince takes nothing more, and an empty pool gives nothing.
+  // mastered Prince takes nothing more (a hold that masters him ends there), and an empty pool gives
+  // nothing.
   const { holding, begin, stop } = useHoldPour(
     (d) => {
       if (chosen !== null) offer(chosen, d);

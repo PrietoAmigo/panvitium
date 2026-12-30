@@ -821,15 +821,14 @@ describe('The Princes speak (the carved inscription, no menu)', () => {
     });
   });
 
-  it('a mastered Prince is sated and takes no more', () => {
+  it('a mastered Prince takes no more', () => {
     withRaf(() => {
       const s = store().state as GameState;
       princes({ souls: bn(1000), devotion: { ...s.devotion, gula: bn(180 ** 4) } });
       act(() => statue('gula').click());
       expect(inscription()!.textContent).toContain('Mastered');
-      expect(inscription()!.textContent).toContain(
-        'It is sated. The rank is yours, and cannot be unmade.',
-      );
+      expect(inscription()!.textContent).toContain('Devotion paid');
+      expect(inscription()!.textContent).not.toContain('sated');
       act(() => {
         statue('gula').dispatchEvent(new Event('pointerdown', { bubbles: true }));
       });
@@ -838,6 +837,28 @@ describe('The Princes speak (the carved inscription, no menu)', () => {
       });
       expect(devotion('gula')).toBe(180 ** 4);
       expect((store().state as GameState).souls.toNumber()).toBe(1000);
+    });
+  });
+
+  it('a hold that masters a Prince ends there, though the button is still down', () => {
+    withRaf(() => {
+      const mastery = 180 ** 4;
+      const s = store().state as GameState;
+      princes({ souls: bn(1e12), devotion: { ...s.devotion, gula: bn(mastery - 100) } });
+      act(() => statue('gula').click());
+      act(() => {
+        statue('gula').dispatchEvent(new Event('pointerdown', { bubbles: true }));
+      });
+      for (let i = 0; i < 40; i++) {
+        act(() => {
+          vi.advanceTimersByTime(100);
+        });
+      }
+      expect(inscription()!.textContent).toContain('Mastered');
+      expect(devotion('gula')).toBe(mastery);
+      expect((store().state as GameState).souls.toNumber()).toBe(1e12 - 100);
+      // No longer pouring: the figure is out of its ember.
+      expect(container!.querySelector('.ins-dev.is-pour')).toBeNull();
     });
   });
 

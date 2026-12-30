@@ -3516,16 +3516,6 @@ body {
   font-size: 1.0625rem;
   color: var(--dim);
 }
-.katabasis-flow .ins-sated {
-  margin-top: 1rem;
-  font-family: var(--font-display);
-  font-weight: 600;
-  letter-spacing: 0.2em;
-  text-transform: uppercase;
-  font-size: 0.8125rem;
-  line-height: 1.6;
-  color: var(--ember);
-}
 
 /* ── Sigil inscription panel (slides from the right) ──────────────────────── */
 .katabasis-flow .panel {

@@ -29,7 +29,8 @@ const HOLD_MAX_STEP = 2.5e9;
 /**
  * The press-and-hold pour, apart from any element: `begin` (wire it to `onPointerDown`) starts the
  * ramp, stepping `onStep` every HOLD_STEP_MS; it stops on pointerup / pointercancel anywhere in the
- * window, or on `stop` (wire it to `onPointerLeave`). While `disabled` a press does nothing. The
+ * window, or on `stop` (wire it to `onPointerLeave`). While `disabled` a press does nothing, and a
+ * hold still down when it becomes `disabled` ends there (pouring again takes a new press). The
  * HoldButton is one target; the end-state obelisk, an invisible hotspot, is another.
  */
 export function useHoldPour(
@@ -78,6 +79,9 @@ export function useHoldPour(
     window.addEventListener('pointercancel', stop);
   }, [disabled, frame, stop]);
 
+  useEffect(() => {
+    if (disabled) stop();
+  }, [disabled, stop]);
   useEffect(() => stop, [stop]);
 
   return { holding, begin, stop };

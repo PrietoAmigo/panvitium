@@ -7,7 +7,8 @@
  * art/invocationPlates.test.ts, and the adapter's plate urls in game/invocations.test.ts. Also the
  * lore: set apart from both pages (its own flow across their bottom halves, laid out in menus.css and
  * measured in e2e/magna-goetia.spec.ts), with its `*…*` spans as `<em>`. And Dispel: always shown,
- * disabled while nothing is bound.
+ * disabled while nothing is bound. And Summon: disabled, with the reason as its tooltip, while another
+ * apex shuts the entry out.
  */
 import { describe, it, expect, afterEach } from 'vitest';
 import { act, createElement } from 'react';
@@ -153,6 +154,26 @@ describe('the Magna Goetia lore', () => {
     render([FAMILIAR, IMP]);
     open('Imp');
     expect(lore()).toBeNull();
+  });
+});
+
+describe('the Magna Goetia Summon button', () => {
+  const summon = (): HTMLButtonElement | null => container!.querySelector('.gb-summon');
+
+  it('is enabled on an unlocked entry with nothing in its way', () => {
+    render([IMP]);
+    open('Imp');
+    expect(summon()?.textContent).toBe('Summon');
+    expect(summon()?.disabled).toBe(false);
+    expect(summon()?.hasAttribute('title')).toBe(false);
+  });
+
+  it('is sealed and disabled on an unlocked entry that is blocked, and says why', () => {
+    render([{ ...IMP, isApex: true, blocked: 'Another apex answers.' }]);
+    open('Imp');
+    expect(summon()?.textContent).toBe('Sealed');
+    expect(summon()?.disabled).toBe(true);
+    expect(summon()?.title).toBe('Another apex answers.');
   });
 });
 
