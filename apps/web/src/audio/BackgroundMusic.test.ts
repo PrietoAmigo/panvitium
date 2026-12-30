@@ -3,6 +3,7 @@ import { act, createElement } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
 import type { GameState } from '@panvitium/sim';
 import {
+  ALTAR_DRUMS_SRC,
   BACKGROUND_FADE_IN_MS,
   BACKGROUND_FADE_OUT_MS,
   BACKGROUND_MUSIC_SRC,
@@ -69,12 +70,14 @@ afterEach(() => {
 
 const el = (): HTMLAudioElement =>
   container.querySelector<HTMLAudioElement>(`audio[src="${BACKGROUND_MUSIC_SRC}"]`)!;
+const drums = (): HTMLAudioElement =>
+  container.querySelector<HTMLAudioElement>(`audio[src="${ALTAR_DRUMS_SRC}"]`)!;
 /** Let `ms` pass, and a couple of frames for a fade due by then to land. */
 const pass = (ms: number): void => act(() => void vi.advanceTimersByTime(ms + 40));
 
 describe('BackgroundMusic', () => {
-  const show = (playing: boolean, ducked = false): void =>
-    act(() => root.render(createElement(BackgroundMusic, { playing, ducked })));
+  const show = (playing: boolean, ducked = false, atAltar = false): void =>
+    act(() => root.render(createElement(BackgroundMusic, { playing, atAltar, ducked })));
 
   it('loops, and rises from silence to full over ten seconds', () => {
     expect(BACKGROUND_FADE_IN_MS).toBe(10_000);
@@ -126,6 +129,30 @@ describe('BackgroundMusic', () => {
     pass(BACKGROUND_FADE_IN_MS);
     expect(el().volume).toBeCloseTo(FULL / 4, 10);
   });
+
+  it('lays the looping drums over the track at the altar, by the same fades and call rule', () => {
+    show(true);
+    pass(BACKGROUND_FADE_IN_MS);
+    expect(sounding.has(drums())).toBe(false);
+    show(true, false, true);
+    expect(drums().loop).toBe(true);
+    expect(sounding.has(drums())).toBe(true);
+    expect(drums().volume).toBe(0);
+    pass(5000);
+    expect(drums().volume).toBeGreaterThan(0);
+    expect(drums().volume).toBeLessThan(FULL / 2);
+    pass(5000);
+    expect(drums().volume).toBeCloseTo(FULL, 10);
+    show(true, true, true);
+    pass(CALL_DUCK_MS);
+    expect(drums().volume).toBeCloseTo(FULL / 4, 10);
+    show(true, false, false);
+    pass(BACKGROUND_FADE_OUT_MS);
+    // Out of the room the drums are gone; the track beneath never stopped.
+    expect(sounding.has(drums())).toBe(false);
+    expect(el().volume).toBeCloseTo(FULL, 10);
+    expect(sounding.has(el())).toBe(true);
+  });
 });
 
 describe('when the background music plays (App)', () => {
@@ -158,6 +185,24 @@ describe('when the background music plays (App)', () => {
     expect(el().volume).toBeCloseTo(FULL, 10);
   });
 
+  it('drums in the Altar Room alone', () => {
+    const go = (label: string): void =>
+      act(() =>
+        container.querySelector<HTMLButtonElement>(`button[aria-label="${label}"]`)!.click(),
+      );
+    enter();
+    expect(drums().volume).toBeCloseTo(FULL, 10);
+    go('To the Studio');
+    pass(BACKGROUND_FADE_OUT_MS);
+    expect(sounding.has(drums())).toBe(false);
+    expect(el().volume).toBeCloseTo(FULL, 10);
+    go('To the Altar');
+    expect(sounding.has(drums())).toBe(true);
+    expect(drums().volume).toBe(0);
+    pass(BACKGROUND_FADE_IN_MS);
+    expect(drums().volume).toBeCloseTo(FULL, 10);
+  });
+
   it('plays on over the Ledger, which commits nothing', () => {
     enter();
     act(() => store().openKatabasis());
@@ -170,9 +215,11 @@ describe('when the background music plays (App)', () => {
     act(() => store().beginKatabasis());
     pass(BACKGROUND_FADE_OUT_MS);
     expect(sounding.has(el())).toBe(false);
+    expect(sounding.has(drums())).toBe(false);
     act(() => store().confirmKatabasis());
     pass(1000);
     expect(sounding.has(el())).toBe(false);
+    expect(sounding.has(drums())).toBe(false);
     act(() => store().landAnabasis());
     expect(sounding.has(el())).toBe(true);
     expect(el().volume).toBe(0);

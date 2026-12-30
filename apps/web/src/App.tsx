@@ -309,7 +309,7 @@ export function App(): ReactElement {
   // The background music plays whenever the player is in the world above: from the title's dismissal,
   // and again from each landing out of Anabasis. A committed descent silences it from its first moment
   // (the first-descent cinematic included), as does the end; the Ledger (STATUS QUO) commits nothing,
-  // so it plays on there.
+  // so it plays on there. Its drums join it in the Altar Room alone.
   const inDescent = useGameStore(
     (s) => s.katabasisPhase === 'anabasis' || s.state?.inKatabasis === true,
   );
@@ -404,7 +404,7 @@ export function App(): ReactElement {
       <ConflictModal />
       <SettingsPanel />
       <TitleSequence />
-      <BackgroundMusic playing={musicPlaying} ducked={onCall} />
+      <BackgroundMusic playing={musicPlaying} atAltar={room === 'altar'} ducked={onCall} />
       {/* Every menu is its own full-surface overlay (designed reliquary / grimoire / desk /
           parchment / phone); none wears a framed panel. */}
       {panel === 'maleficia' && <Loculi onClose={closePanel} />}

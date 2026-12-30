@@ -97,7 +97,7 @@ becomes unbearably noisy, loosen one of those two flags rather than `strict` as 
 
 ## Status
 
-**Current test count: 1715** (sim 701 · shared 128 · api 20 · web 866). Save schema: **v16**.
+**Current test count: 1717** (sim 701 · shared 128 · api 20 · web 868). Save schema: **v16**.
 
 The game is mechanically complete and playable end-to-end. Phases 2 (infrastructure), 3 (gameplay)
 and 4 (content depth), the economy-parity pass, and the Phase 5 tracks that surfaced the sim, rebuilt

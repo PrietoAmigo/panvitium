@@ -3,18 +3,21 @@ import { ASSET_BASE } from '../menus/degrade.data.js';
 import { fadeVolume } from '../menus/katabasisMusic.js';
 
 /**
- * The game's background music ("The Hollow Vigil"): one looping HTML5 audio element (the same
- * no-new-dependency approach as the title music and the Katabasis score, ADR-014) that plays the
- * whole time the player is in the world above. App decides when that is; the title menu and the
- * descent have music of their own.
+ * The game's background music ("The Hollow Vigil"): looping HTML5 audio elements (the same
+ * no-new-dependency approach as the title music and the Katabasis score, ADR-014). The main track
+ * plays the whole time the player is in the world above; its drums join it in the Altar Room alone.
+ * App decides when that is; the title menu and the descent have music of their own.
  */
 
 export const BACKGROUND_MUSIC_SRC = `${ASSET_BASE}/music/the_hollow_vigil.mp3`;
-/** The track at full presence. */
+/** The drums laid over it. The two share no pulse, so they are never synced. */
+export const ALTAR_DRUMS_SRC = `${ASSET_BASE}/music/the_hollow_vigil_drums.mp3`;
+/** Each track at full presence. */
 export const BACKGROUND_MUSIC_VOLUME = 0.3;
-/** The long rise out of silence, after the title menu and after each Anabasis. */
+/** The long rise out of silence: after the title menu, after each Anabasis, and (the drums) on
+ *  entering the Altar Room. */
 export const BACKGROUND_FADE_IN_MS = 10_000;
-/** The quick fall into silence when a Katabasis is triggered. */
+/** The quick fall into silence: when a Katabasis is triggered, and (the drums) on leaving the room. */
 export const BACKGROUND_FADE_OUT_MS = 700;
 /** What a call on the line leaves of the volume, wherever its fade stands. */
 export const CALL_DUCK = 0.25;
@@ -49,14 +52,16 @@ function runFade(
 }
 
 /**
- * `playing` fades the track in from its beginning, or out to a stop; `ducked` (a call is on the
+ * One looping track. `playing` fades it in from its beginning, or out to a stop; `ducked` (a call is on the
  * line) holds it at `CALL_DUCK` of its volume. The two are separate gains multiplied together, so a
  * call taken during the long fade-in still leaves a quarter of whatever the fade has reached.
  */
-export function BackgroundMusic({
+function Track({
+  src,
   playing,
   ducked,
 }: {
+  src: string;
   playing: boolean;
   ducked: boolean;
 }): ReactElement {
@@ -105,5 +110,23 @@ export function BackgroundMusic({
     [ducked],
   );
 
-  return <audio ref={ref} src={BACKGROUND_MUSIC_SRC} loop preload="auto" aria-hidden="true" />;
+  return <audio ref={ref} src={src} loop preload="auto" aria-hidden="true" />;
+}
+
+/** The main track while `playing`, with the drums over it while the player is also `atAltar`. */
+export function BackgroundMusic({
+  playing,
+  atAltar,
+  ducked,
+}: {
+  playing: boolean;
+  atAltar: boolean;
+  ducked: boolean;
+}): ReactElement {
+  return (
+    <>
+      <Track src={BACKGROUND_MUSIC_SRC} playing={playing} ducked={ducked} />
+      <Track src={ALTAR_DRUMS_SRC} playing={playing && atAltar} ducked={ducked} />
+    </>
+  );
 }
