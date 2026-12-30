@@ -33,6 +33,7 @@ import { codePlatesShown } from './game/subliminals.js';
 import { preloadImage } from './menus/DegradedScene.js';
 import { useGameStore } from './store/gameStore.js';
 import { audio, summonCue } from './audio/audio.js';
+import { BackgroundMusic } from './audio/BackgroundMusic.js';
 import { strings } from '@panvitium/shared';
 import {
   ACTIONS,
@@ -305,6 +306,15 @@ export function App(): ReactElement {
     }
   }, [onCall, callInView]);
 
+  // The background music plays whenever the player is in the world above: from the title's dismissal,
+  // and again from each landing out of Anabasis. A committed descent silences it from its first moment
+  // (the first-descent cinematic included), as does the end; the Ledger (STATUS QUO) commits nothing,
+  // so it plays on there.
+  const inDescent = useGameStore(
+    (s) => s.katabasisPhase === 'anabasis' || s.state?.inKatabasis === true,
+  );
+  const musicPlaying = ready && !titleOpen && !inDescent && !firstDescentPlaying && !gameEnded;
+
   const handleAction = (action: HotspotAction): void => {
     // While armed, the player's very next interaction is replaced by the one-time Doppelgänger scare
     // (no menu opens, no room change). Consume the arming, mark it seen (permanent + persisted), and
@@ -394,6 +404,7 @@ export function App(): ReactElement {
       <ConflictModal />
       <SettingsPanel />
       <TitleSequence />
+      <BackgroundMusic playing={musicPlaying} ducked={onCall} />
       {/* Every menu is its own full-surface overlay (designed reliquary / grimoire / desk /
           parchment / phone); none wears a framed panel. */}
       {panel === 'maleficia' && <Loculi onClose={closePanel} />}

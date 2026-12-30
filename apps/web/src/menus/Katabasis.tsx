@@ -987,9 +987,9 @@ export const SCORE_RESUME_MS = 1500;
  * moment the Princes appear; it falls across the whole Anabasis, from full at the rise, and is gone
  * the moment the room returns (the flow closes and the score stops with it). A descent reopened
  * from a save (`openedOn` the Princes) has no transit, so the score rises there over
- * `SCORE_RESUME_MS`. The Ledger (pre-commit) is silent, and so is the whole flow while the title
- * menu stands over it: a save closed mid-Katabasis mounts it beneath the title, whose own music
- * plays alone until the title is dismissed.
+ * `SCORE_RESUME_MS`. The score is silent on the Ledger (pre-commit), where the background music
+ * plays on, and through the whole flow while the title menu stands over it: a save closed
+ * mid-Katabasis mounts it beneath the title, whose own music plays alone until the title is dismissed.
  */
 function scoreCourse(
   screen: Screen,
