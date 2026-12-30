@@ -13,6 +13,7 @@
 // (App's `onChoose` -> the store's `answerCall` -> the sim's `applyCallEffects`).
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { pickIncomingCall } from './callIn.js';
+import { preloadCallVoice } from '../menus/callVoice.js';
 import { VIBRATION_SRC } from '../menus/calls-in.data.js';
 
 /** Ring window before an unanswered call is missed (docs: "Ring window is always 15 seconds"). */
@@ -150,6 +151,7 @@ export function useIncomingCall(
       recent.current = [id, ...recent.current].slice(0, RECENT_WINDOW);
       setRing(id);
       startVibration();
+      preloadCallVoice(id); // the ring is the head start its recording needs
       missTimer.current = setTimeout(endRing, RING_WINDOW_MS);
     }, CHECK_MS);
 

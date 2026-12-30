@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, type ReactElement } from 'react';
 import { strings } from '@panvitium/shared';
 import type { CallBeatView, CallInView } from '../game/callIn.js';
+import { callVoice } from './callVoice.js';
 import { CALL_AUDIO_BASE, CALL_PLATE_ANSWERING, CALL_PLATE_BASE } from './calls-in.data.js';
 import { DegradedScene } from './DegradedScene.js';
 import type { BoundInvocationVisual } from './types.js';
@@ -207,9 +208,8 @@ export function SmartphoneCallIn({
       // Safety / fileless fallback so a missing mp3 (tests, preview) still flows on.
       timers.current.sim = setTimeout(reveal, estimateDuration(b.line) * 1000);
       try {
-        const a = new Audio(audioBase + recording + '.mp3');
+        const a = callVoice(audioBase + recording + '.mp3'); // already downloading since the ring
         voice.current = a;
-        a.preload = 'auto';
         a.addEventListener('ended', () => {
           if (g !== gen.current) return;
           reveal();
@@ -226,13 +226,16 @@ export function SmartphoneCallIn({
           setPhase('type');
           startTyping(b);
         });
-        a.addEventListener('loadedmetadata', () => {
+        // The real length is known: the safety timer waits for it.
+        const onMetadata = (): void => {
           if (g !== gen.current) return;
           if (isFinite(a.duration) && a.duration > 0) {
             if (timers.current.sim) clearTimeout(timers.current.sim);
             timers.current.sim = setTimeout(reveal, (a.duration + 0.4) * 1000);
           }
-        });
+        };
+        if (a.readyState >= 1) onMetadata();
+        else a.addEventListener('loadedmetadata', onMetadata);
         void a.play().catch(() => undefined); // autoplay may be blocked — the safety timer still reveals
       } catch {
         /* no Audio (SSR/test) — the safety timer handles the reveal */
