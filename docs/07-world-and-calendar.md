@@ -1,7 +1,7 @@
 # 07: World and Calendar
 
 How time passes in *Panvitium* and how the world answers the player. Decisions: ADR-044 (calendar) and
-ADR-045 (stages, correspondence, living souls), as cut down by ADR-046 (the inbox). Letters: `05-email-content.md`. Dated examples of a
+ADR-045 (stages, correspondence, living souls), as cut down by ADR-046 and re-timed by ADR-047 (the inbox). Letters: `05-email-content.md`. Dated examples of a
 whole slow and fast game: `review/mail-sample.md` (generated from the live code).
 
 Everything under "The two layers" in `00-lore-bible.md` is author-only. No letter explains the
@@ -42,7 +42,7 @@ The world's stage follows `totalSoulsObtained`, which only a rewarded death rais
 | Stage | Reach | What it looks like from the desk |
 |---|---|---|
 | 0 local | 0 | Footbridges, squashes, a missing dog |
-| 1 regional | 10,000 | The relay called off; the insurers send a questionnaire |
+| 1 regional | 10,000 | The insurers send a questionnaire |
 | 2 national | 100,000 | The hospital takes over the fairground |
 | 3 international | 1,000,000 | The road bridge closed; nineteen men left in the warehouses |
 | 4 worldwide | 10,000,000 | Nothing new of its own: what the stage before began goes on |
@@ -52,8 +52,8 @@ Stages are dated once (`world.stageAt`). They are internal: no letter gives the 
 knows one. Stages and years are independent, so a careful player can spend years in stage 0, and the
 copies are written for both.
 
-Continuing threads: the Riverside Almanac (footbridge, heron, the Pelhams' squash: opening, fair, bridge,
-last number, from delight to despair) and Gideon (float, insurer, warehouses).
+Continuing threads: the Riverside Almanac (footbridge, heron, the Pelhams' squash: opening, fair, fairground,
+bridge, last number, from delight to despair) and Gideon (float, insurer, warehouses).
 
 The country, the world abroad and the prominent Sin have had no letters since ADR-046. Their measures
 (`world.stageAt`, `daysSinceStage`, `prominentSin`, `world.departureSin`) are kept and tested, and at present
@@ -61,8 +61,8 @@ nothing reads them.
 
 ## 3. The scheduler
 
-1. Nothing is sent while the gap runs: 6 minutes of live play after the Almanac's first number or its ward
-   report, 12 after a bulletin.
+1. Nothing is sent while the gap runs: 6 minutes of live play after the Almanac's first number, its fair or its
+   ward report, 12 after a bulletin.
 2. Then, of the bulletins whose span holds the present stage and whose conditions are met: the one whose span
    **closes soonest**; on a tie, the first in the table.
 3. One per pass. An id already received, deleted or not, never comes again. Stages passed over are not
@@ -70,7 +70,8 @@ nothing reads them.
 4. At a descent up to **two** letters are dated inside the absence, about a third and three quarters of
    the way through, on working days. They are chosen from the world as it stood at departure, so nothing
    decided at the return is backdated. Letters to someone at home (Gideon's) wait. A quiet world sends none.
-5. Once `almanac-last` is sent the Almanac is closed. The ward report then comes as a single sheet.
+5. Once `almanac-last` is sent the Almanac is closed. The ward report still comes, and its two
+   glad numbers no longer do.
 
 Story mail (`emails.ts`) neither waits for this nor resets it. No randomness is used.
 
@@ -120,7 +121,7 @@ some saves and level IV would stay. An unfinished game above the new Eternal Sin
 Semet already named. A save whose reach already exceeds the living would need the pool to
 start from a stated floor. No schema change for 1; an optional field for 2.
 
-## 5. Save notes (schema v17)
+## 5. Save notes (schema v18)
 
 - `state.calendar` (`at`, `carry`), required. `state.world` (`stageAt`, `mailGap`, `departureSin`) and
   `state.wardAt`, omitted when empty.
@@ -129,6 +130,10 @@ start from a stated floor. No schema change for 1; an optional field for 2.
   (`variant: 'v15'`) and starts with a full mail gap. Nothing is awarded and no delivered id comes again.
 - v16 → v17 takes the retired emails and their timers out of the inbox, and pins the rewritten ones already
   delivered to their old words (`variant: 'v16'` or `'v16-<copy>'`).
+- v17 → v18 pins the letters rewritten in ADR-047 in the same way (`'v17'` or `'v17-<copy>'`), gives the crisis
+  copy of `almanac-fair` the id `almanac-fairground`, and seeds `state.playSeconds` from the surface days of the
+  calendar. An archived copy may carry the `replies` it was sent with. `state.playSeconds` and
+  `state.flagFraying` are optional and omitted when zero or false.
 
 ## 6. Adding or changing a letter
 

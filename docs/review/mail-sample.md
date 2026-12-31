@@ -10,61 +10,62 @@ One level bought at each descent, 32 descents in about nineteen hours of play. T
 
 | Sent | World | Sender | Subject | Id | Copy |
 |---|---|---|---|---|---|
-| Thu 1 Jan 2015, 12:28 | local | The Riverside Almanac | The footbridge, a squash, and a missing dog | `newsletter-local` | ordinary |
+| Thu 1 Jan 2015, 11:24 | local | The Riverside Almanac | The footbridge, a squash, and a missing dog | `newsletter-local` | ordinary |
 | **Fri 1 May 2015, 18:40** | | | _Return 1. Foremost Sin: tristitia_ | | |
-| Fri 1 May 2015, 19:32 | local | Gideon Reyes | Welcome home, and a frank word about the float | `gideon-1` |  |
-| Fri 1 May 2015, 23:32 | local | Fr. Tom Brennan | It has been an age, my friend | `fr-tom-1` |  |
+| Fri 1 May 2015, 19:08 | local | Gideon Reyes | Welcome home, and a frank word about the float | `gideon-1` |  |
+| Fri 1 May 2015, 19:56 | local | Fr. Tom Brennan | It has been an age, my friend | `fr-tom-1` |  |
+| Fri 1 May 2015, 21:00 | local | The Riverside Almanac | The 2014 fair, and a modest squash | `almanac-fair` | ordinary |
 | **Wed 2 Sep 2015, 01:52** | | | _Return 2. Foremost Sin: tristitia_ | | |
+| Wed 2 Sep 2015, 01:56 | local | Fr. Tom Brennan | Bless you, and pay the whispers no mind | `fr-tom-2` |  |
 | Wed 2 Sep 2015, 02:44 | local | Gideon Reyes | A delicate matter about the house | `gideon-2` |  |
-| Thu 15 Oct 2015, 10:40 | local | The Riverside Almanac | The 2015 fair, and a modest squash | `almanac-fair` | ordinary |
+| Wed 2 Sep 2015, 03:08 | local | Sacred Heart Parish | Hard months | `parish-1` |  |
 | **Sat 2 Jan 2016, 09:04** | | | _Return 3. Foremost Sin: tristitia_ | | |
 | **Mon 2 May 2016, 13:52** | | | _Return 4. Foremost Sin: tristitia_ | | |
 | **Fri 2 Sep 2016, 17:28** | | | _Return 5. Foremost Sin: tristitia_ | | |
+| Fri 2 Sep 2016, 19:32 | local | Reuben Marsh | about your bottom room what i built | `reuben-1` |  |
+| Fri 2 Sep 2016, 20:20 | local | Fausto Cescru | Fellow traveler | `fausto-1` |  |
 | **Mon 2 Jan 2017, 22:16** | | | _Return 6. Foremost Sin: tristitia_ | | |
 | **Wed 3 May 2017, 05:28** | | | _Return 7. Foremost Sin: tristitia_ | | |
 | **Sun 3 Sep 2017, 09:04** | | | _Return 8. Foremost Sin: tristitia_ | | |
-| Sun 3 Sep 2017, 09:08 | local | Reuben Marsh | about your bottom room what i built | `reuben-1` |  |
-| Mon 4 Sep 2017, 18:40 | regional | Gideon Reyes | The insurers have sent a questionnaire | `gideon-insurer` | ordinary |
+| Mon 4 Sep 2017, 18:40 | regional | Gideon Reyes | Insurer questionnaire | `gideon-insurer` | ordinary |
 | **Sat 6 Jan 2018, 06:40** | | | _Return 9. Foremost Sin: tristitia_ | | |
 | **Tue 8 May 2018, 06:40** | | | _Return 10. Foremost Sin: tristitia_ | | |
-| Tue 8 May 2018, 09:32 | regional | Fausto Cescru | I have decided to notice you | `fausto-1` |  |
+| Tue 8 May 2018, 06:44 | regional | Bishop Adelard Crane | Red line and advice. | `bishop-crane` |  |
 | **Sun 9 Sep 2018, 13:52** | | | _Return 11. Foremost Sin: tristitia_ | | |
+| Sun 9 Sep 2018, 14:44 | regional | Sacred Heart Parish | Be the rock the storm breaks against | `parish-2` |  |
+| Sun 9 Sep 2018, 17:28 | national | The Riverside Almanac | What is on the fairground instead | `almanac-fairground` | ordinary |
 | **Thu 10 Jan 2019, 21:04** | | | _Return 12. Foremost Sin: tristitia_ | | |
 | **Sat 11 May 2019, 17:28** | | | _Return 13. Foremost Sin: tristitia_ | | |
-| Sun 12 May 2019, 09:08 | national | Reuben Marsh | i touched it and im sorry i had to tell someone | `reuben-2` |  |
+| Sat 11 May 2019, 20:20 | national | Fausto Cescru | A proper home | `fausto-2` |  |
+| Sat 11 May 2019, 21:08 | national | Reuben Marsh | i touched it and im sorry i had to tell someone | `reuben-2` |  |
 | **Thu 12 Sep 2019, 13:52** | | | _Return 14. Foremost Sin: tristitia_ | | |
 | **Mon 13 Jan 2020, 06:40** | | | _Return 15. Foremost Sin: tristitia_ | | |
-| Mon 13 Jan 2020, 06:44 | national | Fr. Tom Brennan | Bless you, and pay the whispers no mind | `fr-tom-2` |  |
 | **Wed 13 May 2020, 21:04** | | | _Return 16. Foremost Sin: tristitia_ | | |
-| Sun 17 May 2020, 03:04 | international | Sacred Heart Parish | Weekly bulletin: hard months, and a little grace | `parish-1` |  |
 | Sun 17 May 2020, 03:04 | international | The Riverside Almanac | The footbridge is the only way over | `almanac-bridge` | ordinary |
-| Sun 17 May 2020, 07:52 | international | Gideon Reyes | The warehouses, and the men left in them | `gideon-renewal` | ordinary |
+| Sun 17 May 2020, 07:52 | international | Gideon Reyes | Warehouses & men | `gideon-renewal` | ordinary |
 | **Fri 18 Sep 2020, 01:52** | | | _Return 17. Foremost Sin: tristitia_ | | |
-| Fri 18 Sep 2020, 05:32 | worldwide | Sacred Heart Parish | Weekly bulletin: be the rock the storm breaks against | `parish-2` |  |
 | **Mon 18 Jan 2021, 06:40** | | | _Return 18. Foremost Sin: tristitia_ | | |
-| Mon 18 Jan 2021, 06:44 | worldwide | Bishop Adelard Crane | A courtesy, and a line money does not move | `bishop-crane` |  |
-| Mon 18 Jan 2021, 09:32 | worldwide | Fausto Cescru | I will make something of you | `fausto-2` |  |
+| Mon 18 Jan 2021, 08:20 | worldwide | Fr. Emil Stahl | This is not an inquiry | `fr-stahl-1` |  |
 | **Tue 18 May 2021, 13:52** | | | _Return 19. Foremost Sin: none_ | | |
 | **Sat 18 Sep 2021, 17:32** | | | _Return 20. Foremost Sin: none_ | | |
 | Sat 18 Sep 2021, 18:12 | civilizational | The Riverside Almanac | The last Almanac, for the present | `almanac-last` | ordinary |
+| Sat 18 Sep 2021, 20:24 | civilizational | Fausto Cescru | I would like to know | `fausto-3` |  |
 | **Tue 18 Jan 2022, 21:04** | | | _Return 21. Foremost Sin: none_ | | |
+| Tue 18 Jan 2022, 23:56 | civilizational | Reuben Marsh | theres others, i been mapping it | `reuben-3` |  |
+| Wed 19 Jan 2022, 00:24 | civilizational | Reuben Marsh | i cant carry your room anymore | `reuben-4` |  |
 | **Thu 19 May 2022, 01:52** | | | _Return 22. Foremost Sin: none_ | | |
+| Thu 19 May 2022, 03:12 | civilizational | Fausto Cescru | Little pig | `fausto-5` |  |
 | **Mon 19 Sep 2022, 05:32** | | | _Return 23. Foremost Sin: none_ | | |
 | **Thu 19 Jan 2023, 09:04** | | | _Return 24. Foremost Sin: none_ | | |
-| Thu 19 Jan 2023, 09:08 | civilizational | Fr. Emil Stahl | This is not an inquiry | `fr-stahl-1` |  |
-| Thu 19 Jan 2023, 12:44 | civilizational | Reuben Marsh | theres others, i been mapping it | `reuben-3` |  |
-| Thu 19 Jan 2023, 13:08 | civilizational | Fr. Emil Stahl | I have stood in the street and watched it | `fr-stahl-2` |  |
+| Thu 19 Jan 2023, 10:44 | civilizational | Fr. Emil Stahl | I have stood in the street and watched it | `fr-stahl-2` |  |
 | **Fri 19 May 2023, 13:52** | | | _Return 25. Foremost Sin: tristitia_ | | |
-| Fri 19 May 2023, 16:44 | civilizational | Fausto Cescru | You will tell me how you do it | `fausto-3` |  |
 | **Tue 19 Sep 2023, 17:28** | | | _Return 26. Foremost Sin: tristitia_ | | |
+| Tue 19 Sep 2023, 20:20 | civilizational | Fausto Cescru | You should keep it | `fausto-4` |  |
 | **Fri 19 Jan 2024, 21:04** | | | _Return 27. Foremost Sin: none_ | | |
 | **Mon 20 May 2024, 01:52** | | | _Return 28. Foremost Sin: none_ | | |
-| Mon 20 May 2024, 04:24 | civilizational | Reuben Marsh | i cant carry your room anymore | `reuben-4` |  |
 | **Fri 20 Sep 2024, 05:28** | | | _Return 29. Foremost Sin: none_ | | |
-| Fri 20 Sep 2024, 07:12 | civilizational | Fausto Cescru | Little pig | `fausto-5` |  |
 | **Mon 20 Jan 2025, 09:04** | | | _Return 30. Foremost Sin: none_ | | |
 | **Tue 20 May 2025, 13:52** | | | _Return 31. Foremost Sin: none_ | | |
-| Tue 20 May 2025, 16:44 | civilizational | Fausto Cescru | Take this with you | `fausto-4` |  |
 | **Sat 20 Sep 2025, 17:28** | | | _Return 32. Foremost Sin: none_ | | |
 
 ## Fast run: few lifetimes, large culls, Ira first
@@ -73,39 +74,42 @@ Three levels bought at each descent, 11 descents in about nine hours of play. Th
 
 | Sent | World | Sender | Subject | Id | Copy |
 |---|---|---|---|---|---|
-| Thu 1 Jan 2015, 12:28 | local | The Riverside Almanac | The footbridge, a squash, and a missing dog | `newsletter-local` | ordinary |
+| Thu 1 Jan 2015, 11:24 | local | The Riverside Almanac | The footbridge, a squash, and a missing dog | `newsletter-local` | ordinary |
+| Thu 1 Jan 2015, 21:00 | local | The Riverside Almanac | The 2014 fair, and a modest squash | `almanac-fair` | ordinary |
 | **Fri 1 May 2015, 21:04** | | | _Return 1. Foremost Sin: ira_ | | |
-| Fri 1 May 2015, 21:56 | local | Gideon Reyes | Welcome home, and a frank word about the float | `gideon-1` |  |
-| Sat 2 May 2015, 01:56 | local | Fr. Tom Brennan | It has been an age, my friend | `fr-tom-1` |  |
+| Fri 1 May 2015, 21:32 | local | Gideon Reyes | Welcome home, and a frank word about the float | `gideon-1` |  |
+| Fri 1 May 2015, 22:20 | local | Fr. Tom Brennan | It has been an age, my friend | `fr-tom-1` |  |
+| Fri 1 May 2015, 22:20 | local | Sacred Heart Parish | Hard months | `parish-1` |  |
 | **Wed 2 Sep 2015, 07:52** | | | _Return 2. Foremost Sin: ira_ | | |
+| Wed 2 Sep 2015, 07:56 | local | Fr. Tom Brennan | Bless you, and pay the whispers no mind | `fr-tom-2` |  |
 | Wed 2 Sep 2015, 08:44 | local | Gideon Reyes | A delicate matter about the house | `gideon-2` |  |
-| Wed 2 Sep 2015, 23:32 | local | Reuben Marsh | about your bottom room what i built | `reuben-1` |  |
-| Thu 3 Sep 2015, 13:56 | regional | Gideon Reyes | The insurers have sent a questionnaire | `gideon-insurer` | ordinary |
+| Wed 2 Sep 2015, 08:44 | local | Sacred Heart Parish | Be the rock the storm breaks against | `parish-2` |  |
+| Wed 2 Sep 2015, 09:56 | local | Reuben Marsh | about your bottom room what i built | `reuben-1` |  |
+| Wed 2 Sep 2015, 10:44 | local | Fausto Cescru | Fellow traveler | `fausto-1` |  |
+| Thu 3 Sep 2015, 13:56 | regional | Gideon Reyes | Insurer questionnaire | `gideon-insurer` | ordinary |
 | **Mon 4 Jan 2016, 07:52** | | | _Return 3. Foremost Sin: ira_ | | |
-| Wed 6 Jan 2016, 11:28 | national | The Riverside Almanac | What is on the fairground instead | `almanac-fair` | crisis |
+| Wed 6 Jan 2016, 11:28 | national | The Riverside Almanac | What is on the fairground instead | `almanac-fairground` | ordinary |
 | **Fri 6 May 2016, 12:12** | | | _Return 4. Foremost Sin: ira_ | | |
-| Fri 6 May 2016, 15:04 | national | Fausto Cescru | I have decided to notice you | `fausto-1` |  |
+| Fri 6 May 2016, 12:16 | national | Bishop Adelard Crane | Red line and advice. | `bishop-crane` |  |
 | **Wed 7 Sep 2016, 23:28** | | | _Return 5. Foremost Sin: ira_ | | |
-| Wed 7 Sep 2016, 23:32 | national | Fr. Tom Brennan | Bless you, and pay the whispers no mind | `fr-tom-2` |  |
-| Thu 8 Sep 2016, 15:08 | national | Reuben Marsh | i touched it and im sorry i had to tell someone | `reuben-2` |  |
-| Fri 9 Sep 2016, 18:40 | international | Sacred Heart Parish | Weekly bulletin: hard months, and a little grace | `parish-1` |  |
+| Thu 8 Sep 2016, 02:20 | national | Fausto Cescru | A proper home | `fausto-2` |  |
+| Thu 8 Sep 2016, 03:08 | national | Reuben Marsh | i touched it and im sorry i had to tell someone | `reuben-2` |  |
 | Fri 9 Sep 2016, 18:40 | international | The Riverside Almanac | The footbridge is the only way over | `almanac-bridge` | ordinary |
-| Fri 9 Sep 2016, 23:28 | international | Gideon Reyes | The warehouses, and the men left in them | `gideon-renewal` | ordinary |
-| Sat 10 Sep 2016, 07:24 | worldwide | Sacred Heart Parish | Weekly bulletin: be the rock the storm breaks against | `parish-2` |  |
+| Fri 9 Sep 2016, 23:28 | international | Gideon Reyes | Warehouses & men | `gideon-renewal` | ordinary |
 | **Tue 10 Jan 2017, 07:40** | | | _Return 6. Foremost Sin: gula_ | | |
-| Tue 10 Jan 2017, 07:44 | worldwide | Bishop Adelard Crane | A courtesy, and a line money does not move | `bishop-crane` |  |
+| Tue 10 Jan 2017, 09:20 | worldwide | Fr. Emil Stahl | This is not an inquiry | `fr-stahl-1` |  |
 | **Wed 10 May 2017, 09:48** | | | _Return 7. Foremost Sin: none_ | | |
-| Wed 10 May 2017, 10:32 | worldwide | Fausto Cescru | I will make something of you | `fausto-2` |  |
 | Wed 10 May 2017, 11:28 | civilizational | The Riverside Almanac | The last Almanac, for the present | `almanac-last` | ordinary |
 | **Sun 10 Sep 2017, 11:44** | | | _Return 8. Foremost Sin: none_ | | |
-| Sun 10 Sep 2017, 11:48 | civilizational | Fr. Emil Stahl | This is not an inquiry | `fr-stahl-1` |  |
+| Sun 10 Sep 2017, 12:40 | civilizational | Fausto Cescru | I would like to know | `fausto-3` |  |
+| Sun 10 Sep 2017, 12:40 | civilizational | Reuben Marsh | theres others, i been mapping it | `reuben-3` |  |
+| Sun 10 Sep 2017, 13:08 | civilizational | Reuben Marsh | i cant carry your room anymore | `reuben-4` |  |
+| Sun 10 Sep 2017, 13:24 | civilizational | Fr. Emil Stahl | I have stood in the street and watched it | `fr-stahl-2` |  |
 | **Wed 10 Jan 2018, 13:52** | | | _Return 9. Foremost Sin: none_ | | |
-| Wed 10 Jan 2018, 15:48 | civilizational | Fr. Emil Stahl | I have stood in the street and watched it | `fr-stahl-2` |  |
+| Wed 10 Jan 2018, 15:56 | civilizational | Fausto Cescru | Little pig | `fausto-5` |  |
 | **Thu 10 May 2018, 16:16** | | | _Return 10. Foremost Sin: none_ | | |
-| Thu 10 May 2018, 16:44 | civilizational | Fausto Cescru | You will tell me how you do it | `fausto-3` |  |
+| Thu 10 May 2018, 16:44 | civilizational | Fausto Cescru | You should keep it | `fausto-4` |  |
 | **Mon 10 Sep 2018, 18:40** | | | _Return 11. Foremost Sin: none_ | | |
-| Mon 10 Sep 2018, 21:32 | civilizational | Fausto Cescru | Take this with you | `fausto-4` |  |
-| Tue 11 Sep 2018, 01:28 | civilizational | Reuben Marsh | theres others, i been mapping it | `reuben-3` |  |
 
 ## Letters in full
 
@@ -113,13 +117,13 @@ From the slow run: the county paper from its first number to its last, and Gideo
 
 ### The footbridge, a squash, and a missing dog
 
-The Riverside Almanac <editor@riverside-almanac.com>, Thu 1 Jan 2015, 12:28 (`newsletter-local`, ordinary)
+The Riverside Almanac <editor@riverside-almanac.com>, Thu 1 Jan 2015, 11:24 (`newsletter-local`, ordinary)
 
 > Good morning from Riverside, and what a morning!
 >
 > The footbridge by the mill is shut, and hooray for that, because it is getting eleven brand new planks! I have counted them twice, for the pleasure of it. Until it opens, do go round by the lock. It is ten minutes longer, and there are ducks.
 >
-> The Pelhams have brought in the photograph I begged them for, and it hangs over my desk, where I can beam at it: forty-one pounds of squash, first prize at the 2014 fair, with young Owen Pelham standing behind it so that only his hat shows. Forty-one pounds! I have told the postman. I have told him twice.
+> The Pelhams have brought in the photograph I begged them for, and it hangs over my desk, where I can beam at it: forty-one pounds of squash, first prize at the 2013 fair, with young Owen Pelham standing behind it so that only his hat shows. Forty-one pounds! I have told the postman. I have told him twice.
 >
 > Lost: Biscuit, a grey terrier, last seen by the canal with somebody’s glove and, I am assured, a spring in his step. He answers to his name when it suits him, and which of us does not?
 >
@@ -128,15 +132,15 @@ The Riverside Almanac <editor@riverside-almanac.com>, Thu 1 Jan 2015, 12:28 (`ne
 > Be kind to one another.
 > Winifred Oakes, editor
 
-### The 2015 fair, and a modest squash
+### The 2014 fair, and a modest squash
 
-The Riverside Almanac <editor@riverside-almanac.com>, Thu 15 Oct 2015, 10:40 (`almanac-fair`, ordinary)
+The Riverside Almanac <editor@riverside-almanac.com>, Fri 1 May 2015, 21:00 (`almanac-fair`, ordinary)
 
 > Good morning from Riverside, and a beautiful one!
 >
-> The results of the 2015 county fair are still pinned up outside the mill, and I go that way on purpose so as to read them again.
+> The results of the 2014 county fair are still pinned up outside the mill, and I go that way on purpose so as to read them again.
 >
-> The Pelhams entered a squash of nineteen pounds and were not placed, and I never saw a family take it better. Mr. Pelham says that the forty-one pounder of 2014 was a freak, and that nobody can be expected to live up to a vegetable. Owen, of whom you could see only the hat in that photograph, can now be seen over the top of most things. He took the hat off to me from right across the fairground. I was pleased all day.
+> The Pelhams entered a squash of nineteen pounds and were not placed, and I never saw a family take it better. Mr. Pelham says that the forty-one pounder of 2013 was a freak, and that nobody can be expected to live up to a vegetable. Owen, of whom you could see only the hat in that photograph, can now be seen over the top of most things. He took the hat off to me from right across the fairground. I was pleased all day.
 >
 > The footbridge has its eleven new planks! They are paler than the others, and will come down to match in time, like anybody who marries into Riverside. I have stood on every one of them. I recommend the sixth.
 >
@@ -147,37 +151,24 @@ The Riverside Almanac <editor@riverside-almanac.com>, Thu 15 Oct 2015, 10:40 (`a
 > Be kind to one another.
 > Winifred Oakes, editor
 
-### The insurers have sent a questionnaire
+### What is on the fairground instead
 
-Gideon Reyes <g.reyes@reyes-stewardship.com>, Mon 4 Sep 2017, 18:40 (`gideon-insurer`, ordinary)
+The Riverside Almanac <editor@riverside-almanac.com>, Sun 9 Sep 2018, 17:28 (`almanac-fairground`, ordinary)
 
-> Harcourt Mutual have covered your warehouses since before my time, and have never asked me anything except how to spell your name. This time I have had four pages.
+> Good morning from Riverside.
 >
-> How many men on each shift. How many a year ago. How many of those who left gave notice. Whether the foreman has been replaced, and by what method.
+> The fairground has been given over to the county hospital until further notice. The produce tent is up, the long one, where the Pelhams took first prize in 2013. There are forty beds in it. You give your name at the judges’ table.
 >
-> I rang to ask what was behind it. The young woman said that claims had been bunching. It was not fires, and it was not theft. It was men failing to come in, across three counties, and then somebody being sent to find out why.
+> Mr. Pelham has lent the big scales. They were wanted for working out doses. He asked me if I remembered where the needle went to, the year of the squash. I did. Neither of us could think how to go on from there.
 >
-> I have answered honestly. We have lost five from the night side and I know where two of them are.
+> There will be no county fair until the ground is given back. Entry money already paid is in a tin in my desk. You may come for yours, or you may tell me to give the tin to the nurses. So far everybody has told me to give it to the nurses, and nobody has said it in fewer than ten minutes. Please do come. I have got into the way of listening for the door.
 >
-> The premium will go up. I advise you to pay it. I would sooner be overcharged than refused.
+> Visiting is from two until three. It used to be until six. There is one sister for the ward and the tent together, and she has to sleep. I am told that one ought to.
 >
-> Gideon
-
-### The warehouses, and the men left in them
-
-Gideon Reyes <g.reyes@reyes-stewardship.com>, Sun 17 May 2020, 07:52 (`gideon-renewal`, ordinary)
-
-> Harcourt Mutual, who have insured you since before my time, have sent back the cheque. It is nothing to do with you. They have stopped writing cover for anybody who employs people.
+> Leave the car at the mill, please, and walk over the footbridge. The lane is for the ambulances. I counted the eleven new planks again this morning. It used to cheer me up.
 >
-> I found a man who might. I met him at the railway station, because he no longer has an office. He would insure the walls, the roof and the stock. He would not insure the shifts. He said that he would only be guessing.
->
-> So I have shut the second warehouse and put the nineteen who are left into the first. I pay them each Friday, in cash and in flour, and it is the flour they come for. It is your flour. I hope that is all right. The shipment behind it has not arrived and I do not believe it will.
->
-> I must also tell you that you are still making money, and I want to be plain about it because I cannot find a way to make it look decent. The book has never been better. A good half of it is rent from people who have stopped arguing with me. I add it up twice, and then I go and stand in the yard for a while.
->
-> We need somebody for the roof who does not mind a ladder. I have given up asking what they did before.
->
-> Gideon
+> Be kind to one another.
+> Winifred Oakes, editor
 
 ### The footbridge is the only way over
 
@@ -217,32 +208,62 @@ The Riverside Almanac <editor@riverside-almanac.com>, Sat 18 Sep 2021, 18:12 (`a
 > Be kind to one another. I did mean it, every time.
 > Winifred Oakes
 
+### Insurer questionnaire
+
+Gideon Reyes <g.reyes@reyes-stewardship.com>, Mon 4 Sep 2017, 18:40 (`gideon-insurer`, ordinary)
+
+> Harcourt Mutual have covered your warehouses since before my time and have never asked me anything except how to spell your name. This time I have had four pages.
+>
+> How many men on each shift. How many a year ago. How many of those who dissappeared gave notice. Whether the foreman has been replaced.
+>
+> I rang to ask what was behind it and it seems claims had been bunching. Supposedly it was men failing to come in across three counties.
+>
+> I answered honestly. We have lost five from the night side and I know where two of them are.
+>
+> The premium for the shift-covering clause will go up and my advise would be to pay it.
+>
+> Best,
+> Gideon
+
+### Warehouses & men
+
+Gideon Reyes <g.reyes@reyes-stewardship.com>, Sun 17 May 2020, 07:52 (`gideon-renewal`, ordinary)
+
+> Harcourt Mutual have stopped writing cover for anybody who employs people.
+>
+> I found a man who might. He lacks an office so I met him at the railway station. He would insure the real estate but not the shifts. So I have shut the second warehouse and put the nineteen who are left into the first. I’m making sure they’re paid each Friday, in cash and in flour to make sure they’re not leaving and to keep the spirit up.
+>
+> Do not fret, you’re still making good money. The book has never been better and your strategy is paying off.
+>
+> Best,
+> Gideon
+
 From the same run: the builder of the room, in his own four letters.
 
 ### about your bottom room what i built
 
-Reuben Marsh <bigroym@freemaily.com>, Sun 3 Sep 2017, 09:08 (`reuben-1`)
+Reuben Marsh <bigroym@freemaily.com>, Fri 2 Sep 2016, 19:32 (`reuben-1`)
 
 > All square between us on the money, sir, I'll say that first, you paid me every penny and you paid it prompt, so this ain't me after more. Long and short of it is that bottom room, the one you had me build round the old stone, with the black floor and the white posts, just how you asked for it. That stone's got cuts in it like nothing I ever cut meself, and it's got a pull on it and all, a sideways sort of pull, like the floor's been tipped and nobody's told your feet. And ever since the first day of that job I been having the one same dream, every night, I'm stood in that room and then there ain't no floor and I'm falling down in the dark and it don't never stop. Reckon you'll laugh, and I ain't a soft sort of man, I lay me bricks and I eat me tea and I ain't scared of no room, I'm only saying it's every night. Probably it's nowt, me brother-in-law says it's cheese. All the same I thought somebody ought to warn you, what with you living on top of it, cos you might not know what you got down there. Tell us if you ever dreamt owt like it, or if whoever you had that stone off ever said something, cos it started when the work did and I can't make it out. Hope I done right to write, sir, and pardon a daft old mason for bothering you.
 > Reuben Marsh
 
 ### i touched it and im sorry i had to tell someone
 
-Reuben Marsh <bigroym@freemaily.com>, Sun 12 May 2019, 09:08 (`reuben-2`)
+Reuben Marsh <bigroym@freemaily.com>, Sat 11 May 2019, 21:08 (`reuben-2`)
 
 > Only I weren't straight with you last time, sir, I touched it. Bare hand, flat on the stone, the last day, when the lads was loading the van, I just wanted to feel how them cuts was done. Stood in the baker's Tuesday and the girl had to ask me four times what I was after, and she says I'd been stood there an hour. It were warm, sir, and a stone down a hole like that ain't never warm. Don't matter that I only done it the once and no longer than it takes to say so, look at the state of me. I been going round and round it and what I can't get past is you, cos you live on top of that stone, you eat your dinner over it and you sleep over it, and nobody could do that and not feel nothing, it ain't possible. And you never wrote back, so either you're worse off than what I am or you know something and you ain't telling. Now I'm asking you plain, sir, and I need you to answer me this time, I need you to, what is that stone?
 > Reuben Marsh
 
 ### theres others, i been mapping it
 
-Reuben Marsh <bigroym@freemaily.com>, Thu 19 Jan 2023, 12:44 (`reuben-3`)
+Reuben Marsh <bigroym@freemaily.com>, Tue 18 Jan 2022, 23:56 (`reuben-3`)
 
 > Proper good news, sir, I can feel it all now, or enough of all of it to be getting on with. Everything's got a lean to it, see, the trees and the kettle and folk in the street, it all leans towards the bad spots, so I shut me eyes and I put a pin in the map where it's leaning to. Right under your house is one, but you know that, and I found two more besides. There's one over in Spain and there's a fella stood on top of it, a proper powerful fella, near as strong as you, I could feel him looking down his nose at me from here. Under Chile's where they had the biggest shake there ever was, did you know that, donkey's years back, and they reckon the ground there still ain't sat quiet. Reason is it's soft ground, and soft ground shakes worse than hard, me old foreman learnt me that, he hit a bucket of wet sand with a shovel to show me, and I reckon folk is the same, and I reckon I must be soft after all. Bless her, me wife used to let me go on like this all night, she'd sit there with her knitting and say go on then, Reuben, and she weren't even listening. Anyhow. There ain't so much of me left over for the rest of it, that's the only thing, I put me boots on yesterday and I couldn't think whose they was, and I didn't mind. It's nice, sir, that's what I never expected, it's like when you been carrying the hod all day and somebody lifts it off you. Only that Spanish one ain't nice, and he's got his face turned your way, so you mind yourself. Nobody else I can tell, so I'm telling you.
 > Reuben Marsh
 
 ### i cant carry your room anymore
 
-Reuben Marsh <bigroym@freemaily.com>, Mon 20 May 2024, 04:24 (`reuben-4`)
+Reuben Marsh <bigroym@freemaily.com>, Wed 19 Jan 2022, 00:24 (`reuben-4`)
 
 > Sir, I'm sat in me kitchen, only I ain't, I can see the table and I can see the stairs going down through the middle of it, and it's the stairs what's real. Posts is growing down there, eight of them with crowns on and a ninth one coming up black between them, and you're knelt at it with your teeth in it, and it's got your face. I prayed on it nine nights and something was listening right enough, but there ain't enough light left up there to fill a candle, not against this. Reckon there's no door out of it, not for me nor nobody, and I looked. Even so I been busy, I been down the library and I rung folk up in Spain what couldn't understand me, and I found out who he is, the other one, his name and his house and all of it. Right or wrong I wrote to him, I told him where you are and what you're at, so he'd come and stop it. I won't put his name down here in case you ain't met him yet. Same muck as you he is, don't think I took him for any better, I just want the two of you shut in the one room till there ain't none left of either. It's wicked, what you done, and it's wicked, what I done, cos I built it for you, every brick, and I laid that floor dead level. Nobody's going to forgive you, sir, and I ain't asking it for you. God forgive me, though, I'm only a daft old mason, and I can hear you chewing.
 > Reuben

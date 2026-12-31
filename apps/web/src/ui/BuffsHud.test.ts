@@ -102,7 +102,7 @@ describe('Buffs HUD', () => {
     answerCall('social-platform');
     const group = container!.querySelector('.buffs-hud');
     expect(group?.getAttribute('role')).toBe('group');
-    expect(group?.getAttribute('aria-label')).toBe('Temporary buffs');
+    expect(group?.getAttribute('aria-label')).toBe('Buffs and debuffs');
     expect(tiles().map((t) => t.className)).toEqual([
       'buffs-hud-tile buffs-hud-tile--maleficium',
       'buffs-hud-tile buffs-hud-tile--maleficium',
@@ -179,5 +179,45 @@ describe('Buffs HUD', () => {
     setMaleficiaBuffs({ defixio: 3600 }); // used again
     expect(tiles()).toHaveLength(1);
     expect(card()).toBeNull();
+  });
+
+  it('leads with the standing curses: an icon, a full ring, no countdown', () => {
+    render();
+    setMaleficiaBuffs({ defixio: 1800 });
+    const s = current();
+    act(() => {
+      useGameStore.setState({
+        state: { ...s, flagFraying: true, lifetime: { ...s.lifetime, flagFaustoCurse: true } },
+      });
+    });
+    expect(tiles().map((t) => t.className.split('--')[1])).toEqual([
+      'curse',
+      'curse',
+      'maleficium',
+    ]);
+    expect(ring(0).getAttribute('aria-label')).toBe(
+      'Eclipsed, −67% gold gain, −67% influence regeneration, −67% reprobate generation',
+    );
+    expect(ring(1).getAttribute('aria-label')).toBe('Fraying, −20% influence regeneration');
+    for (const i of [0, 1]) {
+      expect(tiles()[i]!.querySelector('svg.buffs-hud-curse')).not.toBeNull();
+      expect(tiles()[i]!.querySelector('.buffs-hud-time')).toBeNull();
+      expect(ring(i).style.getPropertyValue('--buff-fill')).toBe('100.00%');
+    }
+    hover(tiles()[1]!);
+    expect(card()?.querySelector('.tip-card-name')?.textContent).toBe('Fraying');
+    expect(card()?.querySelector('.tip-card-line')?.classList.contains('is-debuff')).toBe(true);
+    expect(card()?.querySelector('.tip-card-foot')).toBeNull();
+    // Father Stahl's death lifts the one, deleting the letter the other.
+    act(() => {
+      useGameStore.setState({
+        state: {
+          ...current(),
+          flagMarenDead: true,
+          lifetime: { ...current().lifetime, flagFaustoCurse: false },
+        },
+      });
+    });
+    expect(tiles()).toHaveLength(1);
   });
 });

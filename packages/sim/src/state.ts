@@ -335,6 +335,11 @@ export interface GameState {
    */
   startedAt: number;
   /**
+   * Real seconds played, descents included and offline excluded. Permanent; gates the Almanac's first
+   * numbers (ADR-047). Additive-optional on the wire; absent ≡ 0.
+   */
+  playSeconds: number;
+  /**
    * The fictional calendar (ADR-044): the date in the game's world. Moved by the tick's surface time
    * and by the commit of a descent, and by nothing else; read by the inbox and by story gates, never
    * by the economy. Permanent: outside `lifetime`, so no reset touches it.
@@ -405,6 +410,12 @@ export interface GameState {
    * across lifetimes. Additive-optional on the wire (ADR-023); absent ≡ false.
    */
   flagMarenDead?: boolean;
+  /**
+   * Set true when Father Stahl's second letter arrives (05, ADR-047): the debuff Fraying, in force until
+   * `flagMarenDead` (the night he dies too). Read it through `frayingActive`. Permanent, carried across
+   * lifetimes. Additive-optional on the wire (ADR-023); absent ≡ false.
+   */
+  flagFraying?: boolean;
   /**
    * The date in the game's world of the night on the ward, set with `flagMarenDead`. The local report
    * quotes it, so a descent straight after cannot move the event. Permanent; absent ≡ it has not
@@ -501,6 +512,7 @@ export function createInitialState(seed: string, now: number = Date.now()): Game
     rngState: hashSeed(seed),
     lastTickAt: now,
     startedAt: now,
+    playSeconds: 0,
     calendar: initialCalendar(),
     world: { stageAt: {}, mailGap: 0 },
     achievements: [],

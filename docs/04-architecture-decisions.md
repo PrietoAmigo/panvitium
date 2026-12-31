@@ -1665,6 +1665,39 @@ and they drowned the handful of people the story is about.
 
 ---
 
+## ADR-047: The inbox re-timed, and two standing debuffs
+
+**Status.** Accepted [2026-12-31]. Amends ADR-044, ADR-045 and ADR-046. Schema v17 → v18.
+
+**Context.** The author rewrote most of the inbox and moved nearly every trigger earlier, so that the arcs start
+inside the first hours. Two letters now cost the player something for as long as they matter.
+
+**Decision.**
+
+- **The parish follows what is offered, not what is obtained**: `devotedSouls`, the Devotion of the eight Sins and
+  of the Eternal Sin. Thresholds 1,000, 1,000,000 and 100,000,000.
+- **The Almanac's two glad numbers follow time played** (`playSeconds`, 6 and 30 minutes) while under 10,000 souls
+  have been offered. The seeded random window of the first number is gone.
+- **Every letter has one copy.** The strained and crisis first numbers, the delayed and single-sheet ward reports
+  and Father Tom's after-gift letter are retired. The fair's crisis copy becomes a letter of its own,
+  `almanac-fairground`: at thirty minutes of play it could practically never have been chosen.
+- **The big squash belongs to the 2013 fair**: thirty minutes in, the last fair held is that of 2014.
+- **Father Tom's thanks come with the second return**, never ahead of his first letter.
+- **Fraying**: Father Stahl's second letter lowers influence generation by 20% from its arrival until his death,
+  through `computeModifiers` like every other multiplier. Only the Imperium answer to `the-ward` lifts it.
+- **Eclipsed** is the name of the curse in Fausto's fourth letter (×0.33, lifted by deleting it). Both stand first in
+  the buffs HUD: an icon in a full red ring, with no countdown.
+- **Archived copies carry their replies** where those changed, so a reply already sent reads as it was sent.
+
+**Consequences.**
+
+- An offering is spent on levels, so the parish and the Sin-gated letters now move together.
+- A save that already holds Father Stahl's old second letter is not given Fraying: its call may be long past answering.
+- A day passes per hour of play, so both glad numbers carry the same date unless a descent falls between them.
+- No randomness is drawn, and no save's sequence moves (ADR-011).
+
+---
+
 ## Open items not yet decided
 
 These are deliberate non-decisions, dated for revisit.

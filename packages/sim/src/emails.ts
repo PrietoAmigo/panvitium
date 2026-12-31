@@ -2,18 +2,15 @@
  * The impact-feedback email engine (Phase 5.2, content authored in 05). Emails are delivered as the
  * in-world consequences of the player's descent: the household steward reacting to the float, the
  * county's own paper losing heart, the parish and the diocese sharpening toward the endgame, the
- * adversary who shares the secret, and the madman who built the room. This module owns *which* emails fire and *when* (pure, deterministic, sim-side); the sender / subject /
- * body / replies copy lives in the strings catalog keyed by the same id, so content can change
- * without touching the sim.
+ * adversary who shares the secret, and the madman who built the room. This module owns *which* emails
+ * fire and *when* (pure, deterministic, sim-side); the sender / subject / body / replies copy lives in
+ * the strings catalog keyed by the same id, so content can change without touching the sim.
  *
  * Trigger kinds (05 §triggers):
- *   - IMMEDIATE: delivered the first tick `eligible` holds (soul thresholds, Sin-level gates, …).
+ *   - IMMEDIATE: delivered the first tick `eligible` holds (time played, Sin-level gates, …).
  *   - TIMED: armed the first tick `eligible` holds, delivered `delaySeconds` later (the "X minutes
- *     after returning from the Nth katabasis / after Plutus / after a Sin-level threshold" beats).
- *   - RANDOM: armed on eligibility, delivered a *deterministic* per-lifetime offset later (within
- *     `randomWindow`). The offset is derived from a side hash of stable per-lifetime keys, so it
- *     consumes NONE of the shared mulberry32 stream — existing saves keep their RNG sequence
- *     byte-identical (ADR-011), and the schedule is still reproducible across reload.
+ *     after returning from the Nth katabasis / after Plutus / after so many souls are offered" beats).
+ * No randomness is involved, so the shared mulberry32 stream is never touched (ADR-011).
  *
  * Beside them runs the world correspondence (`bulletins.ts`, ADR-045): background letters keyed to how
  * far the player's work has reached, sent one at a time with a gap between. An email with several
@@ -23,17 +20,15 @@
  * Arm timestamps live on `lifetime.emailArmedAt` and persist across Katabasis with the inbox, so a
  * once-delivered email is never re-armed and the per-id dedup below holds for the whole game.
  */
-import { gte, bn } from './bignum.js';
+import { add, bn, gte, type BigNum } from './bignum.js';
 import { sinLevel } from './progression.js';
 import { callPlaced } from './phone.js';
 import {
   BULLETIN_DEFS,
-  byStage,
   deliverBulletin,
-  publisherClosed,
+  lastFairYear,
   WORLD_MAIL_NEWSLETTER_GAP_SECONDS,
 } from './bulletins.js';
-import { civilDaysBetween } from './calendar.js';
 import { SINS, type GameState, type ReceivedEmail } from './state.js';
 
 /** The people who write to the player, as opposed to the newsletters and parish bulletins. */
@@ -45,22 +40,18 @@ export interface EmailDef {
   id: string;
   /** Who wrote it, when a person did: their next letter closes the replies to this one. */
   person?: EmailPerson;
-  /** The email is armed (timed/random) or delivered (immediate) the first tick this holds. */
+  /** The email is armed (timed) or delivered (immediate) the first tick this holds. */
   eligible: (state: GameState) => boolean;
   /** Fixed delay in seconds after arming before delivery. Omitted / 0 = immediate (no arming). */
   delaySeconds?: number;
-  /**
-   * When set, a random once-delivered newsletter: delivered a deterministic offset (drawn from this
-   * [minSeconds, maxSeconds] window) after the eligibility arm, rather than a fixed delay. Since the
-   * inbox persists across Katabasis, each newsletter still arrives at most once per game.
-   */
-  randomWindow?: readonly [number, number];
+  /** The publication it belongs to: the background letters keep a short distance from it. */
+  publisher?: 'almanac';
   /** The copy to send when the email has several, chosen at delivery and frozen into the entry. */
   variant?: (state: GameState) => string | undefined;
   /** Immutable numbers the copy quotes, frozen into the entry. */
   vars?: (state: GameState) => Readonly<Record<string, number>>;
   /**
-   * Extra condition re-checked AT FIRE TIME (after the delay/offset elapses). The email delivers
+   * Extra condition re-checked AT FIRE TIME (after the delay elapses). The email delivers
    * only while this also holds — e.g. Plutus still active. Defaults to always-true.
    */
   fireGate?: (state: GameState) => boolean;
@@ -83,6 +74,13 @@ function allSinsAtLeast(state: GameState, n: number): boolean {
 /** Living count of an invocation (0 when absent). */
 const invCount = (state: GameState, id: string): number => state.lifetime.invocations[id] ?? 0;
 
+/** Souls ever offered: the eight Sins' Devotion and what went to the Eternal Sin. */
+export function devotedSouls(state: GameState): BigNum {
+  return SINS.reduce((sum, sin) => add(sum, state.devotion[sin]), state.eternalDevotion);
+}
+const devotedAtLeast = (state: GameState, threshold: number): boolean =>
+  gte(devotedSouls(state), bn(threshold));
+
 const soulsAtLeast = (state: GameState, threshold: number): boolean =>
   gte(state.totalSoulsObtained, bn(threshold));
 
@@ -98,45 +96,20 @@ const receivedSince = (state: GameState, id: string, seconds: number): boolean =
 const reubenDead = (state: GameState): boolean => state.flagReubenDead === true;
 const fcThreatSent = (state: GameState): boolean => state.lifetime.flagFCThreatSent === true;
 
-/**
- * Deterministic per-lifetime delivery offset (seconds) for a random newsletter. Derived from a FNV-1a
- * hash of stable per-lifetime keys (game start, katabasis count, email id) — NOT from the shared RNG
- * stream — so the schedule is reproducible and the mulberry32 sequence stays byte-identical (ADR-011).
- */
-function randomDelaySeconds(
-  state: GameState,
-  id: string,
-  [min, max]: readonly [number, number],
-): number {
-  const key = `${state.startedAt}:${state.katabasisCount}:${id}`;
-  let h = 0x811c9dc5;
-  for (let i = 0; i < key.length; i += 1) {
-    h ^= key.charCodeAt(i);
-    h = Math.imul(h, 0x01000193);
-  }
-  const frac = (h >>> 0) / 0x100000000;
-  return min + frac * (max - min);
-}
-
-/** Days after which the ward report is written as a look back and not as that day's news. */
-const WARD_REPORT_FRESH_DAYS = 3;
 /** The date of the night on the ward (a save that set the flag without one falls back to today). */
 const wardDate = (state: GameState): number => state.wardAt ?? state.calendar.at;
 
 // ── The catalog (05) ──────────────────────────────────────────────────────────
 
 const MIN = 60;
-/** Random-newsletter delivery window: any time in the first ~10 minutes after it becomes eligible. */
-const NEWSLETTER_WINDOW: readonly [number, number] = [1 * MIN, 10 * MIN];
+/** The Almanac's glad numbers are for a world hardly touched: fewer souls than this offered. */
+const ALMANAC_DEVOTED_LIMIT = bn(10_000);
 
 /**
- * Total-Sin-level gates for the Fausto and Reuben arcs. The 05 doc writes these as 10/20/30/40
- * (Fausto) and 5/15/25/35 (Reuben), assuming a higher Sin cap; the live MAX_SIN_LEVEL is 4, so the
- * eight Cardinal Sins sum to at most 32. We rescale the ladders to fit that ceiling while preserving
- * the staging (each beat strictly later than the last, the finale near — not beyond — the cap).
- * Reuben's last letter has no Sin gate: it keys to a billion souls.
+ * Total-Sin-level gates for the Fausto and Reuben arcs (ADR-047), out of 32 (eight Sins at
+ * MAX_SIN_LEVEL 4). Reuben's last letter has no Sin gate: it keys to a billion souls.
  */
-const FAUSTO_SIN_GATE = { one: 10, two: 18, three: 25, four: 31 } as const;
+const FAUSTO_SIN_GATE = { one: 5, two: 13, three: 20, four: 26 } as const;
 const REUBEN_SIN_GATE = { one: 5, two: 13, three: 21 } as const;
 
 /**
@@ -149,7 +122,7 @@ export const EMAIL_DEFS: readonly EmailDef[] = [
     id: 'gideon-1',
     person: 'gideon',
     eligible: (s) => s.katabasisCount >= 1,
-    delaySeconds: 2 * MIN,
+    delaySeconds: 1 * MIN,
   },
   {
     id: 'gideon-2',
@@ -161,22 +134,34 @@ export const EMAIL_DEFS: readonly EmailDef[] = [
     id: 'gideon-3',
     person: 'gideon',
     eligible: (s) => invCount(s, 'plutus') > 0,
-    delaySeconds: 5 * MIN,
-    fireGate: (s) => invCount(s, 'plutus') > 0, // only if Plutus is still active at the 5-min mark
+    delaySeconds: 3 * MIN,
+    fireGate: (s) => invCount(s, 'plutus') > 0, // only if Plutus is still active when the wait ends
   },
   {
     id: 'gideon-4',
     person: 'gideon',
     eligible: (s) => s.lifetime.maleficia.includes('thirty_pieces_of_silver'),
-    delaySeconds: 5 * MIN,
+    delaySeconds: 2 * MIN,
   },
 
-  // ── The county's own paper, whose first number comes whatever the player does ──
+  // ── The county's own paper: its two glad numbers, by time played, while little has been offered ──
   {
     id: 'newsletter-local',
-    eligible: () => true,
-    randomWindow: NEWSLETTER_WINDOW,
-    variant: byStage([0, 'ordinary'], [1, 'strained'], [3, 'crisis']),
+    publisher: 'almanac',
+    eligible: (s) => s.playSeconds >= 6 * MIN && devotedSouls(s).lt(ALMANAC_DEVOTED_LIMIT),
+    variant: () => 'ordinary',
+  },
+  {
+    // The glad fair. Never after a number written in the crisis: the paper only ever loses heart.
+    id: 'almanac-fair',
+    publisher: 'almanac',
+    eligible: (s) =>
+      s.playSeconds >= 30 * MIN &&
+      devotedSouls(s).lt(ALMANAC_DEVOTED_LIMIT) &&
+      received(s, 'newsletter-local') &&
+      !BULLETIN_DEFS.some((d) => d.publisher === 'almanac' && received(s, d.id)),
+    variant: () => 'ordinary',
+    vars: (s) => ({ fairYear: lastFairYear(s.calendar.at) }),
   },
 
   // ── The Church — Father Tom, the parish bulletins, the diocese ──
@@ -184,31 +169,32 @@ export const EMAIL_DEFS: readonly EmailDef[] = [
     id: 'fr-tom-1',
     person: 'tom',
     eligible: (s) => s.katabasisCount >= 1,
-    delaySeconds: 12 * MIN,
-    // His thanks for a gift can overtake this letter (Avaritia II at the first allocation menu), and
-    // the lapse he speaks of is then already mended.
-    variant: (s) => (received(s, 'fr-tom-2') ? 'after-gift' : undefined),
+    delaySeconds: 3 * MIN,
   },
-  { id: 'parish-1', eligible: (s) => soulsAtLeast(s, 1e6) },
-  { id: 'fr-tom-2', person: 'tom', eligible: (s) => sinLevel(s.devotion.avaritia) >= 2 },
-  { id: 'bishop-crane', person: 'crane', eligible: (s) => allSinsAtLeast(s, 2) && !fatherMad(s) },
+  { id: 'parish-1', eligible: (s) => devotedAtLeast(s, 1e3), delaySeconds: 3 * MIN },
+  {
+    // Straight after the second descent, but never ahead of his first letter.
+    id: 'fr-tom-2',
+    person: 'tom',
+    eligible: (s) => s.katabasisCount >= 2 && received(s, 'fr-tom-1'),
+  },
+  { id: 'bishop-crane', person: 'crane', eligible: (s) => allSinsAtLeast(s, 1) && !fatherMad(s) },
   {
     id: 'fr-stahl-1',
     person: 'stahl',
-    eligible: (s) =>
-      (allSinsAtLeast(s, 3) && !fatherMad(s)) || (allSinsAtLeast(s, 2) && fatherMad(s)),
+    eligible: (s) => allSinsAtLeast(s, fatherMad(s) ? 1 : 2),
+    delaySeconds: 4 * MIN,
   },
-  { id: 'parish-2', eligible: (s) => soulsAtLeast(s, 1e7) },
+  { id: 'parish-2', eligible: (s) => devotedAtLeast(s, 1e6), delaySeconds: 2 * MIN },
   {
-    // Father Stahl has seen the city turn: every Sin at level III, ten minutes on. Stahl #1 always
-    // arrives first (it fires at every Sin III, or at II once the priest is mad). The letter once
-    // answered a three-second burn of Panvitium, retired with the rite (ADR-039).
+    // One Sin level after his first, on the same terms, and never ahead of it. Its arrival lays
+    // Fraying on the player (`deliverEmails`), which only his death lifts.
     id: 'fr-stahl-2',
     person: 'stahl',
-    eligible: (s) => allSinsAtLeast(s, 3),
-    delaySeconds: 10 * MIN,
+    eligible: (s) => allSinsAtLeast(s, fatherMad(s) ? 2 : 3) && received(s, 'fr-stahl-1'),
+    delaySeconds: 4 * MIN,
   },
-  { id: 'parish-3', eligible: (s) => soulsAtLeast(s, 1e8) && fatherMad(s) },
+  { id: 'parish-3', eligible: (s) => devotedAtLeast(s, 1e8) && fatherMad(s) },
   {
     // The rectory: dialling the hidden number (982079, flashed in the code plates) reaches the old
     // pastor, who will not speak of Clare Ashby down a telephone line, so he writes. Keyed only to
@@ -218,22 +204,18 @@ export const EMAIL_DEFS: readonly EmailDef[] = [
     id: 'fr-greaves-1',
     person: 'greaves',
     eligible: (s) => callPlaced(s, 'the-rectory'),
-    delaySeconds: 3 * MIN,
+    delaySeconds: 2 * MIN,
   },
   {
     // The local news of the ward: Father Stahl answered with Imperium, and commanded beside Maren
     // Holt. Its arrival earns "The Last Rite".
     id: 'newsletter-ward',
+    publisher: 'almanac',
     eligible: (s) => s.flagMarenDead === true,
-    delaySeconds: 2 * MIN,
-    // The paper names the date of the night itself, however long the reader was away. After its last
-    // edition it still prints this, as a single notice.
-    variant: (s) => {
-      if (publisherClosed(s, 'almanac')) return 'notice';
-      return civilDaysBetween(wardDate(s), s.calendar.at) > WARD_REPORT_FRESH_DAYS
-        ? 'delayed'
-        : 'ordinary';
-    },
+    delaySeconds: 1 * MIN,
+    // The paper names the date of the night itself, however long the reader was away. It is printed
+    // even after the last number: the one sheet the editor kept back.
+    variant: () => 'ordinary',
     vars: (s) => ({ ward: wardDate(s) }),
   },
 
@@ -278,19 +260,19 @@ export const EMAIL_DEFS: readonly EmailDef[] = [
     id: 'reuben-1',
     person: 'reuben',
     eligible: (s) => totalSinLevel(s) >= REUBEN_SIN_GATE.one,
-    delaySeconds: 39 * MIN,
+    delaySeconds: 5 * MIN,
   },
   {
     id: 'reuben-2',
     person: 'reuben',
     eligible: (s) => totalSinLevel(s) >= REUBEN_SIN_GATE.two,
-    delaySeconds: 39 * MIN,
+    delaySeconds: 9 * MIN,
   },
   {
     id: 'reuben-3',
     person: 'reuben',
     eligible: (s) => totalSinLevel(s) >= REUBEN_SIN_GATE.three && !reubenDead(s),
-    delaySeconds: 39 * MIN,
+    delaySeconds: 7 * MIN,
   },
   {
     // His final warning: a billion souls taken, and he is still alive. That tally does not by itself
@@ -299,12 +281,21 @@ export const EMAIL_DEFS: readonly EmailDef[] = [
     id: 'reuben-4',
     person: 'reuben',
     eligible: (s) => soulsAtLeast(s, 1e9) && !reubenDead(s) && received(s, 'reuben-3'),
-    delaySeconds: 39 * MIN,
+    delaySeconds: 1 * MIN,
   },
 ];
 
 /** Email ids whose DELIVERY carries a side effect on the state (resolved in `deliverEmails`). */
 const CURSE_ON_DELIVERY = 'fausto-4';
+const FRAYING_ON_DELIVERY = 'fr-stahl-2';
+
+/**
+ * Whether Fraying is on the player: laid by Father Stahl's second letter for the rest of the game,
+ * deleted or not, and lifted only by his death (the ward call answered with Imperium).
+ */
+export function frayingActive(state: GameState): boolean {
+  return state.flagFraying === true && state.flagMarenDead !== true;
+}
 
 /** The result of a delivery pass: the (possibly) new state and the ids delivered THIS pass. */
 export interface DeliverResult {
@@ -338,7 +329,7 @@ export function deliverEmails(state: GameState, now: number): DeliverResult {
     if (have.has(def.id)) continue;
     if (!def.eligible(state)) continue;
 
-    const immediate = (def.delaySeconds ?? 0) <= 0 && def.randomWindow === undefined;
+    const immediate = (def.delaySeconds ?? 0) <= 0;
     if (immediate) {
       if (def.fireGate === undefined || def.fireGate(state)) {
         fired.push(def);
@@ -358,9 +349,7 @@ export function deliverEmails(state: GameState, now: number): DeliverResult {
       triggered.push(def.id);
       continue; // armed this tick; the earliest possible delivery is a later tick
     }
-    const delaySec = def.randomWindow
-      ? randomDelaySeconds(state, def.id, def.randomWindow)
-      : (def.delaySeconds ?? 0);
+    const delaySec = def.delaySeconds ?? 0;
     if (now >= armedAt + delaySec * 1000 && (def.fireGate === undefined || def.fireGate(state))) {
       fired.push(def);
     }
@@ -384,6 +373,7 @@ export function deliverEmails(state: GameState, now: number): DeliverResult {
   const curseLaid = delivered.includes(CURSE_ON_DELIVERY);
   let next: GameState = {
     ...state,
+    ...(delivered.includes(FRAYING_ON_DELIVERY) ? { flagFraying: true } : {}),
     lifetime: {
       ...state.lifetime,
       inbox,
@@ -393,7 +383,7 @@ export function deliverEmails(state: GameState, now: number): DeliverResult {
   };
   // Story mail neither waits for the background letters nor holds them back. A newsletter does count
   // as one of them, so the two never land on top of each other.
-  if (fired.some((d) => d.randomWindow !== undefined)) {
+  if (fired.some((d) => d.publisher !== undefined)) {
     next = { ...next, world: { ...next.world, mailGap: WORLD_MAIL_NEWSLETTER_GAP_SECONDS } };
   }
   const world = deliverBulletin(next, now);

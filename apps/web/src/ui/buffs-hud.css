@@ -46,6 +46,16 @@
   --buff-accent: #de9493;
 }
 
+/* The standing curses wear the debuff red of the hover card (CURSE_ACCENT in BuffsHud). */
+.buffs-hud-tile--curse {
+  --buff-accent: #e97871;
+}
+
+.buffs-hud-curse {
+  display: block;
+  color: var(--buff-accent);
+}
+
 /* The countdown ring: lit clockwise from 12 o'clock over the share still to run (--buff-fill, set
    live by the component), the rest a faint track. The disc inside covers all but its outer 2px. */
 .buffs-hud-ring {

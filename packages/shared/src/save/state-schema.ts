@@ -187,6 +187,8 @@ export const serializedGameStateSchema = z.object({
   lastTickAt: z.number().int(),
   // Game-start clock for the runtime score. Additive-optional; old saves default to lastTickAt.
   startedAt: z.number().int().optional(),
+  // Real seconds played (ADR-047). Omitted at zero.
+  playSeconds: z.number().nonnegative().optional(),
   // The fictional calendar (ADR-044), in civil ms, never a real clock. Required since v16.
   calendar: z.object({ at: z.number().int(), carry: z.number().nonnegative() }),
   // The world's reaction (ADR-045): stage -> the fictional date it was first reached, the live play
@@ -222,6 +224,7 @@ export const serializedGameStateSchema = z.object({
   // (ADR-023): absent ≡ false; omitted from the wire when false.
   flagMarenDead: z.boolean().optional(),
   // The fictional date of that night, for its report. Optional: absent ≡ not recorded.
+  flagFraying: z.boolean().optional(),
   wardAt: z.number().int().optional(),
   // The once-per-playthrough empty-handed warning has played (presentation bookkeeping). Permanent;
   // carried across lifetimes. Additive-optional (ADR-023): absent ≡ false.
@@ -375,6 +378,7 @@ export function serializeGameState(state: GameState): SerializedGameState {
     rngState: state.rngState,
     lastTickAt: state.lastTickAt,
     startedAt: state.startedAt,
+    ...(state.playSeconds > 0 ? { playSeconds: state.playSeconds } : {}),
     calendar: { at: state.calendar.at, carry: state.calendar.carry },
     ...serializeWorld(state.world),
     // Omit when empty/zero so fresh and pre-achievements saves keep the prior wire form.
@@ -395,6 +399,7 @@ export function serializeGameState(state: GameState): SerializedGameState {
       ? { callsPlaced: [...state.callsPlaced] }
       : {}),
     ...(state.flagMarenDead === true ? { flagMarenDead: true } : {}),
+    ...(state.flagFraying === true ? { flagFraying: true } : {}),
     ...(state.wardAt !== undefined ? { wardAt: state.wardAt } : {}),
     ...(typeof state.erinyesEfficiencyStacks === 'number' && state.erinyesEfficiencyStacks > 0
       ? { erinyesEfficiencyStacks: state.erinyesEfficiencyStacks }
@@ -504,6 +509,7 @@ export function deserializeGameState(s: SerializedGameState): GameState {
     lastTickAt: s.lastTickAt,
     // Old saves predating the runtime score default startedAt to lastTickAt (runtime starts now).
     startedAt: s.startedAt ?? s.lastTickAt,
+    playSeconds: s.playSeconds ?? 0,
     calendar: { at: s.calendar.at, carry: s.calendar.carry },
     world: {
       stageAt: { ...(s.world?.stageAt ?? {}) },
@@ -526,6 +532,7 @@ export function deserializeGameState(s: SerializedGameState): GameState {
     // Placed calls: absent ≡ empty; the Maren flag: absent ≡ false (conditional spreads, EOPT).
     ...(s.callsPlaced && s.callsPlaced.length > 0 ? { callsPlaced: [...s.callsPlaced] } : {}),
     ...(s.flagMarenDead === true ? { flagMarenDead: true } : {}),
+    ...(s.flagFraying === true ? { flagFraying: true } : {}),
     ...(s.wardAt !== undefined ? { wardAt: s.wardAt } : {}),
     ...(typeof s.erinyesEfficiencyStacks === 'number' && s.erinyesEfficiencyStacks > 0
       ? { erinyesEfficiencyStacks: s.erinyesEfficiencyStacks }

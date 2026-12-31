@@ -158,8 +158,8 @@ describe('reprobate-dynamics pools — ADR-023 additive-optional', () => {
     expect(back.lifetime.murderPool).toBeCloseTo(0.001, 10);
   });
 
-  it('schemaVersion is v17 (the inbox cut down and rewritten bumped it again)', () => {
-    expect(CURRENT_SCHEMA_VERSION).toBe(17);
+  it('schemaVersion is v18 (the inbox rewritten a second time bumped it again)', () => {
+    expect(CURRENT_SCHEMA_VERSION).toBe(18);
   });
 });
 
@@ -736,6 +736,8 @@ describe('the fictional calendar on the wire (ADR-044, ADR-045)', () => {
         departureSin: 'ira',
       },
       wardAt: Date.UTC(2018, 0, 1, 3),
+      playSeconds: 5400.5,
+      flagFraying: true,
       lifetime: {
         ...base.lifetime,
         inbox: [
@@ -755,6 +757,14 @@ describe('the fictional calendar on the wire (ADR-044, ADR-045)', () => {
     };
     const wire = JSON.parse(JSON.stringify(serializeGameState(state))) as SerializedGameState;
     expect(deserializeGameState(wire)).toEqual(state);
+  });
+
+  it('omits the time played and Fraying from a fresh save, and reads them absent', () => {
+    const wire = serializeGameState(createInitialState('s', 0));
+    expect(wire).not.toHaveProperty('playSeconds');
+    expect(wire).not.toHaveProperty('flagFraying');
+    expect(deserializeGameState(wire).playSeconds).toBe(0);
+    expect(deserializeGameState(wire).flagFraying).toBeUndefined();
   });
 
   it('omits an empty world, but never the date', () => {

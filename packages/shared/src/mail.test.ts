@@ -107,8 +107,11 @@ describe('the mail catalog', () => {
   });
 
   it('sends nothing the archive holds', () => {
+    // A copy kept only for the replies it was sent with has the words of the present one.
     const superseded = Object.values(mailArchive).flatMap((ids) =>
-      Object.values(ids ?? {}).map((c) => c?.body),
+      Object.values(ids ?? {})
+        .filter((c) => c?.replies === undefined)
+        .map((c) => c?.body),
     );
     expect(superseded.length).toBeGreaterThan(0);
     for (const e of chosen.values()) expect(superseded, e.id).not.toContain(renderMail(e).body);
@@ -167,7 +170,7 @@ describe('the mail catalog', () => {
 describe('rendering an entry', () => {
   it('quotes the frozen numbers and never the present', () => {
     const ward = Date.UTC(2015, 2, 3, 2, 10);
-    const e = { ...got('newsletter-ward', ward, 'delayed'), vars: { ward } };
+    const e = { ...got('newsletter-ward', ward, 'ordinary'), vars: { ward } };
     expect(renderMail(e).body).toContain('In the small hours of Tuesday 3 March 2015, on the');
     const fair = { ...got('almanac-fair', ward, 'ordinary'), vars: { fairYear: 2016 } };
     expect(renderMail(fair).subject).toBe('The 2016 fair, and a modest squash');
@@ -185,7 +188,26 @@ describe('rendering an entry', () => {
       'Fair results, a record squash, and a note on the footbridge',
     );
     // An old letter whose text never changed has no copy in the archive, and reads as it does now.
-    expect(renderMail(got('gideon-1', 0, 'v15'))).toEqual(renderMail(got('gideon-1')));
+    expect(renderMail(got('fr-tom-1', 0, 'v15'))).toEqual(renderMail(got('fr-tom-1')));
+  });
+
+  it('keeps the replies a letter was sent with, answered or not', () => {
+    const texts = (id: string, variant?: string) =>
+      renderMail(got(id, 0, variant)).replies.map((r) => r.text);
+    expect(texts('fr-stahl-2')).toEqual([]);
+    for (const v of ['v15', 'v16', 'v17']) {
+      expect(texts('fr-stahl-2', v), v).toEqual(['this is just the beginning']);
+    }
+    expect(texts('fausto-1')).toEqual(['I will end your lineage.']);
+    // What a reply does is keyed to its place, so no letter may have changed how many it has,
+    // but for the one that lost them all.
+    for (const [variant, ids] of Object.entries(mailArchive)) {
+      for (const [id, copy] of Object.entries(ids ?? {})) {
+        if (copy?.replies === undefined || id === 'fr-stahl-2') continue;
+        expect(copy.replies.length, `${variant}/${id}`).toBe(mailCatalog[id]?.replies?.length);
+        expect(copy.replies.map((r) => r.text)).not.toEqual(texts(id));
+      }
+    }
   });
 
   it('degrades quietly for an id or a copy it does not know', () => {

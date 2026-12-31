@@ -11,7 +11,7 @@ import {
 import { applyCallEffects } from './callBuffs.js';
 import { civilParts } from './calendar.js';
 import { deleteEmail, deliverEmails, EMAIL_DEFS, emailReplyClosed } from './emails.js';
-import { commitKatabasis, enterKatabasis, offerDevotion } from './katabasis.js';
+import { commitKatabasis, enterKatabasis } from './katabasis.js';
 import { placeCall } from './phone.js';
 import { devotionForLevel } from './progression.js';
 import { createInitialState, SINS, type GameState, type ReceivedEmail, type Sin } from './state.js';
@@ -102,8 +102,10 @@ describe('bulletins: pacing', () => {
   });
 
   it('does not hold up story mail', () => {
-    const s = { ...reaching(fresh(), 3), world: { stageAt: {}, mailGap: 1e6 } };
-    expect(deliverEmails(s, 0).delivered).toContain('parish-1');
+    const s = { ...reaching(fresh(), 3), playSeconds: 360, world: { stageAt: {}, mailGap: 1e6 } };
+    expect(deliverEmails(s, 0).delivered).toContain('newsletter-local');
+    const sins = sinAt(s, Object.fromEntries(SINS.map((sin) => [sin, 1])));
+    expect(deliverEmails(sins, 0).delivered).toContain('bishop-crane');
   });
 });
 
@@ -139,12 +141,13 @@ describe('bulletins: the letters of an absence', () => {
 
 describe('bulletins: history is fixed at delivery', () => {
   it('keeps date, copy and numbers through years, stages and a change of Sin', () => {
-    let s = play(reaching(play(fresh(), 15), 2), 30);
+    let s = play(reaching(play(fresh(), 31), 2), 30);
     const kept = s.lifetime.inbox;
-    expect(mail(s, 'almanac-fair')).toMatchObject({ variant: 'crisis', vars: { fairYear: 2014 } });
+    expect(mail(s, 'almanac-fair')).toMatchObject({ vars: { fairYear: 2014 } });
+    expect(mail(s, 'almanac-fairground')).toMatchObject({ variant: 'ordinary' });
     s = sinAt(reaching(s, 5), { tristitia: 4 });
     for (let i = 0; i < 6; i += 1) s = descend(play(s, 5));
-    s = deleteEmail(s, 'almanac-fair');
+    s = deleteEmail(s, 'almanac-fairground');
     for (const [i, e] of kept.entries()) {
       const now = s.lifetime.inbox[i] as ReceivedEmail;
       expect({ ...now, deleted: undefined }).toEqual({ ...e, deleted: undefined });
@@ -152,12 +155,12 @@ describe('bulletins: history is fixed at delivery', () => {
   });
 
   it('never sends again what was deleted unread', () => {
-    let s = play(reaching(play(fresh(), 15), 2), 5);
+    let s = play(reaching(play(fresh(), 15), 2), 20);
     s = deleteEmail(s, 'gideon-insurer');
-    s = deleteEmail(s, 'almanac-fair');
+    s = deleteEmail(s, 'almanac-fairground');
     s = play(s, 120);
     expect(ids(s).filter((id) => id === 'gideon-insurer')).toHaveLength(1);
-    expect(ids(s).filter((id) => id === 'almanac-fair')).toHaveLength(1);
+    expect(ids(s).filter((id) => id === 'almanac-fairground')).toHaveLength(1);
   });
 });
 
@@ -174,17 +177,31 @@ describe('bulletins: publications and people', () => {
     expect(BULLETIN_DEFS.find((d) => d.id === 'almanac-last')?.requires?.(early)).toBe(false);
   });
 
-  it('holds the glad fair back once the region has begun to feel it', () => {
-    let s = play(fresh(), 15);
-    for (let i = 0; i < 3; i += 1) s = descend(s); // 2016: the 2015 fair has been held
-    const glad = play(s, 60);
-    expect(mail(glad, 'almanac-fair')?.variant).toBe('ordinary');
-    // Three descents would have sent it into an absence, so go there with the paper unread.
-    const late = { ...fresh(), calendar: { at: Date.UTC(2016, 2, 1, 9), carry: 0 } };
-    const regional = play(reaching(late, 1), 60);
-    expect(mail(regional, 'newsletter-local')?.variant).toBe('strained');
-    expect(ids(regional)).not.toContain('almanac-fair');
-    expect(mail(play(reaching(regional, 2), 30), 'almanac-fair')?.variant).toBe('crisis');
+  it('tells of the fairground whether or not the glad fair was ever printed', () => {
+    const both = play(reaching(play(fresh(), 31), 2), 30);
+    expect(ids(both)).toEqual(expect.arrayContaining(['almanac-fair', 'almanac-fairground']));
+    // Reached before the half hour: the glad number is then never sent after it.
+    const early = play(reaching(play(fresh(), 7), 2), 60);
+    expect(ids(early)).toContain('almanac-fairground');
+    expect(ids(early)).not.toContain('almanac-fair');
+  });
+
+  it('keeps every background letter six minutes from an Almanac', () => {
+    let s = reaching(fresh(), 1);
+    const at: Record<string, number> = {};
+    for (let i = 0; i < 90 * 6; i += 1) {
+      const r = tick(s, 10);
+      for (const id of r.emailsDelivered) at[id] = i * 10;
+      s = r.state;
+    }
+    expect(at['newsletter-local']).toBeGreaterThanOrEqual(6 * 60 - 10);
+    expect(at['almanac-fair']).toBeGreaterThanOrEqual(30 * 60 - 10);
+    for (const ward of [play(fresh(), 7), play(fresh(), 31)]) {
+      const told = tick({ ...ward, world: { ...ward.world, mailGap: 0 }, flagMarenDead: true }, 10);
+      let r = told;
+      while (!r.emailsDelivered.includes('newsletter-ward')) r = tick(r.state, 10);
+      expect(r.state.world.mailGap).toBeGreaterThan(WORLD_MAIL_NEWSLETTER_GAP_SECONDS - 60);
+    }
   });
 
   it('closes the replies to an earlier letter of his, as any later letter does', () => {
@@ -202,19 +219,13 @@ describe('bulletins: publications and people', () => {
   });
 });
 
-describe('newsletters: the copy fits the world it lands in', () => {
-  const local = (stage: number): string | undefined =>
-    mail(play(reaching(fresh(), stage), 11), 'newsletter-local')?.variant;
-
-  it('sends a first Almanac late in the crisis as a crisis issue', () => {
-    expect([0, 1, 2, 3, 4, 5].map(local)).toEqual([
-      'ordinary',
-      'strained',
-      'strained',
-      'crisis',
-      'crisis',
-      'crisis',
-    ]);
+describe('time played', () => {
+  it('counts live seconds, a descent in progress included, and carries across lifetimes', () => {
+    const s = play(fresh(), 2);
+    expect(s.playSeconds).toBeCloseTo(120, 6);
+    const below = tick(enterKatabasis(s), 10).state;
+    expect(below.playSeconds).toBeCloseTo(130, 6);
+    expect(commitKatabasis(below, below.lastTickAt).state.playSeconds).toBeCloseTo(130, 6);
   });
 });
 
@@ -222,10 +233,10 @@ describe('the night on the ward', () => {
   const imperium = (s: GameState): GameState =>
     applyCallEffects(s, [{ kind: 'setFlag', flag: 'flagMarenDead' }], 'the-ward');
 
-  it('is reported two minutes later, with its own date, Greaves or no Greaves', () => {
+  it('is reported a minute later, with its own date, Greaves or no Greaves', () => {
     for (const start of [play(fresh(), 15), play(placeCall(fresh(), 'the-rectory'), 15)]) {
       const s = imperium(start);
-      expect(ids(play(s, 1))).not.toContain('newsletter-ward');
+      expect(ids(tick(s, 10).state)).not.toContain('newsletter-ward');
       const told = play(s, 3);
       const report = mail(told, 'newsletter-ward');
       expect(report?.variant).toBe('ordinary');
@@ -240,7 +251,7 @@ describe('the night on the ward', () => {
     const back = descend(tick(night, 10).state);
     expect(ids(back)).not.toContain('newsletter-ward'); // the real delay still runs
     const report = mail(play(back, 3), 'newsletter-ward');
-    expect(report?.variant).toBe('delayed');
+    expect(report?.variant).toBe('ordinary');
     expect(report?.vars).toEqual({ ward: night.calendar.at });
     expect(report?.sentAt).toBeGreaterThan(back.calendar.at);
   });
@@ -248,7 +259,7 @@ describe('the night on the ward', () => {
   it('is still reported once the Almanac has ceased', () => {
     const ceased = play(reaching(play(fresh(), 15), 5), 8 * 60);
     expect(ids(ceased)).toContain('almanac-last');
-    expect(mail(play(imperium(ceased), 3), 'newsletter-ward')?.variant).toBe('notice');
+    expect(mail(play(imperium(ceased), 3), 'newsletter-ward')?.variant).toBe('ordinary');
   });
 
   it('never happens for a call that was missed or answered otherwise', () => {
@@ -256,19 +267,6 @@ describe('the night on the ward', () => {
     const s = play(descend(spent), 30);
     expect(s.wardAt).toBeUndefined();
     expect(ids(s)).not.toContain('newsletter-ward');
-  });
-});
-
-describe('the gift and the lapse', () => {
-  it("lets Father Tom's first letter know that his thanks went ahead of it", () => {
-    const base = play(fresh(), 15);
-    const first = play(descend(base), 13);
-    expect(mail(first, 'fr-tom-1')?.variant).toBeUndefined();
-    let menu = enterKatabasis({ ...base, souls: bn(1e9) });
-    menu = offerDevotion(menu, 'avaritia', devotionForLevel(2));
-    const s = play(commitKatabasis(menu, base.lastTickAt).state, 13);
-    expect(ids(s).indexOf('fr-tom-2')).toBeLessThan(ids(s).indexOf('fr-tom-1'));
-    expect(mail(s, 'fr-tom-1')?.variant).toBe('after-gift');
   });
 });
 
