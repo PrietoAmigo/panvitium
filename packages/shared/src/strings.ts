@@ -87,7 +87,10 @@ export const strings = {
   // here; they come from the maleficia catalog copy and the call-in effect generator, numbers and
   // all.
   buffs: {
-    label: 'Temporary buffs',
+    label: 'Buffs and debuffs',
+    // The two standing curses that arrive by letter. Their magnitudes come from the sim's constants.
+    eclipsed: 'Eclipsed',
+    fraying: 'Fraying',
     // A call buff kept from a save made before calls were named on their buffs.
     unknownCall: 'The line',
   },
@@ -612,19 +615,14 @@ export const strings = {
         from: 'Gideon Reyes',
         addr: 'g.reyes@reyes-stewardship.com',
         subject: 'Welcome home, and a frank word about the float',
-        body: 'Welcome back.\n\nI will be blunt, because you pay me to be: while you were away the cash ran perilously close to the bone, closer than I am comfortable with. The visible holdings I steward, the shops, the property, the dull legitimate book, kept the lights on and the staff paid, which is precisely why they are the part that survives a long absence. The rest of what you keep your own counsel on does not survive you being unreachable, and that is your affair, not mine.\n\nMy proposal is simple: hand me a larger share to manage on the usual percentage, and the next time you vanish for months the floor under you sits higher. Think on it. Glad you are home.\n\nGideon',
-        replies: [
-          {
-            text: 'no worry how are you',
-            effect: 'No mechanical effect.',
-          },
-        ],
+        body: 'Welcome back.\n\nI will be blunt, because you pay me to be: while you were away the cash ran perilously close to the bone, closer than I am comfortable with. The holdings I steward, the shops, the property, the legitimate book, kept the lights on and the staff paid, which is precisely why they are the part that survives a long absence. The rest of what you keep your own counsel on does not survive you being unreachable, and that is your affair, not mine.\n\nMy proposal is simple: hand me a larger share to manage on the usual percentage. Think on it. Glad you are home.\n\nBest,\nGideon',
+        replies: [{ text: 'no worry how are you', effect: 'No mechanical effect.' }],
       },
       'gideon-2': {
         from: 'Gideon Reyes',
         addr: 'g.reyes@reyes-stewardship.com',
         subject: 'A delicate matter about the house',
-        body: 'A delicate one. I have had word, more than once now, that the household helps itself while you are away. Silver, small valuables, the odd thing that never makes it onto a list. I will not put names in an email I do not control.\n\nSeveral of my clients in your bracket use Hearthstone Protective: discreet, bonded, and they ask no questions about what is behind which door. I can make the introduction today if you want the house watched the next time you travel. Your call, as ever.\n\nOn a lighter note, how has the weather been treating you?\n\nGideon',
+        body: "A delicate one. I have had word, more than once now, that the household helps itself while you are away. Silver, small valuables and I'm guessing other things...\n\nSeveral of my clients in your bracket use Hearthstone Protective: discreet, bonded, and they ask no questions about what is behind which door. I can make the introduction today if you want the house watched the next time you travel. Your call.\n\nOn a lighter note, how has the weather been treating you?\n\nBest,\nGideon",
         replies: [
           {
             text: 'you and i are not good at small talk ... weather ?',
@@ -636,19 +634,14 @@ export const strings = {
         from: 'Gideon Reyes',
         addr: 'g.reyes@reyes-stewardship.com',
         subject: "Whoever it is, don't let them poach you",
-        body: 'I have to say it: your last few calls have been inspired. The timing on the new ventures, the way the legitimate book is suddenly throwing off cash like it never has, it is the cleanest run I have seen from you. Either you have found yourself a second advisor you are not telling me about, or you have gotten frightening good at this.\n\nWhoever is whispering in your ear, do not you dare let them poach you off me. I would be lost without the percentage, and the company.\n\nGideon',
+        body: "I have to say it: your last few calls have been inspired. The timing on the new ventures, the way the book is suddenly throwing off cash like it never has, it is the cleanest run I have seen from you. Either you have found yourself a second advisor you are not telling me about, or you have gotten frighteningly good at this.\n\nWhoever is whispering in your ear, don't you dare let them poach you off me. I would be lost.\n\nBest,\nGideon",
       },
       'gideon-4': {
         from: 'Gideon Reyes',
         addr: 'g.reyes@reyes-stewardship.com',
         subject: 'I have stopped asking questions',
-        body: 'I do not know what you did, and I have decided not to ask. Everything, and I mean everything, is up. The shops, the property, the side of the book that usually limps, all of it printing money this month as though the stars lined up over your head and agreed you had earned it. I have stopped trying to explain it to the accountant and started simply enjoying it. Keep doing whatever it is.\n\nYour humble and slightly bewildered steward,\nGideon',
-        replies: [
-          {
-            text: 'I forget how clever i can be',
-            effect: 'No mechanical effect.',
-          },
-        ],
+        body: "Everything is printing money. As if the stars aligned on us. It seems quite strange because most of the managed capital should be impacted by the ongoing depression; in case it's you behind it and I could somehow support this going on, please let me know.\n\nBest,\nGideon",
+        replies: [{ text: 'I forget how clever i can be', effect: 'No mechanical effect.' }],
       },
 
       // ── The world: the Almanac, and Gideon on the state of things, in all their copies ──
@@ -660,13 +653,6 @@ export const strings = {
         addr: 'frtom@sacredheart-parish.org',
         subject: 'It has been an age, my friend',
         body: 'My friend, it has been an age. I notice these things, you know: an empty pew where a familiar face used to be, and I worry, the way a man in my line is prone to. Your standing gift lapsed while you were away, which I would never have mentioned except that it is the one thing that made me wonder if something were wrong.\n\nThe parish misses your kindness, but I miss the man more than the giving, and I want you to know that. Whatever has kept you, I hope it is nothing heavy, and that you are well.\n\nCome by when you can. The kettle is always on.\n\nFr. Tom',
-        copies: {
-          // Sent when his thanks for the gift (fr-tom-2) arrived first.
-          'after-gift': {
-            subject: 'It has been an age, my friend',
-            body: 'My friend, it has been an age. I have thanked you for the gift already, and I will not do it twice, or you will think it is all I write for.\n\nThere is another thing I ought to have said first. I notice these things, you know: an empty pew where a familiar face used to be, and I worry, the way a man in my line is prone to. Your standing gift had lapsed for a time before you made it good, which I would never have mentioned except that it was the one thing that made me wonder if something were wrong.\n\nThe parish has missed your kindness, but I miss the man more than the giving, and I want you to know that. Whatever has kept you, I hope it is nothing heavy, and that you are well.\n\nCome by when you can. The kettle is always on.\n\nFr. Tom',
-          },
-        },
         replies: [
           {
             text: 'Of course, Father. You can count with me in every sense, I will keep on my contributions. I hope everything is fine. Best.',
@@ -677,21 +663,21 @@ export const strings = {
       'parish-1': {
         from: 'Sacred Heart Parish',
         addr: 'bulletin@sacredheart-parish.org',
-        subject: 'Weekly bulletin: hard months, and a little grace',
-        body: 'Sacred Heart Parish, weekly bulletin.\n\nIt would be untrue to say these have been easy months. Costs are up, hands are fewer, and the old chapel stays cold no matter what we feed the boiler.\n\nAnd yet there is grace to report: Maren Holt, who sits with our dying up at the county hospital, has brought more than a few hard passings to something like peace this season, and those souls are safe now, past all trouble. We hold to that.\n\nMass times unchanged. The pantry needs tinned goods. God keep you.',
+        subject: 'Hard months',
+        body: 'Sacred Heart Parish, monthly bulletin.\n\nIt would be untrue to say these have been easy months: costs are up and the old chapel stays cold even though we try to warm it up with our love.\n\nAnd yet, there is grace to report. Maren Holt, known and loved by every one of us, has brought more than a few hard passings to something like peace this season. We hold to that, and we thank her for it. She wants me to remind you of the free first aid trainings held at the parish every Monday afternoon.\n\nMass times unchanged. The pantry needs tinned goods. God keep you.',
       },
       'fr-tom-2': {
         from: 'Fr. Tom Brennan',
         addr: 'frtom@sacredheart-parish.org',
         subject: 'Bless you, and pay the whispers no mind',
-        body: 'Bless you, truly. The gift came through and it has already done real good: the boiler in the old chapel is finally fit to replace, the pantry shelves are full for the first time in longer than I like to say, and the after school room has a roof that no longer weeps when it rains. I will make the obligatory joke about your accountant loving the write off, and then I will tell you it was a joke, because I know why you really give.\n\nI will be honest with you, since we are friends: I have heard the whispers, the ugly ones, that you have a hand in unsavoury trades. I do not believe a word of it. Men who climb as high as you do always draw the small and the envious, who would rather pull a good man into the mud than look at their own feet. Pay them no mind.\n\nYou have a friend in me.\n\nFr. Tom',
+        body: "Bless you, truly. The gift came through and it has already done real good: the boiler in the old chapel is finally fit to replace, the pantry shelves are full for the first time in longer than I like to say, and the after school room has a roof that no longer weeps when it rains. I will make the obligatory joke about your accountant loving the write off, and then I will tell you it was a joke, because I know why you really give and it's appreciated.\n\nI will be honest with you, since we are friends: I have heard distasteful whispers that you have a hand in unsavoury trades. I do not believe a word of it. Men like you always draw the small and the envious, who would rather pull a good man into the mud than look at their own feet. Pay them no mind, as I do.\n\nYou have a friend in me.\n\nFr. Tom",
         replies: [
           {
             text: 'Thank YOU, Father. I would do anything to keep this Parish standing. As you know the evil is always lurking, the lies will not stop me from bringing good to this world. TY&KR.',
             effect: 'No mechanical effect.',
           },
           {
-            text: "you're such a dumb cunt ahahah",
+            text: 'You will soon bow before me, and blood will pour out of your every pore. I will lick it with my eyes.',
             effect: 'Sets flagFatherMad = 1 (the priest turns against the player).',
           },
         ],
@@ -699,38 +685,32 @@ export const strings = {
       'bishop-crane': {
         from: 'Bishop Adelard Crane',
         addr: 'a.crane@aldermoor-diocese.org',
-        subject: 'A courtesy, and a line money does not move',
-        body: 'We have not met, and I will keep this brief and plain, as my office requires. Your contributions to Sacred Heart have been noted, and the diocese is grateful for them in the ordinary way.\n\nI must be equally plain about a line that money does not move. It is the settled view of people I trust that your fortune is bound up in trades this Church cannot bless, and were that to remain so, no gift, of any size, would purchase you a welcome in our pews or our company.\n\nI tell you this as a courtesy, not a threat. You would do well to consider where your house truly stands.\n\nYours in Christ,\nAdelard Crane',
+        subject: 'Red line and advice.',
+        body: 'We have not met and I will keep this brief and plain. Your contributions to Sacred Heart have been noted and appreciated. The diocese is grateful for them in the ordinary way.\n\nI must be equally plain about a line that money does not move. It is the settled view of people I trust that your fortune is bound up in trades this Church cannot bless. Were that to remain so, no gift, of any size, would purchase you a welcome.\n\nYou would do well to consider where your house truly stands. For further advice, refer to Father Tom.\n\nYours in Christ,\nAdelard Crane',
       },
       'fr-stahl-1': {
         from: 'Fr. Emil Stahl',
         addr: 'e.stahl@aldermoor-diocese.org',
         subject: 'This is not an inquiry',
-        body: 'You do not know me. I know you.\n\nI know what you keep under that roof and what you keep it for. I know the rites. I know which of your trades are a curtain, and I know what stands behind it. Wherever your interests reach, people die, and I have the names: all of them, in order, with the dates.\n\nThis is not an inquiry. An inquiry asks. I have written down what you are and put it before the law and before the Church, over my own signature. If the law is slow and the Church is timid, I am neither.\n\nDo not send money. Do not send lawyers. Put your house in order, because I am going to take it apart.\n\nI would say repent, but I no longer think you capable of it.\n\nFr. Emil Stahl',
+        body: "You're not the first one I've faced or the first one who's tried. We will make sure you're not fed. I want you to know it's me.\nThis is not an inquiry. I have written down what you are and put it before the law and before the Church, over my own signature. If the law is slow and the Church is timid, I am neither.\nYou can save your money and lawyers, I will be deterred by none. I am going to tear your roots apart.\n\nRepent.\n\nFr. Emil Stahl",
       },
       'parish-2': {
         from: 'Sacred Heart Parish',
         addr: 'bulletin@sacredheart-parish.org',
-        subject: 'Weekly bulletin: be the rock the storm breaks against',
-        body: 'Sacred Heart Parish, weekly bulletin.\n\nThere is no soft way to say it: the world outside these doors has gone strange and mean this year, and many of you have felt it in your own homes. We will not pretend otherwise, and we will not be moved by it either. A parish is a rock the storm breaks against, and that is the whole of our job in a season like this.\n\nOur thanks again to Maren Holt, whose work for the hospital and for us has been a steady light, sitting with those at the end and seeing them safely out.\n\nHold to one another. We will weather this.',
+        subject: 'Be the rock the storm breaks against',
+        body: 'Sacred Heart Parish, monthly bulletin.\n\nThere is no soft way to say it: the world outside these doors has gone strange and mean this year and many of you have felt it in your own homes. We will not pretend otherwise. A parish is a rock the storm breaks against and that is the whole of our job in a season like this. Maren, our steady light, would appreciate volunteers for helping her sitting with those at the end and for the AA meetings.\n\nHold to one another. We will weather this together.',
       },
       'fr-stahl-2': {
         from: 'Fr. Emil Stahl',
         addr: 'e.stahl@aldermoor-diocese.org',
         subject: 'I have stood in the street and watched it',
-        body: "I have stood in the street and watched it. Men at each other's throats, men on their knees in the gutter with their mouths full, and not one of them could tell me why. I can. It runs from one source, and I have walked it back, street by street, to your door.\n\nI am finished with paper. The case is closed and I have judged it. I have gathered people, and there are more of them every night: people who buried what you left them to bury. They have your name. They have your address. I gave them both.\n\nBolt the doors. Bring up whatever it is you keep down there and stand it in front of you. I once spent nine nights in a room with a thing that thought I would be the first to leave. We are coming, and I will be at the front.\n\nI have said the prayers for the dead, every one of them, by name. I did not say one for you.\n\nStahl",
-        replies: [
-          {
-            text: 'this is just the beginning',
-            effect: 'No mechanical effect.',
-          },
-        ],
+        body: "I have stood in the street and watched it unfold. It runs from one source and you've made clear it's you.\nAs reciprocity is my law, I want you to know it is me.\nStahl",
       },
       'parish-3': {
         from: 'Sacred Heart Parish',
         addr: 'bulletin@sacredheart-parish.org',
-        subject: 'Weekly bulletin: what are we for, if not this',
-        body: 'Sacred Heart Parish, weekly bulletin.\n\nWe have lost more of our own this year, good people who slid into the bottle, the pill, the screen, the easy ruin, and did not climb back out. It forces the hard question on a parish: what are we for, if not to stand between a soul and that long fall.\n\nWe do not have a clever answer. We have only the old one, that grace is real and the Greater Good is worth the keeping, and we will go on saying so into the dark.\n\nA word of thanks, finally, to our new friend and benefactor Fausto Cescru, whose generosity and steady counsel have carried us through a season we could not have weathered alone. God keep you all.',
+        subject: 'What are we for if not this',
+        body: 'Sacred Heart Parish, monthly bulletin.\n\nWe have lost more of our own this year, good people who slid into the bottle, the pill, the screen, the easy ruin and did not climb back out, even with our help. It forces the hard question on a parish: what are we for if not to stand between a soul and that long fall.\n\nWe do not have a new answer. We have only the single, old one: that Grace is real and the Greater Good is worth the keeping and the effort.\n\nA deserved mention and a word of thanks to our new friend Fausto, whose generosity, philanthropy and steady counsel have carried us through a season we could not have weathered alone. God keep you all.',
       },
       'fr-greaves-1': {
         from: 'Fr. Anselm Greaves',
@@ -743,11 +723,11 @@ export const strings = {
       'fausto-1': {
         from: 'Fausto Cescru',
         addr: 'fausto.cescru@cescru.es',
-        subject: 'I have decided to notice you',
-        body: 'I do not write to strangers, and you will understand that this letter is itself a thing very few men living have ever been handed. My house has held a certain road for nine generations: teacher to heir, blood to blood, a library no eyes but ours have ever read, a fortune spent without one word of complaint on the privilege of the climb.\n\nIn all of that time I have never once met my equal, and now, against every expectation I had of the world, it appears that I may have. You have not earned your place beside me, that much is plain to anyone of breeding, yet here you stand at it regardless, and that interests me rather more than I will say twice.\n\nOf course, you will tell me who you are. Breeding would have taught you to answer a man of my house promptly. Even your silence I shall accept as deference. You will hear from me again.\n\nFausto Cescru',
+        subject: 'Fellow traveler',
+        body: 'For nine generations, the men of my family have travelled the road with which you have recently become acquainted. I had grown quite accustomed to the idea that everyone with whom I might discuss the particulars of the journey was buried in chapels.\n\nIt is a considerable pleasure to discover that I was mistaken.\n\nOne question, if I may. By whom were you taught? Even a surname would be most welcome. You see, there is a fair chance I have some of his books.\n\nForgive me for writing without a proper personal introduction.\nMy name is Fausto Cescru.',
         replies: [
           {
-            text: 'I will use your blood as catalyst for my next katabasis, torment your soul and end your lineage, you unworthy speck of shit :)',
+            text: 'I will end your lineage.',
             effect:
               'Closes the friendly branch (flagFCThreatSent = true): Fausto #2 and #3 never fire.',
           },
@@ -756,20 +736,20 @@ export const strings = {
       'fausto-2': {
         from: 'Fausto Cescru',
         addr: 'fausto.cescru@cescru.es',
-        subject: 'I will make something of you',
-        body: 'I am impressed, and you should grasp how rarely I permit myself the word. What you have built, and in how little time, would have cost my house a full generation and a treasury to match it.\n\nI will be direct, because men of rank do not haggle and I never learned how. I am offering to raise you. I hold knowledge gathered across lifetimes and no heir living worthy to receive it, and you, for all your low beginnings, are very nearly worthy of the gift. Come and take your place beneath my hand, and I will spare you the centuries of error that I have already paid for in full.\n\nOffers from my house are extended once. Be sensible enough to recognise what has been placed before you. Even men of better blood have ruined themselves by mistaking my generosity for a negotiation. You will not prosper by refusing me.\n\nFausto',
+        subject: 'A proper home',
+        body: 'Before I was permitted my first descent, they had me copy, in my own hand, the account of every known journey undertaken, by a member of our family or else. I was nineteen when I began and thirty when they took the pen from me.\n\nYou have accomplished considerably more in the interval between my two letters.\n\nI have given your circumstances some thought. My library is rather extensive, my health is excellent, and I have reached an age at which the absence of a suitable heir has begun to inconvenience me. I wonder whether you might consider spending some time here as my pupil. I should be delighted to receive you, and naturally all expenses would be mine.\n\nOnly a small formality would be required of you. Before your arrival, I should like a written account of the precise manner in which you accomplish your descents. Every detail is of interest, however insignificant it may seem to you. You will find me a most attentive reader.\n\nYours truly,\nFausto',
       },
       'fausto-3': {
         from: 'Fausto Cescru',
         addr: 'fausto.cescru@cescru.es',
-        subject: 'You will tell me how you do it',
-        body: 'Since you will not take what I held out to you, you will hand me something in its place instead.\n\nMy house has used that road for nine generations, and there are those below who still answer when I ask. I have asked about you. When a man of my blood goes down he is gone for years, and he has prepared for years before it. Yet they show me your tread on the stair, and your tread again beneath it, and again, each fresher than the last. They speak of you at the gates as one speaks of a tradesman: there he goes, here he comes. No bloodline moves that quickly. Not mine. Not any.\n\nAnd from above I see nothing. A closed house, a quiet fortune, a door that does not open. I do not enjoy writing that sentence, and you will not enjoy having been the cause of it. Whatever it is that carries you, you keep it up here among the living, and I have not yet found where.\n\nSo you will tell me. You will tell me by what means you descend, and you will tell me where it is kept. A king does not suffer a servant to keep a locked room in his own house. Every silence now adds to what you owe me, and my house keeps excellent books.\n\nYou will give me the means of your descent.\n\nFausto',
+        subject: 'I would like to know',
+        body: 'Eleven years my father spent below on his last descent. I was seven when he kissed me goodbye. Upon his return, he shook my hand and introduced himself.\n\nI mention this because I recently had occasion to enquire how long you had been away.\n\nThey asked me which time. I confess I found that rather charming.\n\nI hope you will forgive a small indiscretion on my part. I have had your environment observed for some time now. Your affairs appear to be in excellent order.\n\nOne small difficulty remains in my understanding of the matter. By what means do you accomplish the passage? Exactly where in the house do you keep the artifact concerned? You are most welcome to send a drawing if you find the arrangement difficult to describe.\n\nWith every good wish,\nFausto',
       },
       'fausto-4': {
         from: 'Fausto Cescru',
         addr: 'fausto.cescru@cescru.es',
-        subject: 'Take this with you',
-        body: 'Enough. I have spent upon you a courtesy that your blood was never owed, and you have answered it with silence and the low cunning of the gutter you crawled out of. Do you imagine a man of my house cannot see you climbing your way up a stair my line bled nine generations to mount?\n\nYou are base blood. You found a thing in the dirt that was meant for better men than you, and you rode it up without earning a single step of the ascent. I will not stoop to beg a guttersnipe for his trick. I will do what my name has done to upstarts since before your grandfathers were filth on a road.\n\nQui hanc epistulam legit aut tenet, maledictus esto. Marcescat sanguis eius, deficiant manus eius, et aurum eius in cinerem vertatur. Quamdiu haec verba manent, manet maledictio.',
+        subject: 'You should keep it',
+        body: 'You will perhaps remember the rather amusing misunderstanding at the gate that first prompted me to write to you.\n\nYesterday, upon presenting myself there, I was asked whether I was a pupil of yours.\n\nI thought you might enjoy that.\n\nI have been reflecting on the extraordinary progress you have made and have come to the conclusion that a somewhat more leisurely pace would be beneficial to us both. I have taken the liberty of making a small arrangement to that effect. I trust it will cause you no undue inconvenience.\n\nQui hanc epistulam legit aut tenet, maledictus esto. Marcescat sanguis eius, deficiant manus eius, et aurum eius in cinerem vertatur. Quamdiu haec verba manent, manet maledictio.\n\nWith my warmest regards,\nFausto Cescru',
       },
       'fausto-5': {
         from: 'Fausto Cescru',
@@ -811,7 +791,7 @@ export const strings = {
         body: "Proper good news, sir, I can feel it all now, or enough of all of it to be getting on with. Everything's got a lean to it, see, the trees and the kettle and folk in the street, it all leans towards the bad spots, so I shut me eyes and I put a pin in the map where it's leaning to. Right under your house is one, but you know that, and I found two more besides. There's one over in Spain and there's a fella stood on top of it, a proper powerful fella, near as strong as you, I could feel him looking down his nose at me from here. Under Chile's where they had the biggest shake there ever was, did you know that, donkey's years back, and they reckon the ground there still ain't sat quiet. Reason is it's soft ground, and soft ground shakes worse than hard, me old foreman learnt me that, he hit a bucket of wet sand with a shovel to show me, and I reckon folk is the same, and I reckon I must be soft after all. Bless her, me wife used to let me go on like this all night, she'd sit there with her knitting and say go on then, Reuben, and she weren't even listening. Anyhow. There ain't so much of me left over for the rest of it, that's the only thing, I put me boots on yesterday and I couldn't think whose they was, and I didn't mind. It's nice, sir, that's what I never expected, it's like when you been carrying the hod all day and somebody lifts it off you. Only that Spanish one ain't nice, and he's got his face turned your way, so you mind yourself. Nobody else I can tell, so I'm telling you.\nReuben Marsh",
         replies: [
           {
-            text: 'Stop writing to me. Go pester your Spanish friend and leave me out of your maps.',
+            text: "Stop writing to me, you've had me mistaken and I've let the police know you're a stalker. Weirdo.",
             effect: 'No mechanical effect.',
           },
           {

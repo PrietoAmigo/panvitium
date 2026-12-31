@@ -215,7 +215,7 @@ describe('the mail sample', () => {
   });
 
   it('takes the Almanac from its first number to its last, in both', () => {
-    const order = ['newsletter-local', 'almanac-fair', 'almanac-bridge', 'almanac-last'];
+    const order = ['newsletter-local', 'almanac-fairground', 'almanac-bridge', 'almanac-last'];
     for (const p of [slow, fast]) {
       const at = order.map((id) => p.state.lifetime.inbox.findIndex((e) => e.id === id));
       expect(at).not.toContain(-1);
@@ -247,8 +247,8 @@ describe('the mail sample', () => {
       '',
       'From the slow run: the county paper from its first number to its last, and Gideon on the state of things.',
       '',
-      ...['newsletter-local', 'almanac-fair', 'gideon-insurer', 'gideon-renewal']
-        .concat(['almanac-bridge', 'almanac-last'])
+      ...['newsletter-local', 'almanac-fair', 'almanac-fairground', 'almanac-bridge']
+        .concat(['almanac-last', 'gideon-insurer', 'gideon-renewal'])
         .flatMap((id) => [letter(slow.state, id), '']),
       'From the same run: the builder of the room, in his own four letters.',
       '',

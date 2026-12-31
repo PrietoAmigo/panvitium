@@ -329,7 +329,7 @@ describe('gameStore — subliminal plates', () => {
   it("flashes Fausto's plate on the tick his letter is earned, not when it arrives", () => {
     const s = store().state as GameState;
     const devotion = { ...s.devotion };
-    for (const sin of SINS) devotion[sin] = devotionForLevel(2); // total Sin level 16 ≥ 10
+    for (const sin of SINS) devotion[sin] = devotionForLevel(1); // total Sin level 8: his first letter
     useGameStore.setState({ state: { ...s, devotion } });
     store().advance(0.1);
     expect(store().subliminalQueue.map((f) => f.src)).toEqual([FAUSTO_SUBLIMINALS['fausto-1']]);

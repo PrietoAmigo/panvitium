@@ -46,8 +46,14 @@ additive-optional pattern.
 - **`totalSinLevel`**: the sum of the eight Cardinal-Sin levels (each `sinLevel` floored). "All
   sins lvl N" means every one of the eight Cardinal Sins is at level N or higher.
 - **`totalSoulsObtained`**: a monotonic, never-decreasing running total of every soul ever minted
-  across the whole game (spans lifetimes). Drives the parish soul thresholds. Add as an
-  additive-optional field if not already present.
+  across the whole game (spans lifetimes). Drives the world's stages, Reuben Marsh #4 and Fausto
+  Cescru #5.
+- **`devotedSouls`**: every soul ever offered, the eight Sins' Devotion and what went to the Eternal
+  Sin. Drives the parish bulletins and closes the Almanac's two glad numbers (ADR-047).
+- **`playSeconds`**: real seconds played, descents included and time with the game closed excluded.
+  Drives the Almanac's two glad numbers.
+- **`flagFraying`**: default false. Set true on receipt of Father Emil Stahl #5. Influence generation is
+  multiplied by 0.8 while it is set and `flagMarenDead = 0`. Permanent.
 - **Inbox persistence**: the inbox is permanent mail history — it is **not** wiped on Katabasis, and
   delivery is deduped per email id across the whole game. Every email below therefore arrives **at
   most once per game**: once a beat (a soul-threshold bulletin, a newsletter, Fausto #5's door-knock,
@@ -71,7 +77,7 @@ additive-optional pattern.
   Answer (2). No soul is minted: Reuben dies uncorrupted, so there is no soul to claim.
 - **`flagFaustoCurse`**: default false. New. Set true on receipt of Fausto Cescru #4. While true,
   reprobate generation rate, influence gain rate and gold gain rate are each multiplied by 0.33 (a
-  67% reduction). The debuff is shown in the HUD. Deleting Fausto #4 sets it false and clears the
+  67% reduction). The debuff is shown in the HUD as **Eclipsed**. Deleting Fausto #4 sets it false and clears the
   debuff. Add as an additive-optional field.
 - **Door-knock SFX**: a one-shot sound played on receipt of Fausto Cescru #5 (Howler, per ADR-014).
 - **`callsPlaced`**: the permanent list of outgoing calls the player has placed from the phone
@@ -88,17 +94,22 @@ additive-optional pattern.
 - **Date:** {sent date}
 - **Subject:** Welcome home, and a frank word about the float
 - **Body:**
-  > Welcome back. I will be blunt, because you pay me to be: while you were away the cash ran
-  > perilously close to the bone, closer than I am comfortable with. The visible holdings I steward,
-  > the shops, the property, the dull legitimate book, kept the lights on and the staff paid, which
-  > is precisely why they are the part that survives a long absence. The rest of what you keep your
-  > own counsel on does not survive you being unreachable, and that is your affair, not mine. My
-  > proposal is simple: hand me a larger share to manage on the usual percentage, and the next time
-  > you vanish for months the floor under you sits higher. Think on it. Glad you are home.
+  > Welcome back.
+  >
+  > I will be blunt, because you pay me to be: while you were away the cash ran perilously close to
+  > the bone, closer than I am comfortable with. The holdings I steward, the shops, the property,
+  > the legitimate book, kept the lights on and the staff paid, which is precisely why they are the
+  > part that survives a long absence. The rest of what you keep your own counsel on does not
+  > survive you being unreachable, and that is your affair, not mine.
+  >
+  > My proposal is simple: hand me a larger share to manage on the usual percentage. Think on it.
+  > Glad you are home.
+  >
+  > Best,
   > Gideon
 - **Answers:**
   - (1) "no worry how are you". No mechanical effect.
-- **Trigger:** 2 minutes after returning from the first katabasis (`katabasisCount` reaches 1).
+- **Trigger:** 1 minute after returning from the first katabasis (`katabasisCount` reaches 1).
 
 ### Gideon Reyes #2
 - **From:** Gideon Reyes, `g.reyes@reyes-stewardship.com`
@@ -106,11 +117,15 @@ additive-optional pattern.
 - **Subject:** A delicate matter about the house
 - **Body:**
   > A delicate one. I have had word, more than once now, that the household helps itself while you
-  > are away. Silver, small valuables, the odd thing that never makes it onto a list. I will not put
-  > names in an email I do not control. Several of my clients in your bracket use Hearthstone
-  > Protective: discreet, bonded, and they ask no questions about what is behind which door. I can
-  > make the introduction today if you want the house watched the next time you travel. Your call,
-  > as ever. On a lighter note, how has the weather been treating you?
+  > are away. Silver, small valuables and I'm guessing other things...
+  >
+  > Several of my clients in your bracket use Hearthstone Protective: discreet, bonded, and they ask
+  > no questions about what is behind which door. I can make the introduction today if you want the
+  > house watched the next time you travel. Your call.
+  >
+  > On a lighter note, how has the weather been treating you?
+  >
+  > Best,
   > Gideon
 - **Answers:**
   - (1) "you and i are not good at small talk ... weather ?". No mechanical effect.
@@ -121,14 +136,17 @@ additive-optional pattern.
 - **Date:** {sent date}
 - **Subject:** Whoever it is, don't let them poach you
 - **Body:**
-  > I have to say it: your last few calls have been inspired. The timing on the new ventures, the way
-  > the legitimate book is suddenly throwing off cash like it never has, it is the cleanest run I
-  > have seen from you. Either you have found yourself a second advisor you are not telling me about,
-  > or you have gotten frightening good at this. Whoever is whispering in your ear, do not you dare
-  > let them poach you off me. I would be lost without the percentage, and the company.
+  > I have to say it: your last few calls have been inspired. The timing on the new ventures, the
+  > way the book is suddenly throwing off cash like it never has, it is the cleanest run I have seen
+  > from you. Either you have found yourself a second advisor you are not telling me about, or you
+  > have gotten frighteningly good at this.
+  >
+  > Whoever is whispering in your ear, don't you dare let them poach you off me. I would be lost.
+  >
+  > Best,
   > Gideon
 - **Answers:** none.
-- **Trigger:** 5 minutes after the first Plutus of the run is invoked, fired only if `plutus` is
+- **Trigger:** 3 minutes after the first Plutus of the run is invoked, fired only if `plutus` is
   still active at that moment.
 
 ### Gideon Reyes #4
@@ -136,16 +154,15 @@ additive-optional pattern.
 - **Date:** {sent date}
 - **Subject:** I have stopped asking questions
 - **Body:**
-  > I do not know what you did, and I have decided not to ask. Everything, and I mean everything, is
-  > up. The shops, the property, the side of the book that usually limps, all of it printing money
-  > this month as though the stars lined up over your head and agreed you had earned it. I have
-  > stopped trying to explain it to the accountant and started simply enjoying it. Keep doing
-  > whatever it is.
-  > Your humble and slightly bewildered steward,
+  > Everything is printing money. As if the stars aligned on us. It seems quite strange because most
+  > of the managed capital should be impacted by the ongoing depression; in case it's you behind it
+  > and I could somehow support this going on, please let me know.
+  >
+  > Best,
   > Gideon
 - **Answers:**
   - (1) "I forget how clever i can be". No mechanical effect.
-- **Trigger:** 5 minutes after the Thirty Pieces of Silver maleficium enters your ownership.
+- **Trigger:** 2 minutes after the Thirty Pieces of Silver maleficium enters your ownership.
 
 ---
 
@@ -153,26 +170,27 @@ additive-optional pattern.
 
 The world answers the player through two senders only (ADR-046): the county's own paper, and Gideon when
 the state of things reaches the holdings. None of these letters has a mechanical effect or a reply, and
-none needs a Sin, a reply, a call or opened mail. The copy is chosen by the world's stage at delivery (L
+none needs a Sin, a reply, a call or opened mail. Each has one copy. The span is the world's stage (L
 local, R regional, N national, I international, W worldwide, C civilizational; thresholds and the rule
-of choice in `07-world-and-calendar.md`). Full text: `packages/shared/src/strings.mail.ts`. A dated
+of choice in `07-world-and-calendar.md`); the first two go by time played instead. Full text: `packages/shared/src/strings.mail.ts`. A dated
 sample of both a slow and a fast game: `review/mail-sample.md`.
 
-| Id | Sender | Span | Also needs | Copies (first stage) |
-|---|---|---|---|---|
-| `newsletter-local` | The Riverside Almanac | any | 1 to 10 minutes into the game | ordinary, strained (R), crisis (I) |
-| `almanac-fair` | The Riverside Almanac | L, N to I | `newsletter-local`; at L, a fair since 2015 | ordinary, crisis (N) |
-| `gideon-insurer` | Gideon Reyes | R to N | at home | ordinary |
-| `almanac-bridge` | The Riverside Almanac | I to C | `newsletter-local` | ordinary |
-| `gideon-renewal` | Gideon Reyes | I to C | at home | ordinary |
-| `almanac-last` | The Riverside Almanac | C | `newsletter-local` | ordinary; closes the Almanac |
+| Id | Sender | Span | Also needs |
+|---|---|---|---|
+| `newsletter-local` | The Riverside Almanac | any | 6 minutes played, `devotedSouls` under 10,000 |
+| `almanac-fair` | The Riverside Almanac | any | `newsletter-local`; 30 minutes played, `devotedSouls` under 10,000; no later Almanac yet |
+| `almanac-fairground` | The Riverside Almanac | N to I | `newsletter-local` |
+| `gideon-insurer` | Gideon Reyes | R to N | at home |
+| `almanac-bridge` | The Riverside Almanac | I to C | `newsletter-local` |
+| `gideon-renewal` | Gideon Reyes | I to C | at home |
+| `almanac-last` | The Riverside Almanac | C | `newsletter-local`; closes the Almanac |
 
 *Author note on the Almanac: Winifred Oakes goes from delight to despair, and the paper is where it shows.
-The first number can hardly contain its joy; the strained one insists on cheer; from the crisis issue on
-the editor lingers at the middle of the footbridge; in the last number they want to go in, and say so. The
-heron, the eleven new planks, the squash and the Pelhams come back each time, altered. The despair is
-stated plainly and never made a remedy or a method. The glad fair is never sent once the region has
-begun to feel it, so no later number is lighter than an earlier one.*
+The first two numbers can hardly contain their joy; the fairground is the hospital's; from the bridge on
+the editor lingers at the middle of it; in the last number they want to go in, and say so. The heron, the
+eleven new planks, the squash of 2013 and the Pelhams come back each time, altered. The despair is stated
+plainly and never made a remedy or a method. The glad fair is never sent after a later number, so none is
+lighter than the one before it.*
 
 ---
 
@@ -193,21 +211,26 @@ begun to feel it, so no later number is lighter than an earlier one.*
 - **Answers:**
   - (1) "Of course, Father. You can count with me in every sense, I will keep on my contributions. I
     hope everything is fine. Best.". No mechanical effect.
-- **Trigger:** 12 minutes after returning from the first katabasis (`katabasisCount` reaches 1).
+- **Trigger:** 3 minutes after returning from the first katabasis (`katabasisCount` reaches 1).
 
 ### Parish Newsletter #1
 - **From:** Sacred Heart Parish, `bulletin@sacredheart-parish.org`
 - **Date:** {sent date}
-- **Subject:** Weekly bulletin: hard months, and a little grace
+- **Subject:** Hard months
 - **Body:**
-  > Sacred Heart Parish, weekly bulletin. It would be untrue to say these have been easy months.
-  > Costs are up, hands are fewer, and the old chapel stays cold no matter what we feed the boiler.
-  > And yet there is grace to report: Maren Holt, who sits with our dying up at the county hospital,
-  > has brought more than a few hard passings to something like peace this season, and those souls
-  > are safe now, past all trouble. We hold to that. Mass times unchanged. The pantry needs tinned
-  > goods. God keep you.
+  > Sacred Heart Parish, monthly bulletin.
+  >
+  > It would be untrue to say these have been easy months: costs are up and the old chapel stays
+  > cold even though we try to warm it up with our love.
+  >
+  > And yet, there is grace to report. Maren Holt, known and loved by every one of us, has brought
+  > more than a few hard passings to something like peace this season. We hold to that, and we thank
+  > her for it. She wants me to remind you of the free first aid trainings held at the parish every
+  > Monday afternoon.
+  >
+  > Mass times unchanged. The pantry needs tinned goods. God keep you.
 - **Answers:** none.
-- **Trigger:** reaching 1,000,000 `totalSoulsObtained`.
+- **Trigger:** 3 minutes after `devotedSouls` reaches 1,000.
 
 ### Father Tom Brennan #2
 - **From:** Fr. Tom Brennan, `frtom@sacredheart-parish.org`
@@ -215,116 +238,119 @@ begun to feel it, so no later number is lighter than an earlier one.*
 - **Subject:** Bless you, and pay the whispers no mind
 - **Body:**
   > Bless you, truly. The gift came through and it has already done real good: the boiler in the old
-  > chapel is finally fit to replace, the pantry shelves are full for the first time since spring,
-  > and the after school room has a roof that no longer weeps when it rains. I will make the
-  > obligatory joke about your accountant loving the write off, and then I will tell you it was a
-  > joke, because I know why you really give. I will be honest with you, since we are friends: I have
-  > heard the whispers, the ugly ones, that you have a hand in unsavoury trades. I do not believe a
-  > word of it. Men who climb as high as you do always draw the small and the envious, who would
-  > rather pull a good man into the mud than look at their own feet. Pay them no mind. You have a
-  > friend in me.
+  > chapel is finally fit to replace, the pantry shelves are full for the first time in longer than
+  > I like to say, and the after school room has a roof that no longer weeps when it rains. I will
+  > make the obligatory joke about your accountant loving the write off, and then I will tell you it
+  > was a joke, because I know why you really give and it's appreciated.
+  >
+  > I will be honest with you, since we are friends: I have heard untasteful whispers that you have
+  > a hand in unsavoury trades. I do not believe a word of it. Men like you always draw the small
+  > and the envious, who would rather pull a good man into the mud than look at their own feet. Pay
+  > them no mind, as I do.
+  >
+  > You have a friend in me.
+  >
   > Fr. Tom
 - **Answers:**
-  - (1) "Thank YOU, Father. I would do anything to keep this Parish standing. As you know the evil is
-    always lurking, the lies will not stop me from bringing good to this world. TY&KR.". No
+  - (1) "Thank YOU, Father. I would do anything to keep this Parish standing. As you know the evil
+    is always lurking, the lies will not stop me from bringing good to this world. TY&KR.". No
     mechanical effect.
-  - (2) "you're such a dumb cunt ahahah". Effect: set `flagFatherMad = 1`.
-- **Trigger:** Avaritia (Mammon) reaches level 2.
+  - (2) "You will soon bow before me, and blood will pour out of your every pore. I will lick it
+    with my eyes.". Effect: set `flagFatherMad = 1`.
+- **Trigger:** on returning from the second katabasis (`katabasisCount` reaches 2), once Father Tom
+  Brennan #1 has arrived.
 
 ### Bishop Adelard Crane #3
 - **From:** Bishop Adelard Crane, `a.crane@aldermoor-diocese.org`
 - **Date:** {sent date}
-- **Subject:** A courtesy, and a line money does not move
+- **Subject:** Red line and advice.
 - **Body:**
-  > We have not met, and I will keep this brief and plain, as my office requires. Your contributions
-  > to Sacred Heart have been noted, and the diocese is grateful for them in the ordinary way. I must
-  > be equally plain about a line that money does not move. It is the settled view of people I trust
-  > that your fortune is bound up in trades this Church cannot bless, and were that to remain so, no
-  > gift, of any size, would purchase you a welcome in our pews or our company. I tell you this as a
-  > courtesy, not a threat. You would do well to consider where your house truly stands.
+  > We have not met and I will keep this brief and plain. Your contributions to Sacred Heart have
+  > been noted and appreciated. The diocese is grateful for them in the ordinary way.
+  >
+  > I must be equally plain about a line that money does not move. It is the settled view of people
+  > I trust that your fortune is bound up in trades this Church cannot bless. Were that to remain
+  > so, no gift, of any size, would purchase you a welcome.
+  >
+  > You would do well to consider where your house truly stands. For further advice, refer to Father
+  > Tom.
+  >
   > Yours in Christ,
   > Adelard Crane
 - **Answers:** none.
-- **Trigger:** all sins level 2 and `flagFatherMad = 0`.
+- **Trigger:** all sins level 1 and `flagFatherMad = 0`.
 
 ### Father Emil Stahl #4
 - **From:** Fr. Emil Stahl, `e.stahl@aldermoor-diocese.org`
 - **Date:** {sent date}
 - **Subject:** This is not an inquiry
 - **Body:**
-  > You do not know me. I know you.
-  >
-  > I know what you keep under that roof and what you keep it for. I know the rites. I know which of
-  > your trades are a curtain, and I know what stands behind it. Wherever your interests reach,
-  > people die, and I have the names: all of them, in order, with the dates.
-  >
-  > This is not an inquiry. An inquiry asks. I have written down what you are and put it before the
-  > law and before the Church, over my own signature. If the law is slow and the Church is timid, I
-  > am neither.
-  >
-  > Do not send money. Do not send lawyers. Put your house in order, because I am going to take it
+  > You're not the first one I've faced or the first one who's tried. We will make sure you're not
+  > fed. I want you to know it's me.
+  > This is not an inquiry. I have written down what you are and put it before the law and before
+  > the Church, over my own signature. If the law is slow and the Church is timid, I am neither.
+  > You can save your money and lawyers, I will be deterred by none. I am going to tear your roots
   > apart.
   >
-  > I would say repent, but I no longer think you capable of it.
+  > Repent.
   >
   > Fr. Emil Stahl
 - **Answers:** none.
-- **Trigger:** (all sins level 3 and `flagFatherMad = 0`) **or** (all sins level 2 and `flagFatherMad
-  = 1`).
+- **Trigger:** 4 minutes after all sins reach level 2, or level 1 if `flagFatherMad = 1`.
 
 ### Parish Newsletter #2
 - **From:** Sacred Heart Parish, `bulletin@sacredheart-parish.org`
 - **Date:** {sent date}
-- **Subject:** Weekly bulletin: be the rock the storm breaks against
+- **Subject:** Be the rock the storm breaks against
 - **Body:**
-  > Sacred Heart Parish, weekly bulletin. There is no soft way to say it: the world outside these
-  > doors has gone strange and mean this year, and many of you have felt it in your own homes. We
-  > will not pretend otherwise, and we will not be moved by it either. A parish is a rock the storm
-  > breaks against, and that is the whole of our job in a season like this. Our thanks again to Maren
-  > Holt, whose work for the hospital and for us has been a steady light, sitting with those at the
-  > end and seeing them safely out. Hold to one another. We will weather this.
+  > Sacred Heart Parish, monthly bulletin.
+  >
+  > There is no soft way to say it: the world outside these doors has gone strange and mean this
+  > year and many of you have felt it in your own homes. We will not pretend otherwise. A parish is
+  > a rock the storm breaks against and that is the whole of our job in a season like this. Maren,
+  > our steady light, would appreciate volunteers for helping her sitting with those at the end and
+  > for the AA meetings.
+  >
+  > Hold to one another. We will weather this together.
 - **Answers:** none.
-- **Trigger:** reaching 10,000,000 `totalSoulsObtained`.
+- **Trigger:** 2 minutes after `devotedSouls` reaches 1,000,000.
 
 ### Father Emil Stahl #5
 - **From:** Fr. Emil Stahl, `e.stahl@aldermoor-diocese.org`
 - **Date:** {sent date}
 - **Subject:** I have stood in the street and watched it
 - **Body:**
-  > I have stood in the street and watched it. Men at each other's throats, men on their knees in
-  > the gutter with their mouths full, and not one of them could tell me why. I can. It runs from
-  > one source, and I have walked it back, street by street, to your door.
-  >
-  > I am finished with paper. The case is closed and I have judged it. I have gathered people, and
-  > there are more of them every night: people who buried what you left them to bury. They have your
-  > name. They have your address. I gave them both.
-  >
-  > Bolt the doors. Bring up whatever it is you keep down there and stand it in front of you. I once
-  > spent nine nights in a room with a thing that thought I would be the first to leave. We are
-  > coming, and I will be at the front.
-  >
-  > I have said the prayers for the dead, every one of them, by name. I did not say one for you.
-  >
+  > I have stood in the street and watched it unfold. It runs from one source and you've made clear
+  > it's you.
+  > As reciprocity is my law, I want you to know it is me.
   > Stahl
-- **Answers:**
-  - (1) "this is just the beginning". No mechanical effect.
-- **Trigger:** every sin level 3, delivered 10 minutes after (Stahl #4 always arrives first). Until
-  ADR-039 it was the Panvitium (VC) toggle running for at least 3 seconds; the rite is retired.
+- **Answers:** none.
+- **Trigger:** 4 minutes after all sins reach level 3, or level 2 if `flagFatherMad = 1`, once
+  Father Emil Stahl #4 has arrived.
+- **Effect:** on receipt, lays the debuff **Fraying** (`flagFraying`): influence generation ×0.8
+  (−20%), shown among the buffs in the HUD. Deleting the email does not lift it and a descent does
+  not either. Only Stahl's death does (`flagMarenDead = 1`, the Imperium answer to `the-ward`); that
+  call is answered once, so any other answer leaves Fraying for the rest of the game.
 
 ### Parish Newsletter #3
 - **From:** Sacred Heart Parish, `bulletin@sacredheart-parish.org`
 - **Date:** {sent date}
-- **Subject:** Weekly bulletin: what are we for, if not this
+- **Subject:** What are we for if not this
 - **Body:**
-  > Sacred Heart Parish, weekly bulletin. We have lost more of our own this year, good people who
-  > slid into the bottle, the pill, the screen, the easy ruin, and did not climb back out. It forces
-  > the hard question on a parish: what are we for, if not to stand between a soul and that long
-  > fall. We do not have a clever answer. We have only the old one, that grace is real and the
-  > Greater Good is worth the keeping, and we will go on saying so into the dark. A word of thanks,
-  > finally, to our new friend and benefactor Fausto Cescru, whose generosity and steady counsel have
-  > carried us through a season we could not have weathered alone. God keep you all.
+  > Sacred Heart Parish, monthly bulletin.
+  >
+  > We have lost more of our own this year, good people who slid into the bottle, the pill, the
+  > screen, the easy ruin and did not climb back out, even with our help. It forces the hard
+  > question on a parish: what are we for if not to stand between a soul and that long fall.
+  >
+  > We do not have a new answer. We have only the single, old one: that Grace is real and the
+  > Greater Good is worth the keeping and the effort.
+  >
+  > A deserved mention and a word of thanks to our new friend Fausto, whose generosity, philanthropy
+  > and steady counsel have carried us through a season we could not have weathered alone. God keep
+  > you all.
 - **Answers:** none.
-- **Trigger:** reaching 100,000,000 `totalSoulsObtained` and `flagFatherMad = 1`.
+- **Trigger:** `devotedSouls` reaches 100,000,000 and `flagFatherMad = 1`.
 
 ### Father Anselm Greaves #1
 - **From:** Fr. Anselm Greaves, `rectory@stdymphna-parish.org`
@@ -347,7 +373,7 @@ begun to feel it, so no later number is lighter than an earlier one.*
   > Fr. Anselm Greaves
   > Pastor emeritus, St. Dymphna's
 - **Answers:** none.
-- **Trigger:** 3 minutes after the player places the outgoing call to the rectory (`callsPlaced`
+- **Trigger:** 2 minutes after the player places the outgoing call to the rectory (`callsPlaced`
   contains `the-rectory`: 982079 dialled, `PANVITIUM-CALLS-OUT.md`). Keyed to the call alone: it
   arrives however early in the game, and even after `the-ward` has been answered.
 - **Effect:** its presence in the inbox, with the Imperium rite unlocked (any Sin at III), opens
@@ -360,20 +386,18 @@ begun to feel it, so no later number is lighter than an earlier one.*
 ### The Riverside Almanac: the ward
 - **From:** The Riverside Almanac, `editor@riverside-almanac.com`
 - **Date:** {sent date}
-- **Copies** (`newsletter-ward` in `strings.mail.ts`): *ordinary*; *delayed*, when more than three
-  fictional days have passed since the night (a descent straight after the call); *notice*, a single
-  sheet, when the Almanac has already sent its last number (the nurse had been the one who talked the
-  editor off the bridge). Each has its own subject.
-- **Body:** the editor reports the date of the night itself (`{ward|when}`, frozen from `wardAt`), the
-  strangled nurse, the priest who had come to sit with a dying man, the scalpel, the one witness, and
-  what the parish did afterwards. Neither is named and no cause is offered.
+- **Body:** `newsletter-ward` in `strings.mail.ts`. The editor reports the date of the night itself
+  (`{ward|when}`, frozen from `wardAt`, however long the player was away), the strangled nurse, the
+  priest who had come to sit with a dying man, the scalpel and the one witness, and passes on Father
+  Tom's word that the church stays open. Neither is named and no cause is offered. It comes even
+  after the last Almanac.
 - **Answers:** none.
-- **Trigger:** 2 minutes after `flagMarenDead = 1` (Father Stahl's call answered with [IMPERIUM]).
+- **Trigger:** 1 minute after `flagMarenDead = 1` (Father Stahl's call answered with [IMPERIUM]).
 - **Effect:** its arrival earns the achievement "The Last Rite". No soul is minted for either
   death.
 - *Author note: the same local paper as `newsletter-local`, the squash and the lost terrier, now
   carrying this. The nurse is Maren Holt, the priest Father Stahl; the paper names
-  neither. Both earlier parish bulletins thank Maren, and both always arrive before Stahl can call
+  neither. Both earlier parish bulletins speak of Maren, and both always arrive before Stahl can call
   (his call needs them), so nothing contradicts her death.*
 
 ---
@@ -383,91 +407,100 @@ begun to feel it, so no later number is lighter than an earlier one.*
 ### Fausto Cescru #1
 - **From:** Fausto Cescru, `fausto.cescru@cescru.es`
 - **Date:** {sent date}
-- **Subject:** I have decided to notice you
+- **Subject:** Fellow traveler
 - **Body:**
-  > I do not write to strangers, and you will understand that this letter is itself a thing very few
-  > men living have ever been handed. My house has held a certain road for nine generations: teacher
-  > to heir, blood to blood, a library no eyes but ours have ever read, a fortune spent without one
-  > word of complaint on the privilege of the climb. In all of that time I have never once met my
-  > equal, and now, against every expectation I had of the world, it appears that I may have. You have
-  > not earned your place beside me, that much is plain to anyone of breeding, yet here you stand at it
-  > regardless, and that interests me rather more than I will say twice. Of course, you will tell me
-  > who you are. Breeding would have taught you to answer a man of my house promptly. Even your
-  > silence I shall accept as deference. You will hear from me again.
-  > Fausto Cescru
+  > For nine generations, the men of my family have travelled the road with which you have recently
+  > become acquainted. I had grown quite accustomed to the idea that everyone with whom I might
+  > discuss the particulars of the journey was buried in chapels.
+  >
+  > It is a considerable pleasure to discover that I was mistaken.
+  >
+  > One question, if I may. By whom were you taught? Even a surname would be most welcome. You see,
+  > there is a fair chance I have some of his books.
+  >
+  > Forgive me for writing without a proper personal introduction.
+  > My name is Fausto Cescru.
 - **Answers:**
-  - (1) "I will use your blood as catalyst for my next katabasis, torment your soul and end your
-    lineage, you unworthy speck of shit :)". Effect: set `flagFCThreatSent = 1` permanently (the
-    friendly branch closes; #2 and #3 never fire; the arc routes to #4 and #5).
-- **Trigger:** 7 minutes after `totalSinLevel >= 10`.
+  - (1) "I will end your lineage.". The threat. Effect: set `flagFCThreatSent = 1`.
+- **Trigger:** 7 minutes after `totalSinLevel >= 5`.
 - **Effect (no answer):** none — leaving the threat reply unsent keeps `flagFCThreatSent = 0`, so the friendly branch (#2/#3) opens.
 
 ### Fausto Cescru #2
 - **From:** Fausto Cescru, `fausto.cescru@cescru.es`
 - **Date:** {sent date}
-- **Subject:** I will make something of you
+- **Subject:** A proper home
 - **Body:**
-  > I am impressed, and you should grasp how rarely I permit myself the word. What you have built, and
-  > in how little time, would have cost my house a full generation and a treasury to match it. I will
-  > be direct, because men of rank do not haggle and I never learned how. I am offering to raise you.
-  > I hold knowledge gathered across lifetimes and no heir living worthy to receive it, and you, for
-  > all your low beginnings, are very nearly worthy of the gift. Come and take your place beneath my
-  > hand, and I will spare you the centuries of error that I have already paid for in full. Offers
-  > from my house are extended once. Be sensible enough to recognise what has been placed before you.
-  > Even men of better blood have ruined themselves by mistaking my generosity for a negotiation. You
-  > will not prosper by refusing me.
+  > Before I was permitted my first descent, they had me copy, in my own hand, the account of every
+  > known journey undertaken, by a member of our family or else. I was nineteen when I began and
+  > thirty when they took the pen from me.
+  >
+  > You have accomplished considerably more in the interval between my two letters.
+  >
+  > I have given your circumstances some thought. My library is rather extensive, my health is
+  > excellent, and I have reached an age at which the absence of a suitable heir has begun to
+  > inconvenience me. I wonder whether you might consider spending some time here as my pupil. I
+  > should be delighted to receive you, and naturally all expenses would be mine.
+  >
+  > Only a small formality would be required of you. Before your arrival, I should like a written
+  > account of the precise manner in which you accomplish your descents. Every detail is of
+  > interest, however insignificant it may seem to you. You will find me a most attentive reader.
+  >
+  > Yours truly,
   > Fausto
 - **Answers:** none.
-- **Trigger:** 7 minutes after `totalSinLevel >= 20` and `flagFCThreatSent = 0`.
+- **Trigger:** 7 minutes after `totalSinLevel >= 13` and `flagFCThreatSent = 0`.
 
 ### Fausto Cescru #3
 - **From:** Fausto Cescru, `fausto.cescru@cescru.es`
 - **Date:** {sent date}
-- **Subject:** You will tell me how you do it
+- **Subject:** I would like to know
 - **Body:**
-  > Since you will not take what I held out to you, you will hand me something in its place instead.
+  > Eleven years my father spent below on his last descent. I was seven when he kissed me goodbye.
+  > Upon his return, he shook my hand and introduced himself.
   >
-  > My house has used that road for nine generations, and there are those below who still answer
-  > when I ask. I have asked about you. When a man of my blood goes down he is gone for years, and
-  > he has prepared for years before it. Yet they show me your tread on the stair, and your tread
-  > again beneath it, and again, each fresher than the last. They speak of you at the gates as one
-  > speaks of a tradesman: there he goes, here he comes. No bloodline moves that quickly. Not mine.
-  > Not any.
+  > I mention this because I recently had occasion to enquire how long you had been away.
   >
-  > And from above I see nothing. A closed house, a quiet fortune, a door that does not open. I do
-  > not enjoy writing that sentence, and you will not enjoy having been the cause of it. Whatever it
-  > is that carries you, you keep it up here among the living, and I have not yet found where.
+  > They asked me which time. I confess I found that rather charming.
   >
-  > So you will tell me. You will tell me by what means you descend, and you will tell me where it
-  > is kept. A king does not suffer a servant to keep a locked room in his own house. Every silence
-  > now adds to what you owe me, and my house keeps excellent books.
+  > I hope you will forgive a small indiscretion on my part. I have had your environment observed
+  > for some time now. Your affairs appear to be in excellent order.
   >
-  > You will give me the means of your descent.
+  > One small difficulty remains in my understanding of the matter. By what means do you accomplish
+  > the passage? Exactly where in the house do you keep the artifact concerned? You are most welcome
+  > to send a drawing if you find the arrangement difficult to describe.
   >
+  > With every good wish,
   > Fausto
 - **Answers:** none.
-- **Trigger:** 7 minutes after `totalSinLevel >= 30` and `flagFCThreatSent = 0`.
+- **Trigger:** 7 minutes after `totalSinLevel >= 20` and `flagFCThreatSent = 0`.
 
 ### Fausto Cescru #4
 - **From:** Fausto Cescru, `fausto.cescru@cescru.es`
 - **Date:** {sent date}
-- **Subject:** Take this with you
+- **Subject:** You should keep it
 - **Body:**
-  > Enough. I have spent upon you a courtesy that your blood was never owed, and you have answered it
-  > with silence and the low cunning of the gutter you crawled out of. Do you imagine a man of my
-  > house cannot see you climbing your way up a stair my line bled nine generations
-  > to mount? You are base blood. You found a thing in the dirt that was meant for better men than
-  > you, and you rode it up without earning a single step of the ascent. I will not stoop to beg a
-  > guttersnipe for his trick. I will do what my name has done to upstarts since before your
-  > grandfathers were filth on a road.
+  > You will perhaps remember the rather amusing misunderstanding at the gate that first prompted me
+  > to write to you.
+  >
+  > Yesterday, upon presenting myself there, I was asked whether I was a pupil of yours.
+  >
+  > I thought you might enjoy that.
+  >
+  > I have been reflecting on the extraordinary progress you have made and have come to the
+  > conclusion that a somewhat more leisurely pace would be beneficial to us both. I have taken the
+  > liberty of making a small arrangement to that effect. I trust it will cause you no undue
+  > inconvenience.
   >
   > Qui hanc epistulam legit aut tenet, maledictus esto. Marcescat sanguis eius, deficiant manus
   > eius, et aurum eius in cinerem vertatur. Quamdiu haec verba manent, manet maledictio.
+  >
+  > With my warmest regards,
+  > Fausto Cescru
 - **Answers:** none.
-- **Trigger:** 7 minutes after `totalSinLevel >= 40`.
+- **Trigger:** 7 minutes after `totalSinLevel >= 26`.
 - **Effect:** on receipt, set `flagFaustoCurse = true`. While true, reprobate generation rate,
   influence gain rate and gold gain rate are each multiplied by 0.33 (a 67% reduction). The debuff is
-  shown in the HUD as an active curse. **Deleting this email** sets `flagFaustoCurse = false` and
+  shown among the buffs in the HUD as **Eclipsed**. **Deleting this email** sets `flagFaustoCurse = false` and
   removes the debuff.
 - *Author note (translation, not shown to the player): "Whoever reads or holds this letter, be
   cursed. Let his blood wither, let his hands fail, and let his gold turn to ash. As long as these
@@ -512,7 +545,7 @@ begun to feel it, so no later number is lighter than an earlier one.*
   > old mason for bothering you.
   > Reuben Marsh
 - **Answers:** none.
-- **Trigger:** 39 minutes after `totalSinLevel >= 5`.
+- **Trigger:** 5 minutes after `totalSinLevel >= 5`.
 - *Author note: the first letters of the sentences spell **ALTAR PATH**. He opens by
   clearing the money out of the way, calls the altar only a "stone", and warns you: he does not know
   that you know.*
@@ -537,7 +570,7 @@ begun to feel it, so no later number is lighter than an earlier one.*
   - (1) "If you contact me again I'll call the police.". No mechanical effect.
   - (2) "You're right about everything, let's meet and I'll explain.". Effect: set `flagReubenDead = 1`
     (no soul: he dies uncorrupted).
-- **Trigger:** 39 minutes after `totalSinLevel >= 15`.
+- **Trigger:** 9 minutes after `totalSinLevel >= 13`.
 - *Author note: the first letters of the sentences spell **OBSIDIAN**. That the thing is gaining on him
   is never said, only shown (the hour lost at the baker's, how hard he presses for an answer).*
 
@@ -564,11 +597,11 @@ begun to feel it, so no later number is lighter than an earlier one.*
   > turned your way, so you mind yourself. Nobody else I can tell, so I'm telling you.
   > Reuben Marsh
 - **Answers:**
-  - (1) "Stop writing to me. Go pester your Spanish friend and leave me out of your maps.". No
-    mechanical effect.
-  - (2) "You're right about everything, let's meet and I'll explain.". Effect: set `flagReubenDead = 1`
-    (no soul: he dies uncorrupted).
-- **Trigger:** 39 minutes after `totalSinLevel >= 25`, while `flagReubenDead = 0`.
+  - (1) "Stop writing to me, you've had me mistaken and I've let the police know you're a stalker.
+    Weirdo.". No mechanical effect.
+  - (2) "You're right about everything, let's meet and I'll explain.". Effect: set `flagReubenDead =
+    1` (no soul: he dies uncorrupted).
+- **Trigger:** 7 minutes after `totalSinLevel >= 21`, while `flagReubenDead = 0`.
 - *Author note: the first letters of the sentences spell **PERTURBATION**; "Anyhow." is the second A.
   He is changed, and nearly happy. "I must be soft after all" answers his "I ain't a soft sort of man"
   of #1.*
@@ -594,9 +627,9 @@ begun to feel it, so no later number is lighter than an earlier one.*
   > it for you. God forgive me, though, I'm only a daft old mason, and I can hear you chewing.
   > Reuben
 - **Answers:** none.
-- **Trigger:** 39 minutes after `totalSoulsObtained >= 1,000,000,000`, while `flagReubenDead = 0` and
-  once Reuben Marsh #3 has arrived (a hoard can pass a billion souls before it does; the 39 minutes
-  then run from its arrival). No Sin-level requirement of its own.
+- **Trigger:** 1 minute after `totalSoulsObtained >= 1,000,000,000`, while `flagReubenDead = 0` and
+  once Reuben Marsh #3 has arrived (a hoard can pass a billion souls before it does; the minute then
+  runs from its arrival). No Sin-level requirement of its own.
 - *Author note: the first letters of the sentences spell **SPIRE RISING**. The content states the obsidian
   gnawing, the eight Princes, and the ninth that is the player (Semet), all on the surface, never
   confirmed. He has found Fausto and written to him, not because Fausto is better but so that the two

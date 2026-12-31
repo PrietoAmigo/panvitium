@@ -1,5 +1,5 @@
 /**
- * Superseded wording of emails, kept word for word (ADR-044, ADR-046). Mail is history: an email
+ * Superseded wording of emails, kept word for word (ADR-044, ADR-046, ADR-047). Mail is history: an email
  * delivered before its text was rewritten must go on saying what it said. The save migration that
  * comes with a rewrite marks every affected email already delivered with a variant of this file, and
  * the renderer looks here first:
@@ -7,16 +7,25 @@
  *   - `v15`: delivered before copies existed (the v15 to v16 migration).
  *   - `v16`, or `v16-` and the copy it was sent in: delivered before the inbox was cut down and
  *     rewritten (the v16 to v17 migration).
+ *   - `v17`, or `v17-` and the copy: delivered before the second rewrite (the v17 to v18 migration).
+ *
+ * A copy carries `replies` when those offered with it have changed since: an answer already sent goes
+ * on reading as it was sent. (What a reply does is keyed to its place in the list, and never moved.)
  *
  * Never send anything from this file and never edit it. When a shipped email's text is next rewritten,
  * give the old text a variant of its own here in the same way. An email that is retired outright
  * leaves the inbox in its migration instead, and keeps no text.
  */
+import type { MailReply } from './mail.js';
 import type { MailCopy } from './strings.mail.js';
+
+export interface ArchivedCopy extends MailCopy {
+  readonly replies?: readonly MailReply[];
+}
 
 /** Superseded text by the variant that marks it, then by email id. */
 export const mailArchive: Readonly<
-  Record<string, Readonly<Record<string, MailCopy | undefined>> | undefined>
+  Record<string, Readonly<Record<string, ArchivedCopy | undefined>> | undefined>
 > = {
   v15: {
     'newsletter-local': {
@@ -30,10 +39,21 @@ export const mailArchive: Readonly<
     'fr-tom-2': {
       subject: 'Bless you, and pay the whispers no mind',
       body: 'Bless you, truly. The gift came through and it has already done real good: the boiler in the old chapel is finally fit to replace, the pantry shelves are full for the first time since spring, and the after school room has a roof that no longer weeps when it rains. I will make the obligatory joke about your accountant loving the write off, and then I will tell you it was a joke, because I know why you really give.\n\nI will be honest with you, since we are friends: I have heard the whispers, the ugly ones, that you have a hand in unsavoury trades. I do not believe a word of it. Men who climb as high as you do always draw the small and the envious, who would rather pull a good man into the mud than look at their own feet. Pay them no mind.\n\nYou have a friend in me.\n\nFr. Tom',
+      replies: [
+        {
+          text: 'Thank YOU, Father. I would do anything to keep this Parish standing. As you know the evil is always lurking, the lies will not stop me from bringing good to this world. TY&KR.',
+          effect: 'No mechanical effect.',
+        },
+        {
+          text: "you're such a dumb cunt ahahah",
+          effect: 'Sets flagFatherMad = 1 (the priest turns against the player).',
+        },
+      ],
     },
     'fr-stahl-2': {
       subject: 'I have stood in the street and watched it',
       body: 'God forgive me, I did not want to believe it of any living soul, and now I have stood in the street and watched it and I cannot unsee it. This is you. The madness loose in this city tonight, the appetite in every gutter, all of it pours from one source, and I know its name and its address.\n\nI am done building a quiet case. I am gathering everyone who will listen, with everything I have, and we are coming for the thing you have made of yourself. I will not stop.\n\nAnd though it will do no good, I pray for your soul, because someone must.\n\nStahl',
+      replies: [{ text: 'this is just the beginning', effect: 'No mechanical effect.' }],
     },
     'fr-greaves-1': {
       subject: 'Ashby file',
@@ -48,6 +68,7 @@ export const mailArchive: Readonly<
     'fr-stahl-2': {
       subject: 'I have stood in the street and watched it',
       body: 'God forgive me, I did not want to believe it of any living soul, and now I have stood in the street and watched it and I cannot unsee it. This is you. The madness loose in this city, the appetite in every gutter, all of it pours from one source, and I know its name and its address.\n\nI am done building a quiet case. I am gathering everyone who will listen, with everything I have, and we are coming for the thing you have made of yourself. I will not stop.\n\nAnd though it will do no good, I pray for your soul, because someone must.\n\nStahl',
+      replies: [{ text: 'this is just the beginning', effect: 'No mechanical effect.' }],
     },
     'fausto-3': {
       subject: 'You will tell me how you do it',
@@ -64,6 +85,17 @@ export const mailArchive: Readonly<
     'reuben-3': {
       subject: 'theres others, i been mapping it',
       body: "I been at this with pins and a big map and I'm not mad, whatever you lot think. There's others like you, sir, bad spots I call them, places the wrong feeling pours out of, and I found two more besides your house. One of them sits over in Spain, a proper powerful fella by the size of him, near as strong on me readings as you are, near enough that I felt him before I ever found him on the paper. Did you know the biggest shake there ever was happened over in Chile, donkey's years back, and they reckon the ground down there still ain't sat quiet even now. Soft ground shakes worse than hard ground, see, me old foreman learnt me that, a soft patch rings like a hit bucket while the hard stuff barely passes it on. I could go on about this for hours, and me wife, God rest her, used to let me. Anyhow. That Spanish one is the only other I'd put near as strong as you, and I thought you ought to know you ain't the only door left stood open.\nReuben Marsh",
+      replies: [
+        {
+          text: 'Stop writing to me. Go pester your Spanish friend and leave me out of your maps.',
+          effect: 'No mechanical effect.',
+        },
+        {
+          text: "You're right about everything, let's meet and I'll explain.",
+          effect:
+            'Sets flagReubenDead = 1 (ends the mason; stops his later letters). No soul: he dies uncorrupted.',
+        },
+      ],
     },
     'reuben-4': {
       subject: 'i cant carry your room anymore',
@@ -103,7 +135,7 @@ export const mailArchive: Readonly<
       subject: 'This issue is one sheet',
       body: 'Good morning from Riverside. One sheet this time, because I set it alone.\n\nThe school opens Mondays and Thursdays. The forms have been put together and there is a desk for everyone.\n\nThe baker will bake if flour comes. Please do not queue before nine. He cannot tell you any sooner than I can.\n\nIf you have the key to a neighbour\u2019s house, please go in. Take someone with you. Then tell the parish office or tell me, so that nobody is called on twice and nobody is missed.\n\nIt used to be my habit to end with what I had seen from the footbridge. Herons, mostly, and boys who ought to have been in school. This morning it was the heron, and Mrs. Pelham carrying bread to the far side. I walked back with her.\n\nBe kind to one another.\nWinifred Oakes, editor',
     },
-    'almanac-fair': {
+    'almanac-fairground': {
       subject: 'What is on the fairground instead',
       body: 'Good morning from Riverside.\n\nThe fairground has been given over to the county hospital until further notice. The produce tent is up, the long one, where the Pelhams took first prize in 2014. There are forty beds in it. You give your name at the judges\u2019 table.\n\nMr. Pelham has lent the big scales. They were wanted for working out doses.\n\nThere will be no county fair until the ground is given back. Entry money already paid is in a tin in my desk. You may come for yours, or you may tell me to give the tin to the nurses. So far everybody has told me to give it to the nurses, and nobody has said it in fewer than ten minutes. I do not mind. Come and tell me.\n\nVisiting is from two until three. It used to be until six. There is one sister for the ward and the tent together, and she has to sleep.\n\nLeave the car at the mill, please, and walk over the footbridge. The lane is for the ambulances.\n\nBe kind to one another.\nWinifred Oakes, editor',
     },
@@ -118,6 +150,157 @@ export const mailArchive: Readonly<
     'newsletter-ward': {
       subject: 'The sheet I kept back',
       body: 'The Almanac has ceased, but I said I would keep paper for one more sheet in case there was something you had to be told. This is it.\n\n{ward|when}, on the palliative ward of the county hospital, a nurse was strangled by a priest who had come to sit with a dying man. He then took a scalpel from the dressing trolley and cut his own throat. A patient who cannot leave her bed saw all of it.\n\nSuch police as there are know of no quarrel between them. I will not print the names. Most of you will know hers, because most of you have had her in the house.\n\nSacred Heart has a lamp lit for the nurse, and the door is on the latch.\n\nI have no more paper. Be kind to one another.\nWinifred Oakes',
+    },
+  },
+  v17: {
+    'gideon-1': {
+      subject: 'Welcome home, and a frank word about the float',
+      body: 'Welcome back.\n\nI will be blunt, because you pay me to be: while you were away the cash ran perilously close to the bone, closer than I am comfortable with. The visible holdings I steward, the shops, the property, the dull legitimate book, kept the lights on and the staff paid, which is precisely why they are the part that survives a long absence. The rest of what you keep your own counsel on does not survive you being unreachable, and that is your affair, not mine.\n\nMy proposal is simple: hand me a larger share to manage on the usual percentage, and the next time you vanish for months the floor under you sits higher. Think on it. Glad you are home.\n\nGideon',
+    },
+    'gideon-2': {
+      subject: 'A delicate matter about the house',
+      body: 'A delicate one. I have had word, more than once now, that the household helps itself while you are away. Silver, small valuables, the odd thing that never makes it onto a list. I will not put names in an email I do not control.\n\nSeveral of my clients in your bracket use Hearthstone Protective: discreet, bonded, and they ask no questions about what is behind which door. I can make the introduction today if you want the house watched the next time you travel. Your call, as ever.\n\nOn a lighter note, how has the weather been treating you?\n\nGideon',
+    },
+    'gideon-3': {
+      subject: "Whoever it is, don't let them poach you",
+      body: 'I have to say it: your last few calls have been inspired. The timing on the new ventures, the way the legitimate book is suddenly throwing off cash like it never has, it is the cleanest run I have seen from you. Either you have found yourself a second advisor you are not telling me about, or you have gotten frightening good at this.\n\nWhoever is whispering in your ear, do not you dare let them poach you off me. I would be lost without the percentage, and the company.\n\nGideon',
+    },
+    'gideon-4': {
+      subject: 'I have stopped asking questions',
+      body: 'I do not know what you did, and I have decided not to ask. Everything, and I mean everything, is up. The shops, the property, the side of the book that usually limps, all of it printing money this month as though the stars lined up over your head and agreed you had earned it. I have stopped trying to explain it to the accountant and started simply enjoying it. Keep doing whatever it is.\n\nYour humble and slightly bewildered steward,\nGideon',
+    },
+    'parish-1': {
+      subject: 'Weekly bulletin: hard months, and a little grace',
+      body: 'Sacred Heart Parish, weekly bulletin.\n\nIt would be untrue to say these have been easy months. Costs are up, hands are fewer, and the old chapel stays cold no matter what we feed the boiler.\n\nAnd yet there is grace to report: Maren Holt, who sits with our dying up at the county hospital, has brought more than a few hard passings to something like peace this season, and those souls are safe now, past all trouble. We hold to that.\n\nMass times unchanged. The pantry needs tinned goods. God keep you.',
+    },
+    'fr-tom-2': {
+      subject: 'Bless you, and pay the whispers no mind',
+      body: 'Bless you, truly. The gift came through and it has already done real good: the boiler in the old chapel is finally fit to replace, the pantry shelves are full for the first time in longer than I like to say, and the after school room has a roof that no longer weeps when it rains. I will make the obligatory joke about your accountant loving the write off, and then I will tell you it was a joke, because I know why you really give.\n\nI will be honest with you, since we are friends: I have heard the whispers, the ugly ones, that you have a hand in unsavoury trades. I do not believe a word of it. Men who climb as high as you do always draw the small and the envious, who would rather pull a good man into the mud than look at their own feet. Pay them no mind.\n\nYou have a friend in me.\n\nFr. Tom',
+      replies: [
+        {
+          text: 'Thank YOU, Father. I would do anything to keep this Parish standing. As you know the evil is always lurking, the lies will not stop me from bringing good to this world. TY&KR.',
+          effect: 'No mechanical effect.',
+        },
+        {
+          text: "you're such a dumb cunt ahahah",
+          effect: 'Sets flagFatherMad = 1 (the priest turns against the player).',
+        },
+      ],
+    },
+    'bishop-crane': {
+      subject: 'A courtesy, and a line money does not move',
+      body: 'We have not met, and I will keep this brief and plain, as my office requires. Your contributions to Sacred Heart have been noted, and the diocese is grateful for them in the ordinary way.\n\nI must be equally plain about a line that money does not move. It is the settled view of people I trust that your fortune is bound up in trades this Church cannot bless, and were that to remain so, no gift, of any size, would purchase you a welcome in our pews or our company.\n\nI tell you this as a courtesy, not a threat. You would do well to consider where your house truly stands.\n\nYours in Christ,\nAdelard Crane',
+    },
+    'fr-stahl-1': {
+      subject: 'This is not an inquiry',
+      body: 'You do not know me. I know you.\n\nI know what you keep under that roof and what you keep it for. I know the rites. I know which of your trades are a curtain, and I know what stands behind it. Wherever your interests reach, people die, and I have the names: all of them, in order, with the dates.\n\nThis is not an inquiry. An inquiry asks. I have written down what you are and put it before the law and before the Church, over my own signature. If the law is slow and the Church is timid, I am neither.\n\nDo not send money. Do not send lawyers. Put your house in order, because I am going to take it apart.\n\nI would say repent, but I no longer think you capable of it.\n\nFr. Emil Stahl',
+    },
+    'parish-2': {
+      subject: 'Weekly bulletin: be the rock the storm breaks against',
+      body: 'Sacred Heart Parish, weekly bulletin.\n\nThere is no soft way to say it: the world outside these doors has gone strange and mean this year, and many of you have felt it in your own homes. We will not pretend otherwise, and we will not be moved by it either. A parish is a rock the storm breaks against, and that is the whole of our job in a season like this.\n\nOur thanks again to Maren Holt, whose work for the hospital and for us has been a steady light, sitting with those at the end and seeing them safely out.\n\nHold to one another. We will weather this.',
+    },
+    'fr-stahl-2': {
+      subject: 'I have stood in the street and watched it',
+      body: "I have stood in the street and watched it. Men at each other's throats, men on their knees in the gutter with their mouths full, and not one of them could tell me why. I can. It runs from one source, and I have walked it back, street by street, to your door.\n\nI am finished with paper. The case is closed and I have judged it. I have gathered people, and there are more of them every night: people who buried what you left them to bury. They have your name. They have your address. I gave them both.\n\nBolt the doors. Bring up whatever it is you keep down there and stand it in front of you. I once spent nine nights in a room with a thing that thought I would be the first to leave. We are coming, and I will be at the front.\n\nI have said the prayers for the dead, every one of them, by name. I did not say one for you.\n\nStahl",
+      replies: [{ text: 'this is just the beginning', effect: 'No mechanical effect.' }],
+    },
+    'parish-3': {
+      subject: 'Weekly bulletin: what are we for, if not this',
+      body: 'Sacred Heart Parish, weekly bulletin.\n\nWe have lost more of our own this year, good people who slid into the bottle, the pill, the screen, the easy ruin, and did not climb back out. It forces the hard question on a parish: what are we for, if not to stand between a soul and that long fall.\n\nWe do not have a clever answer. We have only the old one, that grace is real and the Greater Good is worth the keeping, and we will go on saying so into the dark.\n\nA word of thanks, finally, to our new friend and benefactor Fausto Cescru, whose generosity and steady counsel have carried us through a season we could not have weathered alone. God keep you all.',
+    },
+    'fausto-1': {
+      subject: 'I have decided to notice you',
+      body: 'I do not write to strangers, and you will understand that this letter is itself a thing very few men living have ever been handed. My house has held a certain road for nine generations: teacher to heir, blood to blood, a library no eyes but ours have ever read, a fortune spent without one word of complaint on the privilege of the climb.\n\nIn all of that time I have never once met my equal, and now, against every expectation I had of the world, it appears that I may have. You have not earned your place beside me, that much is plain to anyone of breeding, yet here you stand at it regardless, and that interests me rather more than I will say twice.\n\nOf course, you will tell me who you are. Breeding would have taught you to answer a man of my house promptly. Even your silence I shall accept as deference. You will hear from me again.\n\nFausto Cescru',
+      replies: [
+        {
+          text: 'I will use your blood as catalyst for my next katabasis, torment your soul and end your lineage, you unworthy speck of shit :)',
+          effect:
+            'Closes the friendly branch (flagFCThreatSent = true): Fausto #2 and #3 never fire.',
+        },
+      ],
+    },
+    'fausto-2': {
+      subject: 'I will make something of you',
+      body: 'I am impressed, and you should grasp how rarely I permit myself the word. What you have built, and in how little time, would have cost my house a full generation and a treasury to match it.\n\nI will be direct, because men of rank do not haggle and I never learned how. I am offering to raise you. I hold knowledge gathered across lifetimes and no heir living worthy to receive it, and you, for all your low beginnings, are very nearly worthy of the gift. Come and take your place beneath my hand, and I will spare you the centuries of error that I have already paid for in full.\n\nOffers from my house are extended once. Be sensible enough to recognise what has been placed before you. Even men of better blood have ruined themselves by mistaking my generosity for a negotiation. You will not prosper by refusing me.\n\nFausto',
+    },
+    'fausto-3': {
+      subject: 'You will tell me how you do it',
+      body: 'Since you will not take what I held out to you, you will hand me something in its place instead.\n\nMy house has used that road for nine generations, and there are those below who still answer when I ask. I have asked about you. When a man of my blood goes down he is gone for years, and he has prepared for years before it. Yet they show me your tread on the stair, and your tread again beneath it, and again, each fresher than the last. They speak of you at the gates as one speaks of a tradesman: there he goes, here he comes. No bloodline moves that quickly. Not mine. Not any.\n\nAnd from above I see nothing. A closed house, a quiet fortune, a door that does not open. I do not enjoy writing that sentence, and you will not enjoy having been the cause of it. Whatever it is that carries you, you keep it up here among the living, and I have not yet found where.\n\nSo you will tell me. You will tell me by what means you descend, and you will tell me where it is kept. A king does not suffer a servant to keep a locked room in his own house. Every silence now adds to what you owe me, and my house keeps excellent books.\n\nYou will give me the means of your descent.\n\nFausto',
+    },
+    'fausto-4': {
+      subject: 'Take this with you',
+      body: 'Enough. I have spent upon you a courtesy that your blood was never owed, and you have answered it with silence and the low cunning of the gutter you crawled out of. Do you imagine a man of my house cannot see you climbing your way up a stair my line bled nine generations to mount?\n\nYou are base blood. You found a thing in the dirt that was meant for better men than you, and you rode it up without earning a single step of the ascent. I will not stoop to beg a guttersnipe for his trick. I will do what my name has done to upstarts since before your grandfathers were filth on a road.\n\nQui hanc epistulam legit aut tenet, maledictus esto. Marcescat sanguis eius, deficiant manus eius, et aurum eius in cinerem vertatur. Quamdiu haec verba manent, manet maledictio.',
+    },
+    'reuben-3': {
+      subject: 'theres others, i been mapping it',
+      body: "Proper good news, sir, I can feel it all now, or enough of all of it to be getting on with. Everything's got a lean to it, see, the trees and the kettle and folk in the street, it all leans towards the bad spots, so I shut me eyes and I put a pin in the map where it's leaning to. Right under your house is one, but you know that, and I found two more besides. There's one over in Spain and there's a fella stood on top of it, a proper powerful fella, near as strong as you, I could feel him looking down his nose at me from here. Under Chile's where they had the biggest shake there ever was, did you know that, donkey's years back, and they reckon the ground there still ain't sat quiet. Reason is it's soft ground, and soft ground shakes worse than hard, me old foreman learnt me that, he hit a bucket of wet sand with a shovel to show me, and I reckon folk is the same, and I reckon I must be soft after all. Bless her, me wife used to let me go on like this all night, she'd sit there with her knitting and say go on then, Reuben, and she weren't even listening. Anyhow. There ain't so much of me left over for the rest of it, that's the only thing, I put me boots on yesterday and I couldn't think whose they was, and I didn't mind. It's nice, sir, that's what I never expected, it's like when you been carrying the hod all day and somebody lifts it off you. Only that Spanish one ain't nice, and he's got his face turned your way, so you mind yourself. Nobody else I can tell, so I'm telling you.\nReuben Marsh",
+      replies: [
+        {
+          text: 'Stop writing to me. Go pester your Spanish friend and leave me out of your maps.',
+          effect: 'No mechanical effect.',
+        },
+        {
+          text: "You're right about everything, let's meet and I'll explain.",
+          effect:
+            'Sets flagReubenDead = 1 (ends the mason; stops his later letters). No soul: he dies uncorrupted.',
+        },
+      ],
+    },
+  },
+  'v17-ordinary': {
+    'newsletter-local': {
+      subject: 'The footbridge, a squash, and a missing dog',
+      body: 'Good morning from Riverside, and what a morning!\n\nThe footbridge by the mill is shut, and hooray for that, because it is getting eleven brand new planks! I have counted them twice, for the pleasure of it. Until it opens, do go round by the lock. It is ten minutes longer, and there are ducks.\n\nThe Pelhams have brought in the photograph I begged them for, and it hangs over my desk, where I can beam at it: forty-one pounds of squash, first prize at the 2014 fair, with young Owen Pelham standing behind it so that only his hat shows. Forty-one pounds! I have told the postman. I have told him twice.\n\nLost: Biscuit, a grey terrier, last seen by the canal with somebody’s glove and, I am assured, a spring in his step. He answers to his name when it suits him, and which of us does not?\n\nSeen from the footbridge at eight, the morning before they shut it: one heron, two anglers, no fish, and everybody perfectly happy about it. I do not know what we have all done to be so lucky.\n\nBe kind to one another.\nWinifred Oakes, editor',
+    },
+    'newsletter-ward': {
+      subject: 'What happened on the palliative ward',
+      body: 'I cannot put a good morning on this one.\n\n{ward|when}, on the palliative ward of the county hospital, a nurse was strangled by a priest who had come to sit with a dying man. He then took a scalpel from the dressing trolley and cut his own throat. A patient who cannot leave her bed saw all of it. She called out until somebody came.\n\nI am not giving either name until both families have been told. The police say they know of no quarrel between the two of them. They have asked that the patient be left alone, and so do I.\n\nThe nurse was known all over this county. She sat with a great many people so that they should not be by themselves at the end, and some of them were yours. One of them was mine. I find that I had always counted on its being her, when it came to me.\n\nI have set this page three times. The first two had something cheerful at the foot of them, out of habit, and I had to take it out with my own hands.\n\nSacred Heart is open, and will stay open for anyone who wants to sit there.\n\nBe kind to one another.\nWinifred Oakes, editor',
+    },
+    'almanac-fair': {
+      subject: 'The {fairYear} fair, and a modest squash',
+      body: 'Good morning from Riverside, and a beautiful one!\n\nThe results of the {fairYear} county fair are still pinned up outside the mill, and I go that way on purpose so as to read them again.\n\nThe Pelhams entered a squash of nineteen pounds and were not placed, and I never saw a family take it better. Mr. Pelham says that the forty-one pounder of 2014 was a freak, and that nobody can be expected to live up to a vegetable. Owen, of whom you could see only the hat in that photograph, can now be seen over the top of most things. He took the hat off to me from right across the fairground. I was pleased all day.\n\nThe footbridge has its eleven new planks! They are paler than the others, and will come down to match in time, like anybody who marries into Riverside. I have stood on every one of them. I recommend the sixth.\n\nBiscuit is no longer lost, strictly speaking. The lock-keeper’s wife has him. She says he is on loan. He has a cushion.\n\nSeen from the footbridge at eight: the heron, a good deal of mist, and then the sun, all at once, as if somebody had just thought of it. I clapped. There was nobody about.\n\nBe kind to one another.\nWinifred Oakes, editor',
+    },
+    'gideon-insurer': {
+      subject: 'The insurers have sent a questionnaire',
+      body: 'Harcourt Mutual have covered your warehouses since before my time, and have never asked me anything except how to spell your name. This time I have had four pages.\n\nHow many men on each shift. How many a year ago. How many of those who left gave notice. Whether the foreman has been replaced, and by what method.\n\nI rang to ask what was behind it. The young woman said that claims had been bunching. It was not fires, and it was not theft. It was men failing to come in, across three counties, and then somebody being sent to find out why.\n\nI have answered honestly. We have lost five from the night side and I know where two of them are.\n\nThe premium will go up. I advise you to pay it. I would sooner be overcharged than refused.\n\nGideon',
+    },
+    'gideon-renewal': {
+      subject: 'The warehouses, and the men left in them',
+      body: 'Harcourt Mutual, who have insured you since before my time, have sent back the cheque. It is nothing to do with you. They have stopped writing cover for anybody who employs people.\n\nI found a man who might. I met him at the railway station, because he no longer has an office. He would insure the walls, the roof and the stock. He would not insure the shifts. He said that he would only be guessing.\n\nSo I have shut the second warehouse and put the nineteen who are left into the first. I pay them each Friday, in cash and in flour, and it is the flour they come for. It is your flour. I hope that is all right. The shipment behind it has not arrived and I do not believe it will.\n\nI must also tell you that you are still making money, and I want to be plain about it because I cannot find a way to make it look decent. The book has never been better. A good half of it is rent from people who have stopped arguing with me. I add it up twice, and then I go and stand in the yard for a while.\n\nWe need somebody for the roof who does not mind a ladder. I have given up asking what they did before.\n\nGideon',
+    },
+  },
+  'v17-strained': {
+    'newsletter-local': {
+      subject: 'Relay called off, and who can drive the bus?',
+      body: 'Good morning from Riverside! Now, nobody is to be glum.\n\nThe school relay against Harle is off. Harle cannot find four who are well enough, and we found three. The games mistress offered to run a leg herself and was told that there are rules. I laughed at that for a good while, and then I noticed that I had stopped.\n\nThe Thursday bus to the county hospital has lost both its drivers. One is ill and the other is looking after him. If you hold the licence, Mrs. Pelham has the key and the timetable. A forty-one pound squash, and now a bus! Is there nothing that family will not carry?\n\nA correction. The last number gave the wrong hour for three funerals. I had never had three to set at once, and I muddled them. I have been to see the families. They were very kind about it. I should have liked it better if they had not been.\n\nSeen from the footbridge at eight: one heron. I stayed until nine, in case there was going to be anything else.\n\nBe kind to one another.\nWinifred Oakes, editor',
+    },
+  },
+  'v17-crisis': {
+    'newsletter-local': {
+      subject: 'This issue is one sheet',
+      body: 'Good morning from Riverside. I have sat and looked at that sentence for some time. I am leaving it in because it is what we print.\n\nOne sheet this time, because I set it alone.\n\nThe school opens Mondays and Thursdays. The forms have been put together and there is a desk for everyone. There are a great many desks.\n\nThe baker will bake if flour comes. Please do not queue before nine. He cannot tell you any sooner than I can.\n\nIf you have the key to a neighbour’s house, please go in. Take someone with you. Then tell the parish office or tell me, so that nobody is called on twice and nobody is missed. I have been into four this week. I knew all of their names, and I had thought that would be a help.\n\nIt used to be my habit to end with what I had seen from the footbridge. This morning it was the heron, and Mrs. Pelham carrying bread to the far side. I walked over with her. When she had gone in I came back as far as the middle, and I was there a good deal longer than it takes to look at a heron.\n\nBe kind to one another.\nWinifred Oakes, editor',
+    },
+    'almanac-fairground': {
+      subject: 'What is on the fairground instead',
+      body: 'Good morning from Riverside.\n\nThe fairground has been given over to the county hospital until further notice. The produce tent is up, the long one, where the Pelhams took first prize in 2014. There are forty beds in it. You give your name at the judges’ table.\n\nMr. Pelham has lent the big scales. They were wanted for working out doses. He asked me if I remembered where the needle went to, the year of the squash. I did. Neither of us could think how to go on from there.\n\nThere will be no county fair until the ground is given back. Entry money already paid is in a tin in my desk. You may come for yours, or you may tell me to give the tin to the nurses. So far everybody has told me to give it to the nurses, and nobody has said it in fewer than ten minutes. Please do come. I have got into the way of listening for the door.\n\nVisiting is from two until three. It used to be until six. There is one sister for the ward and the tent together, and she has to sleep. I am told that one ought to.\n\nLeave the car at the mill, please, and walk over the footbridge. The lane is for the ambulances. I counted the eleven new planks again this morning. It used to cheer me up.\n\nBe kind to one another.\nWinifred Oakes, editor',
+    },
+  },
+  'v17-delayed': {
+    'newsletter-ward': {
+      subject: 'The palliative ward: a full account',
+      body: 'Some of you have been away, and have heard this in pieces, or wrongly. I would sooner you had it from me, although I would sooner still that nobody had it at all.\n\n{ward|when}, on the palliative ward of the county hospital, a nurse was strangled by a priest who had come to sit with a dying man. He then took a scalpel from the dressing trolley and cut his own throat. A patient too weak to leave her bed saw all of it, and called out until somebody came.\n\nThe police found no quarrel between them, then or since. The families have asked me not to print the names, and I have not. Everybody here knows hers.\n\nThe nurse was buried from Sacred Heart. People stood in the road because the church was full. The parish has kept a chair for her at the back, which was where she sat, near the door, in case she was sent for. I sat down in it by mistake, and I could not get up again for some time.\n\nPlease do not ask the patient about it. She has told it once.\n\nBe kind to one another.\nWinifred Oakes, editor',
+    },
+  },
+  'v17-notice': {
+    'newsletter-ward': {
+      subject: 'The sheet I kept back',
+      body: 'The Almanac has ceased, but I kept one sheet back in case there was something you had to be told. I had thought that I should be gone before I came to use it.\n\n{ward|when}, on the palliative ward of the county hospital, a nurse was strangled by a priest who had come to sit with a dying man. He then took a scalpel from the dressing trolley and cut his own throat. A patient who cannot leave her bed saw all of it.\n\nSuch police as there are know of no quarrel between them. I will not print the names. Most of you will know hers, because most of you have had her in the house.\n\nI will tell you one thing about her. After the last number went out she found me on the footbridge, very early, on the wrong side of the rail. She did not say anything clever. She took hold of my sleeve and she kept hold of it until I was cold enough to want my breakfast, and then she walked me home and made it. She came again after that. She never once mentioned it.\n\nNobody came this morning.\n\nSacred Heart has a lamp lit for her, and the door is on the latch. I can see it from the bridge.\n\nI have no more paper. Be kind to one another.\nWinifred Oakes',
+    },
+  },
+  'v17-after-gift': {
+    'fr-tom-1': {
+      subject: 'It has been an age, my friend',
+      body: 'My friend, it has been an age. I have thanked you for the gift already, and I will not do it twice, or you will think it is all I write for.\n\nThere is another thing I ought to have said first. I notice these things, you know: an empty pew where a familiar face used to be, and I worry, the way a man in my line is prone to. Your standing gift had lapsed for a time before you made it good, which I would never have mentioned except that it was the one thing that made me wonder if something were wrong.\n\nThe parish has missed your kindness, but I miss the man more than the giving, and I want you to know that. Whatever has kept you, I hope it is nothing heavy, and that you are well.\n\nCome by when you can. The kettle is always on.\n\nFr. Tom',
     },
   },
 };

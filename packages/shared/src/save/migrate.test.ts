@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { BULLETIN_DEFS, createInitialState, EMAIL_DEFS, tick } from '@panvitium/sim';
+import { BULLETIN_DEFS, createInitialState, EMAIL_DEFS, frayingActive, tick } from '@panvitium/sim';
 import {
   deserializeGameState,
   serializeGameState,
@@ -13,6 +13,7 @@ import { migrateV13ToV14 } from './migrations/v13-to-v14.js';
 import { migrateV14ToV15 } from './migrations/v14-to-v15.js';
 import { migrateV15ToV16 } from './migrations/v15-to-v16.js';
 import { migrateV16ToV17 } from './migrations/v16-to-v17.js';
+import { migrateV17ToV18 } from './migrations/v17-to-v18.js';
 
 function currentBlob(): SaveBlob {
   const state = createInitialState('seed', 1000);
@@ -757,7 +758,9 @@ describe('v15 → v16 migration (the fictional calendar, ADR-044)', () => {
     // Gideon's first two letters follow the first two returns.
     expect(new Date(dates[2] as number).toISOString().slice(0, 7)).toBe('2015-05');
     expect(new Date(dates[3] as number).toISOString().slice(0, 7)).toBe('2015-09');
-    for (const e of inbox) expect(e).toMatchObject({ sentApprox: true, variant: 'v15' });
+    for (const e of inbox) expect(e).toMatchObject({ sentApprox: true });
+    // v15 words where they are archived as such; the rest read the same up to v17.
+    expect(inbox.map((e) => e.variant)).toEqual(['v15', 'v17', 'v17', 'v17', 'v17']);
   });
 
   it('changes nothing else: order, marks, timers, curse, calls, flags, resources, real clocks', () => {
@@ -799,7 +802,7 @@ describe('v15 → v16 migration (the fictional calendar, ADR-044)', () => {
     // Then the letters of the present stage, and none of a stage long past.
     for (let i = 0; i < 20 * 6; i += 1) state = tick(state, 10).state;
     const added = state.lifetime.inbox.slice(had);
-    expect(added.find((e) => e.id === 'almanac-fair')?.variant).toBe('crisis');
+    expect(added.map((e) => e.id)).toContain('almanac-fairground');
     expect(added.map((e) => e.id)).not.toContain('gideon-insurer');
     for (let i = 0; i < 6 * 60 * 6; i += 1) state = tick(state, 10).state;
     const ids = state.lifetime.inbox.map((e) => e.id);
@@ -869,11 +872,18 @@ describe('v16 → v17 migration (the inbox cut down and rewritten, ADR-046)', ()
       },
     };
   };
+  /** This step alone: later ones pin what later rewrites touched. */
+  const stepped = (blob: Record<string, unknown>) =>
+    (migrateV16ToV17.migrate(blob).state as { souls: string; lifetime: Lifetime }) ?? {};
+  interface Lifetime {
+    readonly inbox: { id: string; variant?: string }[];
+    readonly emailArmedAt?: Record<string, number>;
+  }
   const migrated = (inbox: unknown[]) =>
-    migrateSave(v16Blob(inbox)).state.lifetime.inbox?.map((e) => [e.id, e.variant]);
+    stepped(v16Blob(inbox)).lifetime.inbox.map((e) => [e.id, e.variant]);
 
   it('takes the retired emails and their timers out, and nothing else', () => {
-    const { state } = migrateSave(
+    const state = stepped(
       v16Blob(
         [
           entry('gideon-1', undefined, { answeredReply: 0 }),
@@ -942,7 +952,9 @@ describe('v16 → v17 migration (the inbox cut down and rewritten, ADR-046)', ()
     };
     for (const [id, variants] of Object.entries(copies)) {
       for (const [, variant] of migrated(variants.map((v) => entry(id, v))) ?? []) {
-        expect(mailArchive[variant as string]?.[id], `${id}/${variant}`).toBeDefined();
+        // The crisis fair has moved to an id of its own since (v17 → v18).
+        const now = `${id}/${variant}` === 'almanac-fair/v16-crisis' ? 'almanac-fairground' : id;
+        expect(mailArchive[variant as string]?.[now as string], `${id}/${variant}`).toBeDefined();
       }
     }
   });
@@ -954,5 +966,136 @@ describe('v16 → v17 migration (the inbox cut down and rewritten, ADR-046)', ()
       state: { lifetime: { inbox: 'none', emailArmedAt: null } },
     });
     expect(odd.state).toEqual({ lifetime: { inbox: 'none', emailArmedAt: null } });
+  });
+});
+
+describe('v17 → v18 migration (the inbox rewritten again, ADR-047)', () => {
+  const entry = (id: string, variant?: string, extra: Record<string, unknown> = {}) => ({
+    id,
+    receivedAt: 5,
+    readAt: null,
+    sentAt: Date.UTC(2015, 5, 1, 9),
+    ...(variant !== undefined ? { variant } : {}),
+    ...extra,
+  });
+  const v17Blob = (
+    inbox: unknown,
+    stateExtra: Record<string, unknown> = {},
+  ): Record<string, unknown> => {
+    const blob = currentBlob();
+    const state = blob.state as Record<string, unknown>;
+    return {
+      ...blob,
+      schemaVersion: 17,
+      state: {
+        ...state,
+        ...stateExtra,
+        lifetime: { ...(state.lifetime as Record<string, unknown>), inbox },
+      },
+    };
+  };
+  const migrated = (inbox: unknown[]) =>
+    migrateSave(v17Blob(inbox)).state.lifetime.inbox?.map((e) => [e.id, e.variant]);
+
+  it('pins every rewritten email to the words it was delivered with, and nothing else', () => {
+    expect(
+      migrated([
+        entry('gideon-1', undefined, { answeredReply: 0 }),
+        entry('newsletter-local', 'strained'),
+        entry('newsletter-ward', 'v16-notice'),
+        entry('fr-tom-1', 'after-gift'),
+        entry('fr-tom-1'),
+        entry('fr-stahl-2', 'v15'),
+        entry('parish-1', 'v15'),
+        entry('fr-greaves-1', 'v15'),
+        entry('almanac-bridge', 'ordinary'),
+        entry('reuben-1'),
+      ]),
+    ).toEqual([
+      ['gideon-1', 'v17'],
+      ['newsletter-local', 'v17-strained'],
+      ['newsletter-ward', 'v16-notice'],
+      ['fr-tom-1', 'v17-after-gift'],
+      ['fr-tom-1', undefined],
+      ['fr-stahl-2', 'v15'],
+      ['parish-1', 'v17'],
+      ['fr-greaves-1', 'v15'],
+      ['almanac-bridge', 'ordinary'],
+      ['reuben-1', undefined],
+    ]);
+  });
+
+  it('gives the crisis copy of the fair its own id, so that it never comes twice', () => {
+    expect(
+      migrated([entry('almanac-fair', 'crisis'), entry('almanac-fair', 'v16-crisis')]),
+    ).toEqual([
+      ['almanac-fairground', 'v17-crisis'],
+      ['almanac-fairground', 'v16-crisis'],
+    ]);
+    expect(migrated([entry('almanac-fair', 'ordinary')])).toEqual([
+      ['almanac-fair', 'v17-ordinary'],
+    ]);
+  });
+
+  it('marks each with a text the archive holds, whichever copy it was', () => {
+    // Every mark a v17 save could carry on each email.
+    const kinds: Record<string, readonly (string | undefined)[]> = {
+      'newsletter-local': [
+        ...['ordinary', 'strained', 'crisis'].flatMap((k) => [k, `v16-${k}`]),
+        'v15',
+      ],
+      'newsletter-ward': [
+        ...['ordinary', 'delayed', 'notice'].flatMap((k) => [k, `v16-${k}`]),
+        'v15',
+      ],
+      'almanac-fair': ['ordinary', 'crisis', 'v16-ordinary', 'v16-crisis'],
+      'gideon-insurer': ['ordinary'],
+      'gideon-renewal': ['ordinary'],
+      'fr-tom-1': ['after-gift'],
+      ...Object.fromEntries(
+        ['fr-stahl-1', 'fr-stahl-2', 'fausto-3', 'reuben-3'].map((id) => [id, [undefined, 'v16']]),
+      ),
+      ...Object.fromEntries(
+        ['gideon-1', 'gideon-2', 'gideon-3', 'gideon-4', 'fr-tom-2', 'bishop-crane']
+          .concat(['parish-1', 'parish-2', 'parish-3', 'fausto-1', 'fausto-2', 'fausto-4'])
+          .map((id) => [id, [undefined, 'v15']]),
+      ),
+    };
+    const pinned = new Set<string>();
+    for (const [id, variants] of Object.entries(kinds)) {
+      for (const [now, variant] of migrated(variants.map((v) => entry(id, v))) ?? []) {
+        expect(mailArchive[variant as string]?.[now as string], `${id}/${variant}`).toBeDefined();
+        pinned.add(`${variant}/${now}`);
+      }
+    }
+    // And the other way round: no text of v17 is archived that no save could be pinned to.
+    for (const [variant, ids] of Object.entries(mailArchive)) {
+      if (!variant.startsWith('v17')) continue;
+      for (const id of Object.keys(ids ?? {})) expect(pinned).toContain(`${variant}/${id}`);
+    }
+  });
+
+  it('lays no debuff on a save that already holds the old letter', () => {
+    const state = deserializeGameState(migrateSave(v17Blob([entry('fr-stahl-2')])).state);
+    expect(state.flagFraying).toBeUndefined();
+    expect(frayingActive(tick(state, 10).state)).toBe(false);
+  });
+
+  it('seeds the time played from the surface days of the calendar', () => {
+    const at = (iso: number, katabasisCount: number) =>
+      migrateSave(v17Blob([], { calendar: { at: iso, carry: 0 }, katabasisCount })).state
+        .playSeconds;
+    expect(at(Date.UTC(2015, 0, 1, 9), 0)).toBeUndefined();
+    expect(at(Date.UTC(2015, 0, 3, 9), 0)).toBe(2 * 3600);
+    expect(at(Date.UTC(2015, 4, 2, 9), 1)).toBe(3600);
+  });
+
+  it('survives a save without mail and malformed shapes', () => {
+    expect(migrateV17ToV18.migrate({ schemaVersion: 17 })).toEqual({ schemaVersion: 18 });
+    const odd = migrateV17ToV18.migrate({
+      schemaVersion: 17,
+      state: { calendar: 'never', lifetime: { inbox: [null, 4, { id: 7 }] } },
+    });
+    expect(odd.state).toEqual({ calendar: 'never', lifetime: { inbox: [null, 4, { id: 7 }] } });
   });
 });

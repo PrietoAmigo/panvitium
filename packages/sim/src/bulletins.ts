@@ -52,18 +52,6 @@ export interface BulletinDef {
 const received = (state: GameState, id: string): boolean =>
   state.lifetime.inbox.some((e) => e.id === id);
 
-/** Pick a copy by the current stage: the last step whose stage has been reached. */
-export function byStage(
-  ...steps: readonly (readonly [WorldStage, string])[]
-): (state: GameState) => string {
-  return (state) => {
-    const stage = worldStage(state);
-    let key = steps[0]?.[1] ?? 'ordinary';
-    for (const [from, k] of steps) if (stage >= from) key = k;
-    return key;
-  };
-}
-
 /** The year of the last county fair already held (it falls in September). */
 export function lastFairYear(at: CivilMs): number {
   const { year, month } = civilParts(at);
@@ -78,16 +66,11 @@ const always =
 /** The catalog. Its order is the tie rule: keep a story's instalments in the order they happen. */
 export const BULLETIN_DEFS: readonly BulletinDef[] = [
   {
-    id: 'almanac-fair',
-    stages: [0, 3],
+    id: 'almanac-fairground',
+    stages: [2, 3],
     publisher: 'almanac',
-    // The glad copy belongs to a county untouched. Once the region feels it the paper's cheer has
-    // begun to crack, so an unsent fair waits there for the one that is not held.
-    requires: (s) =>
-      received(s, 'newsletter-local') &&
-      (worldStage(s) >= 2 || (worldStage(s) === 0 && lastFairYear(s.calendar.at) >= 2015)),
-    variant: byStage([0, 'ordinary'], [2, 'crisis']),
-    vars: (s) => ({ fairYear: lastFairYear(s.calendar.at) }),
+    requires: (s) => received(s, 'newsletter-local'),
+    variant: always('ordinary'),
   },
   {
     id: 'gideon-insurer',

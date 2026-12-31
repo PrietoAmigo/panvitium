@@ -11,8 +11,11 @@ import {
   deleteEmail,
   emailReplyClosed,
   applyEmailReplyEffect,
+  devotedSouls,
+  frayingActive,
   totalSinLevel,
 } from './emails.js';
+import { commitKatabasis, enterKatabasis } from './katabasis.js';
 import { computeModifiers } from './modifiers.js';
 import { placeCall } from './phone.js';
 
@@ -25,33 +28,71 @@ function withAllSins(base: GameState, n: number): GameState {
   return { ...base, devotion };
 }
 
-describe('emails — immediate triggers', () => {
-  it('delivers a soul-threshold parish bulletin once the tally is reached, and never twice', () => {
+/** A state with this many souls offered, all to one Sin (which no letter here counts by level). */
+function withDevoted(base: GameState, souls: number): GameState {
+  return { ...base, devotion: { ...base.devotion, gula: bn(souls) } };
+}
+
+describe('emails — by the souls offered (the parish)', () => {
+  it('sends each bulletin its wait after the offering is reached, and never twice', () => {
     const base = createInitialState('seed', 0);
-    const rich: GameState = { ...base, totalSoulsObtained: bn(2e6) };
-    const r1 = deliverEmails(rich, 1000);
-    expect(r1.delivered).toContain('parish-1');
-    expect(r1.state.lifetime.inbox.map((e) => e.id)).toContain('parish-1');
-    // Already in the inbox → dedup keeps it from re-delivering (same reference when nothing else fires).
-    const r2 = deliverEmails(r1.state, 2000);
-    expect(r2.delivered).not.toContain('parish-1');
+    for (const [id, souls, minutes] of [
+      ['parish-1', 1e3, 3],
+      ['parish-2', 1e6, 2],
+    ] as const) {
+      const short = deliverEmails(withDevoted(base, souls - 1), 0).state;
+      expect(short.lifetime.emailArmedAt[id]).toBeUndefined();
+      const armed = deliverEmails(withDevoted(base, souls), 0).state;
+      expect(deliverEmails(armed, minutes * MIN - 1).delivered).not.toContain(id);
+      const sent = deliverEmails(armed, minutes * MIN);
+      expect(sent.delivered).toContain(id);
+      expect(deliverEmails(sent.state, 60 * MIN).delivered).not.toContain(id);
+    }
+  });
+
+  it('counts what was offered, not what was obtained, the Eternal Sin included', () => {
+    const base = createInitialState('seed', 0);
+    const hoard: GameState = { ...base, totalSoulsObtained: bn(1e12) };
+    expect(deliverEmails(hoard, 0).triggered).not.toContain('parish-1');
+    const spread = { ...withDevoted(base, 600), eternalDevotion: bn(400) };
+    expect(devotedSouls(spread).toNumber()).toBe(1000);
+    expect(deliverEmails(spread, 0).triggered).toContain('parish-1');
+  });
+
+  it('sends the third only over a maddened priest', () => {
+    const rich = withDevoted(createInitialState('seed', 0), 1e8);
+    expect(deliverEmails(rich, 0).delivered).not.toContain('parish-3');
+    expect(deliverEmails({ ...rich, flagFatherMad: true }, 0).delivered).toContain('parish-3');
+  });
+});
+
+describe('emails — immediate triggers', () => {
+  it("thanks the player on the second return, never ahead of Father Tom's first letter", () => {
+    const base: GameState = { ...createInitialState('seed', 0), katabasisCount: 2 };
+    const armed = deliverEmails(base, 0);
+    expect(armed.delivered).not.toContain('fr-tom-2');
+    const first = deliverEmails(armed.state, 3 * MIN);
+    expect(first.delivered).toContain('fr-tom-1');
+    expect(deliverEmails(first.state, 3 * MIN + 1).delivered).toContain('fr-tom-2');
+    const once = { ...first.state, katabasisCount: 1 };
+    expect(deliverEmails(once, 3 * MIN + 1).delivered).not.toContain('fr-tom-2');
   });
 
   it('routes Father Stahl by the flagFatherMad branch', () => {
     const base = createInitialState('seed', 0);
-    // All sins level 3, priest NOT mad → Stahl #1 fires.
-    const sane = withAllSins(base, 3);
-    expect(deliverEmails(sane, 1).delivered).toContain('fr-stahl-1');
-    // All sins only level 2, priest NOT mad → Stahl #1 does NOT fire yet.
-    const low = withAllSins(base, 2);
-    expect(deliverEmails(low, 1).delivered).not.toContain('fr-stahl-1');
-    // …but at level 2 WITH the priest mad, the early branch fires.
-    const lowMad: GameState = { ...low, flagFatherMad: true };
-    expect(deliverEmails(lowMad, 1).delivered).toContain('fr-stahl-1');
+    const armsAt = (level: number, mad: boolean): boolean =>
+      deliverEmails({ ...withAllSins(base, level), flagFatherMad: mad }, 1).triggered.includes(
+        'fr-stahl-1',
+      );
+    expect([armsAt(1, false), armsAt(2, false)]).toEqual([false, true]);
+    expect([armsAt(0, true), armsAt(1, true)]).toEqual([false, true]);
+    const armed = deliverEmails(withAllSins(base, 2), 0).state;
+    expect(deliverEmails(armed, 4 * MIN - 1).delivered).not.toContain('fr-stahl-1');
+    expect(deliverEmails(armed, 4 * MIN).delivered).toContain('fr-stahl-1');
   });
 
   it('gates the Bishop on an un-maddened priest', () => {
-    const base = withAllSins(createInitialState('seed', 0), 2);
+    const base = withAllSins(createInitialState('seed', 0), 1);
     expect(deliverEmails(base, 1).delivered).toContain('bishop-crane');
     const mad: GameState = { ...base, flagFatherMad: true };
     expect(deliverEmails(mad, 1).delivered).not.toContain('bishop-crane');
@@ -61,18 +102,15 @@ describe('emails — immediate triggers', () => {
 describe('emails — timed triggers', () => {
   it('arms on first eligibility and fires only after the delay elapses', () => {
     const base = createInitialState('seed', 1_000_000);
-    // Father Tom #2 fires on Avaritia level 2 — but it is immediate, so use a TIMED one: gideon-1
-    // arms at katabasisCount >= 1 and fires 2 minutes later.
+    // gideon-1 arms at katabasisCount >= 1 and fires one minute later.
     const returned: GameState = { ...base, katabasisCount: 1 };
     const armed = deliverEmails(returned, 1_000_000);
     // Armed this tick, not yet delivered.
     expect(armed.delivered).not.toContain('gideon-1');
     expect(armed.state.lifetime.emailArmedAt['gideon-1']).toBe(1_000_000);
-    // Still too early one minute on.
-    const early = deliverEmails(armed.state, 1_000_000 + 1 * MIN);
+    const early = deliverEmails(armed.state, 1_000_000 + 1 * MIN - 1);
     expect(early.delivered).not.toContain('gideon-1');
-    // Past the 2-minute delay → delivered.
-    const late = deliverEmails(armed.state, 1_000_000 + 3 * MIN);
+    const late = deliverEmails(armed.state, 1_000_000 + 1 * MIN);
     expect(late.delivered).toContain('gideon-1');
   });
 
@@ -84,19 +122,19 @@ describe('emails — timed triggers', () => {
     };
     const armed = deliverEmails(withPlutus, 0); // arms gideon-3
     expect(armed.state.lifetime.emailArmedAt['gideon-3']).toBe(0);
-    // Plutus dispelled before the 5-minute mark → the gate fails, no delivery.
+    // Plutus dispelled before the 3-minute mark → the gate fails, no delivery.
     const dispelled: GameState = {
       ...armed.state,
       lifetime: { ...armed.state.lifetime, invocations: {} },
     };
-    expect(deliverEmails(dispelled, 6 * MIN).delivered).not.toContain('gideon-3');
+    expect(deliverEmails(dispelled, 3 * MIN).delivered).not.toContain('gideon-3');
     // Still active at the mark → delivered.
-    expect(deliverEmails(armed.state, 6 * MIN).delivered).toContain('gideon-3');
+    expect(deliverEmails(armed.state, 3 * MIN).delivered).toContain('gideon-3');
   });
 });
 
 describe("emails — Reuben's final warning", () => {
-  /** Total Sin level 21, the gate of his third letter: well short of the old 28. */
+  /** Total Sin level 21, the gate of his third letter. */
   function atThird(): GameState {
     const s = withAllSins(createInitialState('seed', 0), 2); // 16
     const devotion = { ...s.devotion };
@@ -106,19 +144,19 @@ describe("emails — Reuben's final warning", () => {
 
   /** His third letter received, with `souls` ever taken. */
   function afterThird(souls: number): GameState {
-    const third = deliverEmails(deliverEmails(atThird(), 0).state, 39 * MIN);
+    const third = deliverEmails(deliverEmails(atThird(), 0).state, 7 * MIN);
     expect(third.delivered).toContain('reuben-3');
     return { ...third.state, totalSoulsObtained: bn(souls) };
   }
 
-  it('comes 39 minutes after a billion souls, with no Sin level of its own', () => {
+  it('comes a minute after a billion souls, with no Sin level of its own', () => {
     expect(totalSinLevel(atThird())).toBe(21);
     const short = deliverEmails(afterThird(1e9 - 1), 40 * MIN).state;
     expect(short.lifetime.emailArmedAt['reuben-4']).toBeUndefined();
     const rich: GameState = { ...short, totalSoulsObtained: bn(1e9) };
     const waiting = deliverEmails(rich, 100 * MIN).state;
-    expect(deliverEmails(waiting, 138 * MIN).delivered).not.toContain('reuben-4');
-    expect(deliverEmails(waiting, 139 * MIN).delivered).toContain('reuben-4');
+    expect(deliverEmails(waiting, 101 * MIN - 1).delivered).not.toContain('reuben-4');
+    expect(deliverEmails(waiting, 101 * MIN).delivered).toContain('reuben-4');
   });
 
   it('never comes once he is dead', () => {
@@ -136,11 +174,11 @@ describe("emails — Reuben's final warning", () => {
       const rich: GameState = { ...afterThird(2e9), flagFatherMad: mad };
       const waiting = passAt(rich, 40 * MIN);
       expect(waiting.delivered).not.toContain('fausto-5'); // a billion alone no longer brings him
-      const warned = passAt(waiting.state, 79 * MIN);
+      const warned = passAt(waiting.state, 41 * MIN);
       expect(warned.delivered).toContain('reuben-4');
       expect(warned.delivered).not.toContain('fausto-5');
-      expect(passAt(warned.state, 86 * MIN - 1).delivered).not.toContain('fausto-5');
-      expect(passAt(warned.state, 86 * MIN).delivered).toContain('fausto-5');
+      expect(passAt(warned.state, 48 * MIN - 1).delivered).not.toContain('fausto-5');
+      expect(passAt(warned.state, 48 * MIN).delivered).toContain('fausto-5');
     }
   });
 
@@ -161,9 +199,9 @@ describe("emails — Reuben's final warning", () => {
 describe('emails — the moment a letter is earned (triggered)', () => {
   it('reports a timed email on the pass it arms, never on its later delivery', () => {
     const base = createInitialState('seed', 1_000_000);
-    const tenth = withAllSins(base, 2); // total sin level 16 ≥ Fausto #1's gate of 10
-    expect(totalSinLevel(tenth)).toBeGreaterThanOrEqual(10);
-    const armed = deliverEmails(tenth, 1_000_000);
+    const eighth = withAllSins(base, 1); // total sin level 8 ≥ Fausto #1's gate of 5
+    expect(totalSinLevel(eighth)).toBeGreaterThanOrEqual(5);
+    const armed = deliverEmails(eighth, 1_000_000);
     expect(armed.triggered).toContain('fausto-1');
     expect(armed.delivered).not.toContain('fausto-1');
     // Already armed: neither the waiting passes nor the delivery report it again.
@@ -190,24 +228,41 @@ describe('emails — the moment a letter is earned (triggered)', () => {
 
   it('reports nothing when nothing arms or fires', () => {
     const base = createInitialState('seed', 0);
-    const settled = deliverEmails(base, 0).state; // arms the always-eligible newsletters
-    const r = deliverEmails(settled, 1);
+    const r = deliverEmails(base, 1);
     expect(r.triggered).toEqual([]);
-    expect(r.state).toBe(settled);
+    expect(r.state).toBe(base);
   });
 });
 
-describe('emails — random newsletters', () => {
-  it('arms an always-eligible newsletter and delivers it deterministically within the window', () => {
+describe("emails — the Almanac's glad numbers", () => {
+  const played = (minutes: number, extra: Partial<GameState> = {}): GameState => ({
+    ...createInitialState('seed', 0),
+    playSeconds: minutes * 60,
+    ...extra,
+  });
+
+  it('come at 6 and 30 minutes of play, on the spot', () => {
+    expect(deliverEmails(played(5.99), 0).delivered).toEqual([]);
+    const first = deliverEmails(played(6), 0);
+    expect(first.delivered).toEqual(['newsletter-local']);
+    const at = (m: number) => deliverEmails({ ...first.state, playSeconds: m * 60 }, 1).delivered;
+    expect(at(29.99)).toEqual([]);
+    expect(at(30)).toEqual(['almanac-fair']);
+  });
+
+  it('are not sent once 10,000 souls have been offered', () => {
     const base = createInitialState('seed', 0);
-    const armed = deliverEmails(base, 0);
-    // newsletter-local has no gate → armed immediately.
-    expect(armed.state.lifetime.emailArmedAt['newsletter-local']).toBe(0);
-    // Far past the 10-minute window → certainly delivered, and the schedule is reproducible.
-    const a = deliverEmails(armed.state, 20 * MIN).delivered;
-    const b = deliverEmails(armed.state, 20 * MIN).delivered;
-    expect(a).toContain('newsletter-local');
-    expect(a).toEqual(b);
+    const offered = (n: number) => played(30, { devotion: withDevoted(base, n).devotion });
+    expect(deliverEmails(offered(9_999), 0).delivered).toContain('newsletter-local');
+    expect(deliverEmails(offered(10_000), 0).delivered).not.toContain('newsletter-local');
+  });
+
+  it('never follow a number written in the crisis', () => {
+    const mail = (id: string) => ({ id, receivedAt: 0, readAt: null, sentAt: 0 });
+    const s = played(30);
+    const inbox = [mail('newsletter-local'), mail('almanac-fairground')];
+    const late: GameState = { ...s, lifetime: { ...s.lifetime, inbox } };
+    expect(deliverEmails(late, 0).delivered).not.toContain('almanac-fair');
   });
 });
 
@@ -236,7 +291,7 @@ describe('emails — reply effects', () => {
     const base = createInitialState('seed', 0);
     const threatened = applyEmailReplyEffect(base, 'fausto-1', 0);
     expect(threatened.lifetime.flagFCThreatSent).toBe(true);
-    // High enough total sin level for Fausto #2's gate, but with the threat sent it must not arm.
+    // High enough total sin level for Fausto #2's gate (13), but with the threat sent it must not arm.
     const high = withAllSins(threatened, 4); // total sin level 32
     expect(totalSinLevel(high)).toBeGreaterThanOrEqual(20);
     const r = deliverEmails(high, 0);
@@ -287,20 +342,45 @@ describe('emails — a new letter closes the replies to the last', () => {
 });
 
 describe('emails — the rectory and the ward (the Stahl arc)', () => {
-  it("sends Father Stahl's second letter ten minutes after every Sin reaches III, after the first", () => {
+  it("sends Father Stahl's second letter one Sin level on, after his first", () => {
     const base = createInitialState('seed', 1_000_000);
-    const low = deliverEmails(withAllSins(base, 2), 1_000_000);
-    expect(low.state.lifetime.emailArmedAt['fr-stahl-2']).toBeUndefined();
-
-    const armed = deliverEmails(withAllSins(base, 3), 1_000_000);
-    expect(armed.delivered).toContain('fr-stahl-1');
-    expect(armed.triggered).toContain('fr-stahl-2');
-    expect(armed.state.lifetime.emailArmedAt['fr-stahl-2']).toBe(1_000_000);
-    expect(deliverEmails(armed.state, 1_000_000 + 9 * MIN).delivered).not.toContain('fr-stahl-2');
-    expect(deliverEmails(armed.state, 1_000_000 + 10 * MIN).delivered).toContain('fr-stahl-2');
+    const first = (level: number, mad: boolean): GameState => ({
+      ...withAllSins(base, level),
+      flagFatherMad: mad,
+      lifetime: {
+        ...base.lifetime,
+        inbox: [{ id: 'fr-stahl-1', receivedAt: 0, readAt: null, sentAt: 0 }],
+      },
+    });
+    const arms = (s: GameState): boolean =>
+      deliverEmails(s, 1_000_000).triggered.includes('fr-stahl-2');
+    expect([arms(first(2, false)), arms(first(3, false))]).toEqual([false, true]);
+    expect([arms(first(1, true)), arms(first(2, true))]).toEqual([false, true]);
+    expect(arms(withAllSins(base, 3))).toBe(false); // the first has not come
+    const armed = deliverEmails(first(3, false), 1_000_000).state;
+    expect(deliverEmails(armed, 1_000_000 + 4 * MIN - 1).delivered).not.toContain('fr-stahl-2');
+    expect(deliverEmails(armed, 1_000_000 + 4 * MIN).delivered).toContain('fr-stahl-2');
   });
 
-  it('arms Father Greaves only once the rectory call is placed, and delivers him 3 minutes on', () => {
+  it('lays Fraying with that letter: influence ×0.8, kept or deleted, until he dies', () => {
+    const base = withAllSins(createInitialState('seed', 0), 3);
+    const inbox = [{ id: 'fr-stahl-1', receivedAt: 0, readAt: null, sentAt: 0 }];
+    const armed = deliverEmails({ ...base, lifetime: { ...base.lifetime, inbox } }, 0).state;
+    expect(frayingActive(armed)).toBe(false);
+    const frayed = deliverEmails(armed, 4 * MIN).state;
+    expect(frayingActive(frayed)).toBe(true);
+    const clean = computeModifiers(armed);
+    const cut = computeModifiers(frayed);
+    expect(cut.influenceRateMul / clean.influenceRateMul).toBeCloseTo(0.8, 10);
+    expect(cut.goldRateMul).toBe(clean.goldRateMul);
+    expect(cut.reprobateGenerationRateMul).toBe(clean.reprobateGenerationRateMul);
+    expect(frayingActive(deleteEmail(frayed, 'fr-stahl-2'))).toBe(true);
+    const back = commitKatabasis(enterKatabasis(frayed), 5 * MIN).state;
+    expect(frayingActive(back)).toBe(true);
+    expect(frayingActive({ ...back, flagMarenDead: true })).toBe(false);
+  });
+
+  it('arms Father Greaves only once the rectory call is placed, and delivers him 2 minutes on', () => {
     const base = createInitialState('seed', 1_000_000);
     expect(
       deliverEmails(base, 1_000_000).state.lifetime.emailArmedAt['fr-greaves-1'],
@@ -309,8 +389,10 @@ describe('emails — the rectory and the ward (the Stahl arc)', () => {
     const called = placeCall(base, 'the-rectory');
     const armed = deliverEmails(called, 1_000_000);
     expect(armed.triggered).toContain('fr-greaves-1');
-    expect(deliverEmails(armed.state, 1_000_000 + 2 * MIN).delivered).not.toContain('fr-greaves-1');
-    expect(deliverEmails(armed.state, 1_000_000 + 3 * MIN).delivered).toContain('fr-greaves-1');
+    expect(deliverEmails(armed.state, 1_000_000 + 2 * MIN - 1).delivered).not.toContain(
+      'fr-greaves-1',
+    );
+    expect(deliverEmails(armed.state, 1_000_000 + 2 * MIN).delivered).toContain('fr-greaves-1');
   });
 
   it('delivers Father Greaves however early, and even after the ward call has passed', () => {
@@ -323,7 +405,7 @@ describe('emails — the rectory and the ward (the Stahl arc)', () => {
     expect(deliverEmails(armed.state, 4 * MIN).delivered).toContain('fr-greaves-1');
   });
 
-  it('sends the local news of the ward 2 minutes after the Imperium answer, never before', () => {
+  it('sends the local news of the ward a minute after the Imperium answer, never before', () => {
     const base = createInitialState('seed', 1_000_000);
     expect(deliverEmails(base, 1_000_000).state.lifetime.emailArmedAt['newsletter-ward']).toBe(
       undefined,
@@ -331,16 +413,16 @@ describe('emails — the rectory and the ward (the Stahl arc)', () => {
     const commanded: GameState = { ...base, flagMarenDead: true };
     const armed = deliverEmails(commanded, 1_000_000);
     expect(armed.state.lifetime.emailArmedAt['newsletter-ward']).toBe(1_000_000);
-    expect(deliverEmails(armed.state, 1_000_000 + 1 * MIN).delivered).not.toContain(
+    expect(deliverEmails(armed.state, 1_000_000 + 1 * MIN - 1).delivered).not.toContain(
       'newsletter-ward',
     );
-    expect(deliverEmails(armed.state, 1_000_000 + 2 * MIN).delivered).toContain('newsletter-ward');
+    expect(deliverEmails(armed.state, 1_000_000 + 1 * MIN).delivered).toContain('newsletter-ward');
   });
 });
 
 describe('emails — the Fausto curse', () => {
   it('lays the ×0.33 curse on delivery and lifts it on delete', () => {
-    const base = withAllSins(createInitialState('seed', 1_000_000), 4); // total sin level 32 ≥ 31
+    const base = withAllSins(createInitialState('seed', 1_000_000), 4); // total sin level 32 ≥ 26
     const armed = deliverEmails(base, 1_000_000); // arms fausto-4 (and others)
     const delivered = deliverEmails(armed.state, 1_000_000 + 8 * MIN);
     expect(delivered.delivered).toContain('fausto-4');
@@ -357,11 +439,13 @@ describe('emails — the Fausto curse', () => {
 });
 
 describe('emails — inbox bookkeeping', () => {
+  /** An inbox holding the first parish bulletin, delivered by the scheduler itself. */
+  const withParish = (): GameState =>
+    deliverEmails(deliverEmails(withDevoted(createInitialState('seed', 0), 1e3), 0).state, 3 * MIN)
+      .state;
+
   it('marks one and all emails read', () => {
-    let s = deliverEmails(
-      { ...createInitialState('seed', 0), totalSoulsObtained: bn(2e6) },
-      1,
-    ).state;
+    let s = withParish();
     expect(unreadCount(s)).toBeGreaterThan(0);
     const id = s.lifetime.inbox[0]!.id;
     s = markEmailRead(s, id, 5);
@@ -371,10 +455,7 @@ describe('emails — inbox bookkeeping', () => {
   });
 
   it('records a chosen reply, marking the email read, and is overwritable', () => {
-    let s = deliverEmails(
-      { ...createInitialState('seed', 0), totalSoulsObtained: bn(2e6) },
-      1,
-    ).state;
+    let s = withParish();
     const id = 'parish-1';
     s = answerEmail(s, id, 0, 7);
     const e = s.lifetime.inbox.find((x) => x.id === id)!;
@@ -384,14 +465,15 @@ describe('emails — inbox bookkeeping', () => {
   });
 
   it('deletes via a flag and hides it from unread, and a deleted email never re-triggers', () => {
-    const r = deliverEmails({ ...createInitialState('seed', 0), totalSoulsObtained: bn(2e6) }, 1);
-    let s = r.state;
+    let s = withParish();
     const before = unreadCount(s);
     const id = 'parish-1';
     s = deleteEmail(s, id);
     expect(s.lifetime.inbox.find((x) => x.id === id)!.deleted).toBe(true);
     expect(unreadCount(s)).toBe(before - 1);
     expect(deleteEmail(s, id)).toBe(s); // already deleted → same reference
-    expect(deliverEmails(s, 2).state.lifetime.inbox.filter((x) => x.id === id)).toHaveLength(1);
+    expect(deliverEmails(s, 60 * MIN).state.lifetime.inbox.filter((x) => x.id === id)).toHaveLength(
+      1,
+    );
   });
 });

@@ -5,6 +5,7 @@ import { formatDuration, formatShortDuration } from '../game/format.js';
 import { PixelSprite } from '../menus/PixelRelic.js';
 import { RARITY } from '../menus/relics.js';
 import { useGameStore } from '../store/gameStore.js';
+import { CurseIcon } from './CurseIcon.js';
 import { Tip, type TipContent } from './Tip.js';
 import './buffs-hud.css';
 
@@ -16,8 +17,9 @@ const ART_PIXEL = 2;
  *  the box in whole art pixels (15 × 2px = 30px), crisp at 1× rather than smeared across fractions. */
 const ART_GRID = ART_BOX / ART_PIXEL - 2;
 
-/** The ring's middle: the relic in pixel art where it has art, else the magnitude glyph. */
+/** The ring's middle: the curse's icon, the relic in pixel art where it has art, else the magnitude glyph. */
 function RingArt({ ring }: { ring: BuffView }): ReactElement {
+  if (ring.curse) return <CurseIcon curse={ring.curse} />;
   const glyph = <span className="buffs-hud-glyph">{ring.glyph}</span>;
   if (!ring.img || !ring.rarity) return glyph;
   return (
@@ -35,22 +37,27 @@ function RingArt({ ring }: { ring: BuffView }): ReactElement {
 
 /** A call's accent, the muted rose its ring wears (`--buff-accent` in buffs-hud.css). */
 const CALL_ACCENT = '#de9493';
+/** A curse's accent, the debuff red (`--buff-accent` in buffs-hud.css). */
+const CURSE_ACCENT = '#e97871';
 
 /** The ring's hover card. Its words are already in the ring's name. */
 function buffTip(ring: BuffView): TipContent {
   return {
     name: ring.name,
     lines: ring.effects,
-    foot: `${formatDuration(ring.remainingSec * 1000)} ${strings.maleficia.buffRemaining}`,
+    ...(ring.remainingSec !== null
+      ? { foot: `${formatDuration(ring.remainingSec * 1000)} ${strings.maleficia.buffRemaining}` }
+      : {}),
     ...(ring.kind === 'call' ? { accent: CALL_ACCENT } : {}),
+    ...(ring.kind === 'curse' ? { accent: CURSE_ACCENT } : {}),
   };
 }
 
 /**
- * The temporary-buffs HUD (Claude Design "Temporary buffs HUD" handoff, board 2a): a column of
- * countdown rings between the Influence and Desidia vessels, one per live single-use maleficium or
- * answered call (maleficia first, each group soonest to expire first), wrapping into a further column
- * when the band is full. Each ring drains as its timer runs down and carries the relic art (or the
+ * The buffs HUD (Claude Design "Temporary buffs HUD" handoff, board 2a): a column of rings between
+ * the Influence and Desidia vessels, one per standing curse (Eclipsed, Fraying: a full red ring with
+ * its icon and no countdown), live single-use maleficium or answered call (in that order, the timed
+ * ones soonest to expire first), wrapping into a further column when the band is full. Each ring drains as its timer runs down and carries the relic art (or the
  * call's multiplier) with a short countdown beneath; hovering or focusing it opens its hover card
  * (`Tip`) with its name, its effect lines and the exact time left. Renders nothing while no buff runs.
  *
@@ -81,9 +88,11 @@ export function BuffsHud(): ReactElement | null {
                 <RingArt ring={ring} />
               </span>
             </button>
-            <span className="buffs-hud-time" aria-hidden="true">
-              {formatShortDuration(ring.remainingSec * 1000)}
-            </span>
+            {ring.remainingSec !== null && (
+              <span className="buffs-hud-time" aria-hidden="true">
+                {formatShortDuration(ring.remainingSec * 1000)}
+              </span>
+            )}
           </div>
         </Tip>
       ))}

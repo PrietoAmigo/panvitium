@@ -74,7 +74,7 @@ test('stands a ring per live buff between the vessels, with its card on hover', 
   await enterLair(page);
   await page.getByRole('button', { name: 'To the Studio' }).click();
 
-  const hud = page.getByRole('group', { name: 'Temporary buffs' });
+  const hud = page.getByRole('group', { name: 'Buffs and debuffs' });
   await expect(hud).toBeVisible();
   const rings = hud.getByRole('button');
   await expect(rings).toHaveCount(3);
@@ -113,7 +113,7 @@ test('stands a ring per live buff between the vessels, with its card on hover', 
 
 test('hides in the Altar room and steps aside over the Loculi', async ({ page }) => {
   await enterLair(page);
-  const hud = page.getByRole('group', { name: 'Temporary buffs' });
+  const hud = page.getByRole('group', { name: 'Buffs and debuffs' });
   // The game opens in the Altar room, where no HUD rides.
   await expect(page.getByRole('group', { name: 'The Altar Room' })).toBeVisible();
   await expect(hud).toHaveCount(0);

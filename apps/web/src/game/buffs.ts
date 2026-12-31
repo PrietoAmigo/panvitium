@@ -1,10 +1,19 @@
-// View-model for the temporary-buffs HUD (Claude Design "Temporary buffs HUD" handoff, board 2a,
+// View-model for the buffs HUD (Claude Design "Temporary buffs HUD" handoff, board 2a,
 // "Rings in columns"): one ring per live timed source, each single-use maleficium in
 // `lifetime.maleficiaBuffs` and each answered call in `lifetime.callBuffs` (an answer's timed effects
 // read together on one ring). Pure, no React or DOM, so the order, the grouping and the copy are
 // unit-testable (buffs.test.ts); `ui/BuffsHud` renders what this returns. No game logic: it only
-// surfaces the timers the sim already keeps.
-import { MALEFICIA_BUFF_DURATION_SECONDS, type CallBuff, type GameState } from '@panvitium/sim';
+// surfaces the timers the sim already keeps. The two standing curses (05, ADR-047) lead the column:
+// Eclipsed while Fausto's fourth letter is kept, Fraying from Father Stahl's second until he dies.
+// They have no timer.
+import {
+  ECLIPSED_MUL,
+  FRAYING_INFLUENCE_MUL,
+  frayingActive,
+  MALEFICIA_BUFF_DURATION_SECONDS,
+  type CallBuff,
+  type GameState,
+} from '@panvitium/sim';
 import { strings } from '@panvitium/shared';
 import { parseEffect } from '../menus/relics.js';
 import type { Rarity } from '../menus/types.js';
@@ -19,12 +28,17 @@ export interface BuffEffect {
   readonly debuff: boolean;
 }
 
-/** One ring: a live single-use maleficium, or one answered call. */
+/** The standing curses, each named by its string and its icon. */
+export type CurseId = 'eclipsed' | 'fraying';
+
+/** One ring: a standing curse, a live single-use maleficium, or one answered call. */
 export interface BuffView {
   /** Holds from tick to tick: the React key and the hovered ring. */
   readonly id: string;
-  readonly kind: 'maleficium' | 'call';
+  readonly kind: 'curse' | 'maleficium' | 'call';
   readonly name: string;
+  /** The curse whose icon fills the ring; curses only. */
+  readonly curse?: CurseId;
   /** The relic art; a maleficium's only, when it has art (Hand of Glory has none). */
   readonly img?: string;
   /** The relic's rarity, which colours its pixel outline as in the Loculi; maleficia only. */
@@ -32,7 +46,8 @@ export interface BuffView {
   /** The dominant magnitude ("×2", "+33%"), drawn in the ring when there is no art to show. */
   readonly glyph: string;
   readonly effects: readonly BuffEffect[];
-  readonly remainingSec: number;
+  /** Null for a curse, which runs on no timer. */
+  readonly remainingSec: number | null;
   /** The full length: the ring shows remaining / duration (see `ringFraction`). */
   readonly durationSec: number;
 }
@@ -48,6 +63,39 @@ function consumableClause(effect: string): string {
   const { headline, remainder } = parseEffect(effect);
   const rest = remainder.replace(/\s+for an hour$/, '');
   return headline ? `${headline} ${rest}` : rest;
+}
+
+function curseRing(curse: CurseId, factor: number, fields: readonly string[]): BuffView {
+  return {
+    id: `curse:${curse}`,
+    kind: 'curse',
+    name: strings.buffs[curse],
+    curse,
+    glyph: `×${trimDecimals(factor)}`,
+    effects: fields.map((f) => ({
+      text: `−${Math.round((1 - factor) * 100)}% ${strings.phone.callIn.fields[f] ?? f}`,
+      debuff: true,
+    })),
+    remainingSec: null,
+    durationSec: 0,
+  };
+}
+
+function curseRings(state: GameState): BuffView[] {
+  return [
+    ...(state.lifetime.flagFaustoCurse === true
+      ? [
+          curseRing('eclipsed', ECLIPSED_MUL, [
+            'goldGainMul',
+            'influenceRegenRate',
+            'reprobateGenMul',
+          ]),
+        ]
+      : []),
+    ...(frayingActive(state)
+      ? [curseRing('fraying', FRAYING_INFLUENCE_MUL, ['influenceRegenRate'])]
+      : []),
+  ];
 }
 
 function maleficiumRings(state: GameState): BuffView[] {
@@ -133,29 +181,38 @@ function callRings(state: GameState): BuffView[] {
   });
 }
 
-const soonestFirst = (a: BuffView, b: BuffView): number => a.remainingSec - b.remainingSec;
+const soonestFirst = (a: BuffView, b: BuffView): number =>
+  (a.remainingSec ?? 0) - (b.remainingSec ?? 0);
 
 /**
- * The HUD's rings in display order: the maleficia, then the calls, each soonest to expire first.
+ * The HUD's rings in display order: the curses, then the maleficia, then the calls, the timed ones
+ * soonest to expire first.
  * Empty when nothing is running (the HUD then renders nothing).
  */
 export function buildBuffs(state: GameState): BuffView[] {
-  return [...maleficiumRings(state).sort(soonestFirst), ...callRings(state).sort(soonestFirst)];
+  return [
+    ...curseRings(state),
+    ...maleficiumRings(state).sort(soonestFirst),
+    ...callRings(state).sort(soonestFirst),
+  ];
 }
 
 /** The share of the ring still lit, 0..1. A relic used again stacks another hour onto its timer,
- *  which can run past the one-hour span: its ring holds full until it drains back under the hour. */
+ *  which can run past the one-hour span: its ring holds full until it drains back under the hour.
+ *  A curse's is always full. */
 export function ringFraction(b: BuffView): number {
+  if (b.remainingSec === null) return 1;
   if (b.durationSec <= 0) return 0;
   return Math.min(1, Math.max(0, b.remainingSec / b.durationSec));
 }
 
 /**
- * The ring's accessible name: "<name>, <effects>, <time> remaining". The time is the short countdown,
+ * The ring's accessible name: "<name>, <effects>, <time> remaining" (a curse has no time). The time is the short countdown,
  * so a screen reader is not handed a new name every second while more than a minute is left.
  */
 export function buffAriaLabel(b: BuffView): string {
-  const time = formatShortDuration(b.remainingSec * 1000);
   const effects = b.effects.map((e) => e.text).join(', ');
+  if (b.remainingSec === null) return `${b.name}, ${effects}`;
+  const time = formatShortDuration(b.remainingSec * 1000);
   return `${b.name}, ${effects}, ${time} ${strings.maleficia.buffRemaining}`;
 }

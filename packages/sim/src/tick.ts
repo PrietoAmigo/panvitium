@@ -192,7 +192,11 @@ export function tick(state: GameState, deltaSeconds: number): TickResult {
   // menu instead of fast-forwarding a torn-down lifetime.
   if (state.inKatabasis === true) {
     return {
-      state: { ...state, lastTickAt: state.lastTickAt + Math.round(deltaSeconds * 1000) },
+      state: {
+        ...state,
+        lastTickAt: state.lastTickAt + Math.round(deltaSeconds * 1000),
+        playSeconds: state.playSeconds + deltaSeconds,
+      },
       events: [],
       notices: [],
       achievementsUnlocked: [],
@@ -211,6 +215,7 @@ export function tick(state: GameState, deltaSeconds: number): TickResult {
     const finalState: GameState = {
       ...state,
       lastTickAt: state.lastTickAt + Math.round(deltaSeconds * 1000),
+      playSeconds: state.playSeconds + deltaSeconds,
     };
     const ach = evaluateAchievements(finalState);
     // Mail does not arrive while the world is held in Astiwihad's stillness (parallel to income/dynamics).
@@ -518,6 +523,7 @@ export function tick(state: GameState, deltaSeconds: number): TickResult {
       ? { lifetime: { ...working.lifetime, accountAge: accountAge + simDelta } }
       : {}),
     lastTickAt: state.lastTickAt + Math.round(deltaSeconds * 1000),
+    playSeconds: state.playSeconds + deltaSeconds,
     rngState: rng.state,
     // The world's own date (ADR-044) runs on the surface time simulated, Desidia's haste included,
     // and stands still whenever the simulation does (the descent, Astiwihad, offline).

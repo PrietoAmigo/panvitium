@@ -180,7 +180,7 @@ The quoted text after a take-option (— "…") is the **player-facing sub-label
 - Unskippable: no part of the call can be cut short, the recording, the silence or `imperium.mp3` (no "tap to skip").
 - Choices:
     - [Memento Claram, Aemili] [req: Father Greaves's letter `fr-greaves-1` received, and the Imperium rite unlocked (any Sin at III)] -> three seconds of silence (counted from the pick), then one answer: ("Remember Clare, Emil."; Latin left untranslated, ADR-020)
-        - [[IMPERIUM]] -> setFlag(flagMarenDead, 1); `imperium.mp3` plays and the call ends when it does. The secret answer: you remind Stahl of Clare Ashby, the girl whose exorcism he failed (`00-lore-bible.md` §11), and command him while she unmans him. He strangles Maren with his stole and then kills himself. No roll and no cost: it always lands. The flag sends the Riverside Almanac's report 2 minutes later (`newsletter-ward`, `05-email-content.md`), whose arrival earns the achievement "The Last Rite". No soul is minted for either of them.
+        - [[IMPERIUM]] -> setFlag(flagMarenDead, 1); `imperium.mp3` plays and the call ends when it does. The secret answer: you remind Stahl of Clare Ashby, the girl whose exorcism he failed (`00-lore-bible.md` §11), and command him while she unmans him. He strangles Maren with his stole and then kills himself. No roll and no cost: it always lands. The flag sends the Riverside Almanac's report a minute later and lifts the debuff Fraying (`newsletter-ward`, `05-email-content.md`), whose arrival earns the achievement "The Last Rite". No soul is minted for either of them.
     - [Hang up] -> nothing()
  
 ### the-journalist
