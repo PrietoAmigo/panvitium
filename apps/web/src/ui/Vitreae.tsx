@@ -3,7 +3,7 @@ import { strings } from '@panvitium/shared';
 import { useGameStore } from '../store/gameStore.js';
 import { buildVitreae, type VitreaView } from '../game/vitreae.js';
 
-/* The Vitreae, opened from the title menu: the stained-glass plates as a row of lancet windows in a
+/* The Vitreae, opened from the title menu: the stained-glass plates as tiers of lancet windows in a
    dark wall. A plate already seen lights its window and opens in full; one not yet seen is blind
    leaded glass that gives nothing away. The plates are shown crisp, outside the degradation pass:
    in play they pass in an instant, and this is where they can be looked at. */
@@ -12,7 +12,7 @@ type SeenVitrea = Extract<VitreaView, { seen: true }>;
 
 /** The lancet, in the units of its viewBox. */
 const W = 300;
-const H = 480;
+const H = 345;
 const LANCET = `M0 ${H}V184A187.5 187.5 0 0 1 150 0A187.5 187.5 0 0 1 300 184V${H}Z`;
 /** The plates are 1672 × 941; one fills the window's height and overflows its sides. */
 const PLATE_W = (H * 1672) / 941;
@@ -48,7 +48,8 @@ export function Vitreae({ onClose }: { onClose: () => void }): ReactElement {
   const [open, setOpen] = useState<SeenVitrea | null>(null);
   const opener = useRef<HTMLButtonElement | null>(null);
   const v = strings.vitreae;
-  const windows = buildVitreae(state);
+  const tiers = buildVitreae(state);
+  const windows = tiers.flat();
   const seen = windows.filter((w) => w.seen).length;
 
   const closePlate = (): void => {
@@ -94,31 +95,35 @@ export function Vitreae({ onClose }: { onClose: () => void }): ReactElement {
         </button>
       </header>
 
-      <ul className="vitreae-wall">
-        {windows.map((w) =>
-          w.seen ? (
-            <li key={w.id} className="vitrea" style={{ '--light': w.light } as CSSProperties}>
-              <button
-                type="button"
-                className="vitrea-open"
-                aria-label={w.name}
-                onClick={(e) => {
-                  opener.current = e.currentTarget;
-                  setOpen(w);
-                }}
-              >
-                <Lancet view={w} />
-                <span className="vitrea-name">{w.name}</span>
-              </button>
-            </li>
-          ) : (
-            <li key={w.id} className="vitrea vitrea--sealed">
-              <Lancet view={w} />
-              <span className="vitrea-name">{v.sealed}</span>
-            </li>
-          ),
-        )}
-      </ul>
+      <div className="vitreae-wall">
+        {tiers.map((tier) => (
+          <ul key={tier[0]?.id} className="vitreae-tier">
+            {tier.map((w) =>
+              w.seen ? (
+                <li key={w.id} className="vitrea" style={{ '--light': w.light } as CSSProperties}>
+                  <button
+                    type="button"
+                    className="vitrea-open"
+                    aria-label={w.name}
+                    onClick={(e) => {
+                      opener.current = e.currentTarget;
+                      setOpen(w);
+                    }}
+                  >
+                    <Lancet view={w} />
+                    <span className="vitrea-name">{w.name}</span>
+                  </button>
+                </li>
+              ) : (
+                <li key={w.id} className="vitrea vitrea--sealed">
+                  <Lancet view={w} />
+                  <span className="vitrea-name">{v.sealed}</span>
+                </li>
+              ),
+            )}
+          </ul>
+        ))}
+      </div>
 
       {open && (
         <div className="vitrea-plate" role="dialog" aria-modal="true" aria-label={open.name}>

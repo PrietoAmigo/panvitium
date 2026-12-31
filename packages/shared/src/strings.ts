@@ -88,6 +88,22 @@ export const strings = {
         name: 'Imperium',
         alt: 'Stained glass: a priest draws his purple stole tight around the throat of a kneeling woman in a hospital ward.',
       },
+      void: {
+        name: 'Vacuum Coronatum',
+        alt: 'Stained glass: a black void crowned in gold thorns, dark wings spreading from it over a burning plain.',
+      },
+      serpent: {
+        name: 'Serpens',
+        alt: 'Stained glass: a great serpent rears from a sea of embers, a crowned void for its head.',
+      },
+      beast: {
+        name: 'Bestia',
+        alt: 'Stained glass: a maned black beast prowls over broken rock, a crowned void for its face.',
+      },
+      guest: {
+        name: 'Hospes',
+        alt: 'Stained glass: a gaunt pale figure, screaming, reaches out an enormous hand; there is a void in its chest.',
+      },
     },
   },
   resources: {

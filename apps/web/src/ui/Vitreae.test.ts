@@ -4,7 +4,7 @@ import { createRoot, type Root } from 'react-dom/client';
 import { existsSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { strings } from '@panvitium/shared';
-import { createInitialState, type GameState } from '@panvitium/sim';
+import { bn, createInitialState, tick, type GameState } from '@panvitium/sim';
 import { VITREAE, buildVitreae } from '../game/vitreae.js';
 import { useGameStore } from '../store/gameStore.js';
 import { Vitreae } from './Vitreae.js';
@@ -39,6 +39,7 @@ const escape = (): void =>
 describe('buildVitreae', () => {
   const seenIds = (state: GameState | null): string[] =>
     buildVitreae(state)
+      .flat()
       .filter((w) => w.seen)
       .map((w) => w.id);
 
@@ -49,36 +50,59 @@ describe('buildVitreae', () => {
     expect(seenIds({ ...fresh(), flagMarenDead: true })).toEqual(['ward']);
   });
 
+  it("lights Fausto's windows as his letters are earned, not on their later arrival", () => {
+    const s = fresh();
+    const armed = {
+      ...s,
+      lifetime: { ...s.lifetime, emailArmedAt: { 'fausto-1': 5, 'fausto-4': 9 } },
+    };
+    expect(seenIds(armed)).toEqual(['void']); // the fourth letter has no plate
+    // The knock has no delay, so it never arms: its arrival is the record.
+    const knock = { id: 'fausto-5', receivedAt: 0, readAt: null, sentAt: 0 };
+    expect(seenIds({ ...s, lifetime: { ...s.lifetime, inbox: [knock] } })).toEqual(['guest']);
+  });
+
+  it("lights a window on the very tick that flashes Fausto's first plate", () => {
+    const s = { ...fresh(), devotion: { ...fresh().devotion } };
+    for (const sin of Object.keys(s.devotion) as (keyof typeof s.devotion)[]) {
+      s.devotion[sin] = bn('1e6');
+    }
+    const { state, emailsTriggered } = tick(s, 0.1);
+    expect(emailsTriggered).toContain('fausto-1');
+    expect(seenIds(state)).toContain('void');
+  });
+
   it('gives nothing away about a window still sealed', () => {
-    for (const w of buildVitreae(fresh())) expect(Object.keys(w).sort()).toEqual(['id', 'seen']);
+    for (const w of buildVitreae(fresh()).flat())
+      expect(Object.keys(w).sort()).toEqual(['id', 'seen']);
   });
 
   it('points every window at a plate that ships', () => {
-    for (const { src } of VITREAE) {
+    for (const { src } of VITREAE.flat()) {
       expect(existsSync(resolve(process.cwd(), `public${src}`)), src).toBe(true);
     }
   });
 });
 
 describe('Vitreae', () => {
-  it('shows a fresh game three sealed windows with nothing to open', () => {
+  it('shows a fresh game only sealed windows with nothing to open', () => {
     const el = render(fresh());
-    expect(el.querySelectorAll('.vitrea--sealed')).toHaveLength(3);
+    expect(el.querySelectorAll('.vitrea--sealed')).toHaveLength(7);
     expect(el.querySelectorAll('.vitrea-open')).toHaveLength(0);
     expect(el.querySelectorAll('image')).toHaveLength(0);
-    expect(el.textContent).toContain('0 of 3');
+    expect(el.textContent).toContain('0 of 7');
     for (const { name } of Object.values(v.windows)) expect(el.textContent).not.toContain(name);
   });
 
   it('opens a seen plate in full; Escape steps back to the windows, then out', () => {
     const onClose = vi.fn();
     const el = render({ ...fresh(), firstDescentSeen: true }, onClose);
-    expect(el.textContent).toContain('2 of 3');
+    expect(el.textContent).toContain('2 of 7');
     const tile = el.querySelector<HTMLButtonElement>('.vitrea-open')!;
     act(() => tile.click());
     const img = el.querySelector('.vitrea-plate img')!;
     expect(img.getAttribute('alt')).toBe(v.windows.glove.alt);
-    expect(img.getAttribute('src')).toBe(VITREAE[0]!.src);
+    expect(img.getAttribute('src')).toBe(VITREAE[0]![0]!.src);
 
     escape();
     expect(el.querySelector('.vitrea-plate')).toBeNull();
