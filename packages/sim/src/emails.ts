@@ -1,9 +1,8 @@
 /**
  * The impact-feedback email engine (Phase 5.2, content authored in 05). Emails are delivered as the
- * in-world consequences of the player's descent: the household steward reacting to the float, world
- * newsletters surfacing the corruption the player is selling, the parish and the diocese sharpening
- * toward the endgame, the adversary who shares the secret, and the madman who built the room. This
- * module owns *which* emails fire and *when* (pure, deterministic, sim-side); the sender / subject /
+ * in-world consequences of the player's descent: the household steward reacting to the float, the
+ * county's own paper losing heart, the parish and the diocese sharpening toward the endgame, the
+ * adversary who shares the secret, and the madman who built the room. This module owns *which* emails fire and *when* (pure, deterministic, sim-side); the sender / subject /
  * body / replies copy lives in the strings catalog keyed by the same id, so content can change
  * without touching the sim.
  *
@@ -26,17 +25,15 @@
  */
 import { gte, bn } from './bignum.js';
 import { sinLevel } from './progression.js';
-import { relationshipTier } from './syngraphae.js';
 import { callPlaced } from './phone.js';
 import {
   BULLETIN_DEFS,
   byStage,
   deliverBulletin,
   publisherClosed,
-  WORLD_MAIL_LEAD_GAP_SECONDS,
+  WORLD_MAIL_NEWSLETTER_GAP_SECONDS,
 } from './bulletins.js';
-import { civilDaysBetween, civilParts } from './calendar.js';
-import { worldStage } from './world.js';
+import { civilDaysBetween } from './calendar.js';
 import { SINS, type GameState, type ReceivedEmail } from './state.js';
 
 /** The people who write to the player, as opposed to the newsletters and parish bulletins. */
@@ -143,12 +140,8 @@ const FAUSTO_SIN_GATE = { one: 10, two: 18, three: 25, four: 31 } as const;
 const REUBEN_SIN_GATE = { one: 5, two: 13, three: 21 } as const;
 
 /**
- * The authored email catalog (05). Ordered roughly by the arc — household, world newsletters, the
- * Church, the adversary, the madman — so a full inbox reads sensibly. World-newsletter eligibility
- * re-keyed with the Depraedatio gold rework: the per-Sin Mercatus depth gates (tier N ≈ depth N)
- * retired with the trades, so the sin-flavoured beats now key to the SIN LEVEL that gated the old
- * depth (a depth-2/3 trade implied its Sin at level ≥ 1), and the finance beat (markets) to the
- * Depraedatio reserve reaching Relationship Tier II (10,000 gold).
+ * The authored email catalog (05). Ordered roughly by the arc (the household, the county's paper, the
+ * Church, the adversary, the madman) so a full inbox reads sensibly.
  */
 export const EMAIL_DEFS: readonly EmailDef[] = [
   // ── Household — Gideon Reyes, the steward ──
@@ -178,104 +171,12 @@ export const EMAIL_DEFS: readonly EmailDef[] = [
     delaySeconds: 5 * MIN,
   },
 
-  // ── The world / commerce — random, once per run; the gates land them as consequences ──
-  {
-    // The finance press notices the capital at work: the reserve reaches Relationship Tier II.
-    id: 'newsletter-markets',
-    eligible: (s) => relationshipTier(s) >= 2,
-    randomWindow: NEWSLETTER_WINDOW,
-    variant: byStage([0, 'ordinary'], [2, 'strained'], [4, 'crisis']),
-  },
-  {
-    id: 'newsletter-class-action',
-    eligible: (s) => sinLevel(s.devotion.gula) >= 1,
-    randomWindow: NEWSLETTER_WINDOW,
-    variant: byStage([0, 'ordinary'], [2, 'strained'], [4, 'crisis']),
-  },
-  {
-    id: 'newsletter-health',
-    eligible: (s) => sinLevel(s.devotion.acedia) >= 1,
-    randomWindow: NEWSLETTER_WINDOW,
-    variant: byStage([0, 'ordinary'], [1, 'strained'], [3, 'crisis']),
-  },
+  // ── The county's own paper, whose first number comes whatever the player does ──
   {
     id: 'newsletter-local',
     eligible: () => true,
     randomWindow: NEWSLETTER_WINDOW,
     variant: byStage([0, 'ordinary'], [1, 'strained'], [3, 'crisis']),
-  },
-  {
-    id: 'newsletter-broker',
-    eligible: () => true,
-    randomWindow: NEWSLETTER_WINDOW,
-    variant: byStage([0, 'ordinary'], [2, 'crisis']),
-  },
-  {
-    id: 'newsletter-outrage',
-    eligible: (s) => sinLevel(s.devotion.vanagloria) >= 1,
-    randomWindow: NEWSLETTER_WINDOW,
-    variant: byStage([0, 'ordinary'], [2, 'crisis']),
-  },
-  {
-    // The ordinary appeal is for coats, so it speaks of the cold only in the months that have it.
-    id: 'newsletter-charity',
-    eligible: () => true,
-    randomWindow: NEWSLETTER_WINDOW,
-    variant: (s) => {
-      if (worldStage(s) >= 2) return 'crisis';
-      const { month } = civilParts(s.calendar.at);
-      return month >= 4 && month <= 9 ? 'ordinary-warm' : 'ordinary';
-    },
-  },
-  {
-    id: 'newsletter-wealth',
-    eligible: () => true,
-    randomWindow: NEWSLETTER_WINDOW,
-    variant: byStage([0, 'ordinary'], [2, 'strained'], [4, 'crisis']),
-  },
-  {
-    id: 'newsletter-crime',
-    eligible: (s) => sinLevel(s.devotion.ira) >= 1,
-    randomWindow: NEWSLETTER_WINDOW,
-    variant: byStage([0, 'ordinary'], [1, 'strained'], [3, 'crisis']),
-  },
-  {
-    // Staged strictly after newsletter-health on the same Sin (the old depth-2 → depth-3 ladder).
-    id: 'newsletter-attention',
-    eligible: (s) => sinLevel(s.devotion.acedia) >= 2,
-    randomWindow: NEWSLETTER_WINDOW,
-    variant: byStage([0, 'ordinary'], [2, 'crisis']),
-  },
-  {
-    id: 'newsletter-discipline',
-    eligible: (s) => sinLevel(s.devotion.superbia) >= 1,
-    randomWindow: NEWSLETTER_WINDOW,
-    variant: byStage([0, 'ordinary'], [2, 'crisis']),
-  },
-  {
-    id: 'newsletter-seismic',
-    eligible: () => true,
-    randomWindow: NEWSLETTER_WINDOW,
-    variant: byStage([0, 'ordinary'], [3, 'corroborated']),
-  },
-  // The three Sins that had no letter of their own (ADR-045), on the same terms as the others.
-  {
-    id: 'newsletter-luxuria',
-    eligible: (s) => sinLevel(s.devotion.luxuria) >= 1,
-    randomWindow: NEWSLETTER_WINDOW,
-    variant: byStage([0, 'ordinary'], [2, 'crisis']),
-  },
-  {
-    id: 'newsletter-avaritia',
-    eligible: (s) => sinLevel(s.devotion.avaritia) >= 1,
-    randomWindow: NEWSLETTER_WINDOW,
-    variant: byStage([0, 'ordinary'], [2, 'crisis']),
-  },
-  {
-    id: 'newsletter-tristitia',
-    eligible: (s) => sinLevel(s.devotion.tristitia) >= 1,
-    randomWindow: NEWSLETTER_WINDOW,
-    variant: byStage([0, 'ordinary'], [2, 'crisis']),
   },
 
   // ── The Church — Father Tom, the parish bulletins, the diocese ──
@@ -362,8 +263,8 @@ export const EMAIL_DEFS: readonly EmailDef[] = [
     delaySeconds: 7 * MIN,
   },
   {
-    // The knock. While Reuben lives it follows his final warning ("I wrote off to the other fella to
-    // come and stop you"), seven minutes on; with him dead no warning comes, and the mad priest is
+    // The knock. While Reuben lives it follows his final letter (he has written to "the other one" to
+    // come and stop it), seven minutes on; with him dead no warning comes, and the mad priest is
     // enough to bring Fausto the moment the billion is reached.
     id: 'fausto-5',
     person: 'fausto',
@@ -493,7 +394,7 @@ export function deliverEmails(state: GameState, now: number): DeliverResult {
   // Story mail neither waits for the background letters nor holds them back. A newsletter does count
   // as one of them, so the two never land on top of each other.
   if (fired.some((d) => d.randomWindow !== undefined)) {
-    next = { ...next, world: { ...next.world, mailGap: WORLD_MAIL_LEAD_GAP_SECONDS } };
+    next = { ...next, world: { ...next.world, mailGap: WORLD_MAIL_NEWSLETTER_GAP_SECONDS } };
   }
   const world = deliverBulletin(next, now);
   if (world.delivered !== null) delivered.push(world.delivered);

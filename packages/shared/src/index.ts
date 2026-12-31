@@ -9,6 +9,6 @@ export * from './contracts/auth.js';
 export * from './contracts/save-sync.js';
 export * from './strings.js';
 export type { MailCopy, WorldMail } from './strings.mail.js';
-export { ARCHIVED_VARIANT, mailArchive } from './strings.mail.archive.js';
+export { mailArchive } from './strings.mail.archive.js';
 export * from './civil-date.js';
 export * from './mail.js';

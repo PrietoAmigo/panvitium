@@ -651,7 +651,7 @@ export const strings = {
         ],
       },
 
-      // ── The world: every newsletter, notice and background letter, in all its copies ──
+      // ── The world: the Almanac, and Gideon on the state of things, in all their copies ──
       ...worldMail,
 
       // The Church - Father Tom, the parish bulletins, the diocese
@@ -706,7 +706,7 @@ export const strings = {
         from: 'Fr. Emil Stahl',
         addr: 'e.stahl@aldermoor-diocese.org',
         subject: 'This is not an inquiry',
-        body: 'You do not know me. I have known you for some time. I will not insult either of us by pretending this is an inquiry. I know the nature of the things you keep, and the rites you keep them for. I know the trades your wealth truly springs from, and I know that wherever your interests reach, people die in numbers a place this size should not produce.\n\nI have set it all down, carefully, and I have placed it before those who answer to the law and those who answer to God. You will hear from both.\n\nI would say repent, but I no longer think you capable of it.\n\nFr. Emil Stahl',
+        body: 'You do not know me. I know you.\n\nI know what you keep under that roof and what you keep it for. I know the rites. I know which of your trades are a curtain, and I know what stands behind it. Wherever your interests reach, people die, and I have the names: all of them, in order, with the dates.\n\nThis is not an inquiry. An inquiry asks. I have written down what you are and put it before the law and before the Church, over my own signature. If the law is slow and the Church is timid, I am neither.\n\nDo not send money. Do not send lawyers. Put your house in order, because I am going to take it apart.\n\nI would say repent, but I no longer think you capable of it.\n\nFr. Emil Stahl',
       },
       'parish-2': {
         from: 'Sacred Heart Parish',
@@ -718,7 +718,7 @@ export const strings = {
         from: 'Fr. Emil Stahl',
         addr: 'e.stahl@aldermoor-diocese.org',
         subject: 'I have stood in the street and watched it',
-        body: 'God forgive me, I did not want to believe it of any living soul, and now I have stood in the street and watched it and I cannot unsee it. This is you. The madness loose in this city, the appetite in every gutter, all of it pours from one source, and I know its name and its address.\n\nI am done building a quiet case. I am gathering everyone who will listen, with everything I have, and we are coming for the thing you have made of yourself. I will not stop.\n\nAnd though it will do no good, I pray for your soul, because someone must.\n\nStahl',
+        body: "I have stood in the street and watched it. Men at each other's throats, men on their knees in the gutter with their mouths full, and not one of them could tell me why. I can. It runs from one source, and I have walked it back, street by street, to your door.\n\nI am finished with paper. The case is closed and I have judged it. I have gathered people, and there are more of them every night: people who buried what you left them to bury. They have your name. They have your address. I gave them both.\n\nBolt the doors. Bring up whatever it is you keep down there and stand it in front of you. I once spent nine nights in a room with a thing that thought I would be the first to leave. We are coming, and I will be at the front.\n\nI have said the prayers for the dead, every one of them, by name. I did not say one for you.\n\nStahl",
         replies: [
           {
             text: 'this is just the beginning',
@@ -763,7 +763,7 @@ export const strings = {
         from: 'Fausto Cescru',
         addr: 'fausto.cescru@cescru.es',
         subject: 'You will tell me how you do it',
-        body: 'Since you will not take what I held out to you, you will hand me something in its place instead. I have watched you closely: the vanishings, the fortune sunk into the ground and risen again, and your cycles turning over in a fraction of the time any inheritance on earth permits. No bloodline moves that quickly.\n\nYou hold an instrument and I have decided that I will know what it is. So you will tell me by what means you descend, and you will not make me ask a third time.\n\nOnly your cleverness has purchased this much patience. But a king does not suffer a servant to keep a locked room in his own house. Every silence now adds to what you owe me. You will give me the means of your descent.\n\nFausto',
+        body: 'Since you will not take what I held out to you, you will hand me something in its place instead.\n\nMy house has used that road for nine generations, and there are those below who still answer when I ask. I have asked about you. When a man of my blood goes down he is gone for years, and he has prepared for years before it. Yet they show me your tread on the stair, and your tread again beneath it, and again, each fresher than the last. They speak of you at the gates as one speaks of a tradesman: there he goes, here he comes. No bloodline moves that quickly. Not mine. Not any.\n\nAnd from above I see nothing. A closed house, a quiet fortune, a door that does not open. I do not enjoy writing that sentence, and you will not enjoy having been the cause of it. Whatever it is that carries you, you keep it up here among the living, and I have not yet found where.\n\nSo you will tell me. You will tell me by what means you descend, and you will tell me where it is kept. A king does not suffer a servant to keep a locked room in his own house. Every silence now adds to what you owe me, and my house keeps excellent books.\n\nYou will give me the means of your descent.\n\nFausto',
       },
       'fausto-4': {
         from: 'Fausto Cescru',
@@ -779,19 +779,19 @@ export const strings = {
       },
 
       // The madman - Reuben Marsh. Deliberately UNSPACED: one run-on block per letter, no paragraph
-      // breaks; he does not bother with any of that. (His sentence-initial acrostics, KATABASIS,
-      // OBSIDIAN, WAKE UP, also rely on the sentences staying contiguous, so leave the bodies whole.)
+      // breaks; he does not bother with any of that. The first letters of his sentences spell ALTAR PATH,
+      // OBSIDIAN, PERTURBATION and SPIRE RISING, one per letter, so never split or reorder a sentence.
       'reuben-1': {
         from: 'Reuben Marsh',
-        addr: 'reubenmarsh.mason@gmail.com',
+        addr: 'bigroym@freemaily.com',
         subject: 'about your bottom room what i built',
-        body: "Know what, I done your bottom room, the one with the black shiny floor and them white posts. All this time I kept me mouth shut, but the thing down there won't leave me be. There was a funny old stone set in that floor, sir, and the cuts on it weren't like no stone I ever cut in me life. At night that shape comes back in me head, bits of it I shouldn't even be able to mind. Believe me, I ain't a soft sort of man, I lay brick and I sleep sound, mostly. A pull comes off that stone, a sideways sort of feeling, like the floor's been tipped up the wrong way. Strange dreams ever since, same room every time, going down and down and never back up. I only write cos I reckon you, of all folk, might know what got put in your house. Sorry to bother a big busy man, write us back if any of this means owt to you, and pardon a daft old mason for fretting.\nReuben Marsh",
+        body: "All square between us on the money, sir, I'll say that first, you paid me every penny and you paid it prompt, so this ain't me after more. Long and short of it is that bottom room, the one you had me build round the old stone, with the black floor and the white posts, just how you asked for it. That stone's got cuts in it like nothing I ever cut meself, and it's got a pull on it and all, a sideways sort of pull, like the floor's been tipped and nobody's told your feet. And ever since the first day of that job I been having the one same dream, every night, I'm stood in that room and then there ain't no floor and I'm falling down in the dark and it don't never stop. Reckon you'll laugh, and I ain't a soft sort of man, I lay me bricks and I eat me tea and I ain't scared of no room, I'm only saying it's every night. Probably it's nowt, me brother-in-law says it's cheese. All the same I thought somebody ought to warn you, what with you living on top of it, cos you might not know what you got down there. Tell us if you ever dreamt owt like it, or if whoever you had that stone off ever said something, cos it started when the work did and I can't make it out. Hope I done right to write, sir, and pardon a daft old mason for bothering you.\nReuben Marsh",
       },
       'reuben-2': {
         from: 'Reuben Marsh',
-        addr: 'reubenmarsh.mason@gmail.com',
+        addr: 'bigroym@freemaily.com',
         subject: 'i touched it and im sorry i had to tell someone',
-        body: "Ok, I'll just say it, I put me bare hand flat on the stone to feel the cut of them carvings. Before that day I never once dreamed the same thing twice, and now I dream the one room every single night. Something's down there and it's awake and it waits, and it counts, sir, counts and counts. I can't put the dreams down in a letter proper, the words just slide off them like water off a slate. Down is the only way they ever go, always down, the steps wore smooth on the going-down side. I started writing on the wall under me wallpaper at home, and don't ask me why cos I can't stop. A black slab, smooth like a still pond, and a man stood up on top of it what I reckon is you. Never mind a daft old man's nerves, just tell me, did you stick a dark thing under your house?\nReuben Marsh",
+        body: "Only I weren't straight with you last time, sir, I touched it. Bare hand, flat on the stone, the last day, when the lads was loading the van, I just wanted to feel how them cuts was done. Stood in the baker's Tuesday and the girl had to ask me four times what I was after, and she says I'd been stood there an hour. It were warm, sir, and a stone down a hole like that ain't never warm. Don't matter that I only done it the once and no longer than it takes to say so, look at the state of me. I been going round and round it and what I can't get past is you, cos you live on top of that stone, you eat your dinner over it and you sleep over it, and nobody could do that and not feel nothing, it ain't possible. And you never wrote back, so either you're worse off than what I am or you know something and you ain't telling. Now I'm asking you plain, sir, and I need you to answer me this time, I need you to, what is that stone?\nReuben Marsh",
         replies: [
           {
             text: "If you contact me again I'll call the police.",
@@ -806,9 +806,9 @@ export const strings = {
       },
       'reuben-3': {
         from: 'Reuben Marsh',
-        addr: 'reubenmarsh.mason@gmail.com',
+        addr: 'bigroym@freemaily.com',
         subject: 'theres others, i been mapping it',
-        body: "I been at this with pins and a big map and I'm not mad, whatever you lot think. There's others like you, sir, bad spots I call them, places the wrong feeling pours out of, and I found two more besides your house. One of them sits over in Spain, a proper powerful fella by the size of him, near as strong on me readings as you are, near enough that I felt him before I ever found him on the paper. Did you know the biggest shake there ever was happened over in Chile, donkey's years back, and they reckon the ground down there still ain't sat quiet even now. Soft ground shakes worse than hard ground, see, me old foreman learnt me that, a soft patch rings like a hit bucket while the hard stuff barely passes it on. I could go on about this for hours, and me wife, God rest her, used to let me. Anyhow. That Spanish one is the only other I'd put near as strong as you, and I thought you ought to know you ain't the only door left stood open.\nReuben Marsh",
+        body: "Proper good news, sir, I can feel it all now, or enough of all of it to be getting on with. Everything's got a lean to it, see, the trees and the kettle and folk in the street, it all leans towards the bad spots, so I shut me eyes and I put a pin in the map where it's leaning to. Right under your house is one, but you know that, and I found two more besides. There's one over in Spain and there's a fella stood on top of it, a proper powerful fella, near as strong as you, I could feel him looking down his nose at me from here. Under Chile's where they had the biggest shake there ever was, did you know that, donkey's years back, and they reckon the ground there still ain't sat quiet. Reason is it's soft ground, and soft ground shakes worse than hard, me old foreman learnt me that, he hit a bucket of wet sand with a shovel to show me, and I reckon folk is the same, and I reckon I must be soft after all. Bless her, me wife used to let me go on like this all night, she'd sit there with her knitting and say go on then, Reuben, and she weren't even listening. Anyhow. There ain't so much of me left over for the rest of it, that's the only thing, I put me boots on yesterday and I couldn't think whose they was, and I didn't mind. It's nice, sir, that's what I never expected, it's like when you been carrying the hod all day and somebody lifts it off you. Only that Spanish one ain't nice, and he's got his face turned your way, so you mind yourself. Nobody else I can tell, so I'm telling you.\nReuben Marsh",
         replies: [
           {
             text: 'Stop writing to me. Go pester your Spanish friend and leave me out of your maps.',
@@ -823,9 +823,9 @@ export const strings = {
       },
       'reuben-4': {
         from: 'Reuben Marsh',
-        addr: 'reubenmarsh.mason@gmail.com',
+        addr: 'bigroym@freemaily.com',
         subject: 'i cant carry your room anymore',
-        body: "When I shut me eyes I'm down in your bottom room, on the down side of the stone, going under with all the rest. And I seen what you do at the bottom of it, you get on your knees at a black post and you bite at it, teeth and nails, working it into a shape. Knelt over the eight of them you are, the eight with crowns on, chewing that black stone into the shape of your own self stood up over the lot of them. Eight chairs and a ninth one that's you, and the biting is how you climb up, I see it, I see it. Unforgivable, the whole of it, and you're the near dark, the big one, so I wrote off to the other fella to come and stop you. Pray forgive a broke old man, but I can't hold your room in me head one more night, God keep the three of us.\nReuben",
+        body: "Sir, I'm sat in me kitchen, only I ain't, I can see the table and I can see the stairs going down through the middle of it, and it's the stairs what's real. Posts is growing down there, eight of them with crowns on and a ninth one coming up black between them, and you're knelt at it with your teeth in it, and it's got your face. I prayed on it nine nights and something was listening right enough, but there ain't enough light left up there to fill a candle, not against this. Reckon there's no door out of it, not for me nor nobody, and I looked. Even so I been busy, I been down the library and I rung folk up in Spain what couldn't understand me, and I found out who he is, the other one, his name and his house and all of it. Right or wrong I wrote to him, I told him where you are and what you're at, so he'd come and stop it. I won't put his name down here in case you ain't met him yet. Same muck as you he is, don't think I took him for any better, I just want the two of you shut in the one room till there ain't none left of either. It's wicked, what you done, and it's wicked, what I done, cos I built it for you, every brick, and I laid that floor dead level. Nobody's going to forgive you, sir, and I ain't asking it for you. God forgive me, though, I'm only a daft old mason, and I can hear you chewing.\nReuben",
       },
     },
   },

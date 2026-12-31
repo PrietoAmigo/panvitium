@@ -20,6 +20,7 @@ import { migrateV12ToV13 } from './migrations/v12-to-v13.js';
 import { migrateV13ToV14 } from './migrations/v13-to-v14.js';
 import { migrateV14ToV15 } from './migrations/v14-to-v15.js';
 import { migrateV15ToV16 } from './migrations/v15-to-v16.js';
+import { migrateV16ToV17 } from './migrations/v16-to-v17.js';
 
 /** A single forward migration that upgrades a blob from one schema version to the next. */
 export interface SaveMigration {
@@ -52,7 +53,9 @@ export interface SaveMigration {
  * v14 → v15: Panvitium retired (ADR-039) — drop the ceremony toggles `activeToggles` /
  * `toggleDurations` and strip the retired `the_long_burn` achievement;
  * v15 → v16: the fictional calendar (ADR-044) — seed `calendar` from the completed descents, date the
- * inbox approximately, pin its delivered wording, and open the world's record `world`). */
+ * inbox approximately, pin its delivered wording, and open the world's record `world`;
+ * v16 → v17: the inbox cut down and rewritten (ADR-046) — take the retired emails out of the inbox and
+ * the arm timers, and pin the delivered wording of the rewritten ones). */
 export const SAVE_MIGRATIONS: readonly SaveMigration[] = [
   migrateV1ToV2,
   migrateV2ToV3,
@@ -69,6 +72,7 @@ export const SAVE_MIGRATIONS: readonly SaveMigration[] = [
   migrateV13ToV14,
   migrateV14ToV15,
   migrateV15ToV16,
+  migrateV16ToV17,
 ];
 
 export class SaveMigrationError extends Error {

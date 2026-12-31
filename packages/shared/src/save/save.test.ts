@@ -158,8 +158,8 @@ describe('reprobate-dynamics pools — ADR-023 additive-optional', () => {
     expect(back.lifetime.murderPool).toBeCloseTo(0.001, 10);
   });
 
-  it('schemaVersion is v16 (the fictional calendar bumped it again)', () => {
-    expect(CURRENT_SCHEMA_VERSION).toBe(16);
+  it('schemaVersion is v17 (the inbox cut down and rewritten bumped it again)', () => {
+    expect(CURRENT_SCHEMA_VERSION).toBe(17);
   });
 });
 

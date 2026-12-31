@@ -6,7 +6,7 @@ import {
   lastFairYear,
   nextBulletin,
   WORLD_MAIL_GAP_SECONDS,
-  WORLD_MAIL_LEAD_GAP_SECONDS,
+  WORLD_MAIL_NEWSLETTER_GAP_SECONDS,
 } from './bulletins.js';
 import { applyCallEffects } from './callBuffs.js';
 import { civilParts } from './calendar.js';
@@ -18,7 +18,6 @@ import { createInitialState, SINS, type GameState, type ReceivedEmail, type Sin 
 import { tick } from './tick.js';
 import { WORLD_STAGE_REACH } from './world.js';
 
-const MIN = 60;
 const fresh = (seed = 's'): GameState => createInitialState(seed, 0);
 const reaching = (s: GameState, stage: number): GameState => ({
   ...s,
@@ -48,42 +47,28 @@ describe('bulletins: pacing', () => {
     expect(bulletins(play(fresh(), 60))).toEqual([]);
   });
 
-  it('sends the lead at once, then keeps its distance', () => {
-    let s = play(fresh(), 15); // the opening newsletters are out of the way
-    s = play(reaching(s, 1), WORLD_MAIL_LEAD_GAP_SECONDS / MIN + 1);
-    expect(bulletins(s)[0]).toBe('regional-staffing');
-    expect(bulletins(play(reaching(play(fresh(), 15), 2), 1))).toEqual(['national-returns']);
-    // Never two in one update, and never closer than the gap.
-    s = reaching(play(fresh(), 15), 2);
+  it('sends one at a time and keeps its distance', () => {
+    let s = play(fresh(), 15); // the Almanac's first number is out of the way
+    expect(bulletins(play(reaching(s, 1), 1))).toEqual(['gideon-insurer']);
+    s = reaching(s, 5);
     let last = -Infinity;
     for (let i = 0; i < 90 * 6; i += 1) {
       const r = tick(s, 10);
       const sent = r.emailsDelivered.filter((id) => BULLETIN_IDS.has(id));
       expect(sent.length).toBeLessThanOrEqual(1);
       if (sent.length > 0) {
-        expect(i * 10 - last).toBeGreaterThanOrEqual(WORLD_MAIL_LEAD_GAP_SECONDS);
+        expect(i * 10 - last).toBeGreaterThanOrEqual(WORLD_MAIL_GAP_SECONDS);
         last = i * 10;
       }
       s = r.state;
     }
-    expect(WORLD_MAIL_GAP_SECONDS).toBeGreaterThan(WORLD_MAIL_LEAD_GAP_SECONDS);
+    expect(bulletins(s)).toEqual(['almanac-bridge', 'gideon-renewal', 'almanac-last']);
+    expect(WORLD_MAIL_GAP_SECONDS).toBeGreaterThan(WORLD_MAIL_NEWSLETTER_GAP_SECONDS);
   });
 
-  it('condenses a jump over several stages into one letter that looks back', () => {
-    const s = play(reaching(play(fresh(), 15), 4), 1);
-    expect(bulletins(s)).toEqual(['world-settlement']);
-    expect(mail(s, 'world-settlement')?.variant).toBe('condensed');
-    // The stages it passed are not reported late.
-    const later = play(s, 6 * 60);
-    expect(ids(later)).not.toContain('regional-staffing');
-    expect(ids(later)).not.toContain('national-returns');
-    expect(ids(later)).not.toContain('intl-registry');
-    // One that saw the earlier stages gets the plain copy.
-    let seen = play(reaching(play(fresh(), 15), 2), 20);
-    seen = play(reaching(seen, 3), 20);
-    expect(mail(seen, 'intl-registry')?.variant).toBe('ordinary');
-    seen = play(reaching(seen, 4), 20);
-    expect(mail(seen, 'world-settlement')?.variant).toBe('ordinary');
+  it('never reports late a stage that was passed over', () => {
+    const s = play(reaching(play(fresh(), 15), 4), 6 * 60);
+    expect(bulletins(s)).toEqual(['almanac-bridge', 'gideon-renewal']);
   });
 
   it('starves nothing: every eligible bulletin comes while its stage lasts', () => {
@@ -92,11 +77,10 @@ describe('bulletins: pacing', () => {
     expect(new Set(bulletins(s)).size).toBe(bulletins(s).length);
   });
 
-  it('needs no particular Sin: the world story runs with no Devotion at all', () => {
+  it('needs no particular Sin: every bulletin can come with no Devotion at all', () => {
     let s = play(fresh(), 15);
-    for (const stage of [1, 2, 3, 4, 5]) s = play(reaching(s, stage), 30);
-    for (const lead of BULLETIN_DEFS.filter((d) => d.lead)) expect(ids(s)).toContain(lead.id);
-    expect(mail(s, 'national-inquiry')?.variant).toBe('balanced');
+    for (const stage of [1, 2, 3, 4, 5]) s = play(reaching(s, stage), 40);
+    expect(new Set(bulletins(s))).toEqual(BULLETIN_IDS);
   });
 
   it('leaves the shared random stream alone, and is the same twice', () => {
@@ -125,10 +109,11 @@ describe('bulletins: pacing', () => {
 
 describe('bulletins: the letters of an absence', () => {
   it('sends at most two, dated inside it, in order, on working days', () => {
-    const before = play(reaching(play(fresh(), 15), 2), 5);
+    const before = reaching(play(fresh(), 15), 5);
     const after = descend(before);
+    // Not the parish's word on the souls claimed, which is story mail and waits for the tick.
     const added = after.lifetime.inbox.slice(before.lifetime.inbox.length);
-    expect(added).toHaveLength(2);
+    expect(added.map((e) => e.id)).toEqual(['almanac-bridge', 'almanac-last']);
     let last = before.calendar.at;
     for (const e of added) {
       expect(e.sentAt).toBeGreaterThan(last);
@@ -138,35 +123,28 @@ describe('bulletins: the letters of an absence', () => {
       last = e.sentAt;
     }
     // Nothing more until the gap has run.
-    expect(tick(after, 10).state.lifetime.inbox).toHaveLength(after.lifetime.inbox.length);
+    expect(bulletins(tick(after, 10).state)).toEqual(bulletins(after));
   });
 
   it('sends none when nothing was afoot: a descent owes nobody a letter', () => {
-    expect(descend(play(fresh(), 15)).lifetime.inbox).toHaveLength(5);
+    expect(ids(descend(play(fresh(), 15)))).toEqual(['newsletter-local']);
   });
 
-  it('never backdates what was chosen at the return', () => {
-    const before = sinAt(play(reaching(play(fresh(), 15), 2), 5), { ira: 1 });
-    let menu = enterKatabasis({ ...before, souls: bn(1e9) });
-    menu = offerDevotion(menu, 'tristitia', devotionForLevel(3));
-    const after = commitKatabasis(menu, 0).state;
-    expect(mail(after, 'national-inquiry')?.variant).toBe('ira');
-    // Nor sends into an absence what was written to someone at home.
-    const away = BULLETIN_DEFS.filter((d) => d.home).map((d) => d.id);
-    const added = ids(after).slice(before.lifetime.inbox.length);
-    for (const id of added) expect(away).not.toContain(id);
+  it('never sends into an absence what was written to someone at home', () => {
+    const before = reaching(play(fresh(), 15), 1);
+    expect(nextBulletin(before)?.id).toBe('gideon-insurer');
+    expect(ids(descend(before))).toEqual(ids(before));
   });
 });
 
 describe('bulletins: history is fixed at delivery', () => {
   it('keeps date, copy and numbers through years, stages and a change of Sin', () => {
-    let s = sinAt(reaching(play(fresh(), 15), 2), { ira: 2 });
-    s = play(s, 30);
+    let s = play(reaching(play(fresh(), 15), 2), 30);
     const kept = s.lifetime.inbox;
-    expect(mail(s, 'national-inquiry')?.variant).toBe('ira');
+    expect(mail(s, 'almanac-fair')).toMatchObject({ variant: 'crisis', vars: { fairYear: 2014 } });
     s = sinAt(reaching(s, 5), { tristitia: 4 });
     for (let i = 0; i < 6; i += 1) s = descend(play(s, 5));
-    s = deleteEmail(s, 'national-returns');
+    s = deleteEmail(s, 'almanac-fair');
     for (const [i, e] of kept.entries()) {
       const now = s.lifetime.inbox[i] as ReceivedEmail;
       expect({ ...now, deleted: undefined }).toEqual({ ...e, deleted: undefined });
@@ -175,9 +153,11 @@ describe('bulletins: history is fixed at delivery', () => {
 
   it('never sends again what was deleted unread', () => {
     let s = play(reaching(play(fresh(), 15), 2), 5);
-    s = deleteEmail(s, 'national-returns');
+    s = deleteEmail(s, 'gideon-insurer');
+    s = deleteEmail(s, 'almanac-fair');
     s = play(s, 120);
-    expect(ids(s).filter((id) => id === 'national-returns')).toHaveLength(1);
+    expect(ids(s).filter((id) => id === 'gideon-insurer')).toHaveLength(1);
+    expect(ids(s).filter((id) => id === 'almanac-fair')).toHaveLength(1);
   });
 });
 
@@ -190,26 +170,28 @@ describe('bulletins: publications and people', () => {
     expect(ids(s).slice(at + 1)).not.toContain('almanac-bridge');
     const never = { ...fresh(), world: { stageAt: {}, mailGap: 0 } };
     const early = reaching(never, 5); // newsletter-local has not come
-    expect(nextBulletin(early)?.id).toBe('civil-registry');
+    expect(nextBulletin(early)?.id).toBe('gideon-renewal');
     expect(BULLETIN_DEFS.find((d) => d.id === 'almanac-last')?.requires?.(early)).toBe(false);
   });
 
-  it("brings Gideon's nephew into the firm after years, not months", () => {
+  it('holds the glad fair back once the region has begun to feel it', () => {
     let s = play(fresh(), 15);
-    s = play(descend(s), 60 * 4);
-    expect(ids(s)).toContain('gideon-office');
-    for (let i = 0; i < 8; i += 1) s = play(descend(s), 15);
-    expect(ids(s)).not.toContain('gideon-daniel');
-    for (let i = 0; i < 2; i += 1) s = play(descend(s), 15);
-    const [then, now] = [mail(s, 'gideon-office'), mail(s, 'gideon-daniel')];
-    expect(now?.variant).toBe('ordinary');
-    expect(civilParts(now?.sentAt ?? 0).year - civilParts(then?.sentAt ?? 0).year).toBe(3);
+    for (let i = 0; i < 3; i += 1) s = descend(s); // 2016: the 2015 fair has been held
+    const glad = play(s, 60);
+    expect(mail(glad, 'almanac-fair')?.variant).toBe('ordinary');
+    // Three descents would have sent it into an absence, so go there with the paper unread.
+    const late = { ...fresh(), calendar: { at: Date.UTC(2016, 2, 1, 9), carry: 0 } };
+    const regional = play(reaching(late, 1), 60);
+    expect(mail(regional, 'newsletter-local')?.variant).toBe('strained');
+    expect(ids(regional)).not.toContain('almanac-fair');
+    expect(mail(play(reaching(regional, 2), 30), 'almanac-fair')?.variant).toBe('crisis');
   });
 
   it('closes the replies to an earlier letter of his, as any later letter does', () => {
     let s = play(descend(play(fresh(), 15)), 5);
     expect(emailReplyClosed(s, 'gideon-1')).toBe(false);
-    s = play(s, 60 * 4);
+    s = play(reaching(s, 1), 30);
+    expect(ids(s)).toContain('gideon-insurer');
     expect(emailReplyClosed(s, 'gideon-1')).toBe(true);
   });
 
@@ -233,56 +215,6 @@ describe('newsletters: the copy fits the world it lands in', () => {
       'crisis',
       'crisis',
     ]);
-  });
-
-  it('speaks of the cold only in the cold months', () => {
-    const appeal = (month: number): string | undefined => {
-      const s = { ...fresh(), calendar: { at: Date.UTC(2016, month - 1, 10, 9), carry: 0 } };
-      return mail(play(s, 11), 'newsletter-charity')?.variant;
-    };
-    expect(appeal(1)).toBe('ordinary');
-    expect(appeal(6)).toBe('ordinary-warm');
-    expect(appeal(11)).toBe('ordinary');
-  });
-
-  it('lets the two Acedia letters come in either order', () => {
-    const orders = new Set<boolean>();
-    for (let i = 0; i < 40; i += 1) {
-      const s = play(sinAt(createInitialState('s', i * 1000), { acedia: 2 }), 12);
-      orders.add(ids(s).indexOf('newsletter-health') < ids(s).indexOf('newsletter-attention'));
-    }
-    expect(orders.size).toBe(2);
-  });
-
-  it('follows the seismic bulletin only when there was one, and once the check is done', () => {
-    const s = play(reaching(fresh(), 3), 5 * 60);
-    // Its first bulletin came late and says all of it already.
-    expect(mail(s, 'newsletter-seismic')?.variant).toBe('corroborated');
-    expect(ids(s)).not.toContain('seismic-followup');
-    const early = descend(play(fresh(), 15));
-    expect(ids(play(reaching(early, 3), 5 * 60))).toContain('seismic-followup');
-  });
-
-  it('differs between an Ira build and one of Tristitia or Acedia', () => {
-    const run = (sin: Sin): GameState => {
-      let s = sinAt(play(fresh(), 15), { [sin]: 2 });
-      s = play(reaching(s, 1), 15);
-      s = descend(play(reaching(s, 2), 15));
-      return play(s, 40);
-    };
-    const [ira, tristitia, acedia] = [run('ira'), run('tristitia'), run('acedia')];
-    const story = (s: GameState): string[] => [
-      ...ids(s).filter((id) => id.startsWith('newsletter-')),
-      `${mail(s, 'national-inquiry')?.variant}/${mail(s, 'national-intervention')?.variant}`,
-    ];
-    expect(story(ira)).toContain('newsletter-crime');
-    expect(story(ira)).toContain('ira/violence');
-    expect(story(tristitia)).toContain('newsletter-tristitia');
-    expect(story(tristitia)).toContain('tristitia/stillness');
-    expect(story(acedia)).toContain('newsletter-attention');
-    expect(story(acedia)).toContain('acedia/stillness');
-    // The national story itself is common to all of them.
-    for (const s of [ira, tristitia, acedia]) expect(ids(s)).toContain('national-returns');
   });
 });
 

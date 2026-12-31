@@ -254,9 +254,9 @@ suspicions of Fausto, Reuben, and the Church's investigator (§11) escalate from
 certainty. Turn one is fresh ground.
 
 **The world answers.** What you do is felt first in the county, then the country, then abroad, then
-everywhere, and it is told almost wholly through ordinary mail: registrars, freight clerks, a parish
-pantry, the editor of a county newsletter. None of them knows the cause, none knows you, and the
-occult is never offered as an explanation. No letter states how many you have claimed.
+everywhere, and it is told almost wholly through ordinary mail: the editor of the county paper, who
+begins delighted with everything and ends on the footbridge, and the steward who minds your holdings.
+Neither knows the cause, and the occult is never offered as an explanation. No letter states how many you have claimed.
 
 **Communication runs through two devices.** A **PC** carries the email system. A **smartphone** sits
 on the desk of the **Studio** room and carries its own messages. Both are 2015-era and go on
