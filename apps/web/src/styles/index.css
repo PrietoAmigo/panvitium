@@ -2759,6 +2759,37 @@ body {
   pointer-events: none;
   background: radial-gradient(circle at 50% 45%, transparent 55%, rgba(0, 0, 0, 0.55) 100%);
 }
+/* Each transparent WebP grows once over 33 s and holds its final frame. Keep the branches
+   on the non-interactive veil so opening About or confirming New Game doesn't restart them. */
+.title-veil::before,
+.title-veil::after {
+  content: '';
+  position: absolute;
+  background-size: contain;
+  background-repeat: no-repeat;
+}
+.title-veil::before {
+  top: 0;
+  left: 0;
+  width: min(14vw, 25vh);
+  aspect-ratio: 234 / 428;
+  background-image: url('/assets/panvitium/title/branch-top.webp');
+}
+.title-veil::after {
+  right: 0;
+  bottom: 0;
+  width: min(18vw, 32vh);
+  aspect-ratio: 300 / 552;
+  background-image: url('/assets/panvitium/title/branch-bottom.webp');
+}
+@media (prefers-reduced-motion: reduce) {
+  .title-veil::before {
+    background-image: url('/assets/panvitium/title/branch-top-still.webp');
+  }
+  .title-veil::after {
+    background-image: url('/assets/panvitium/title/branch-bottom-still.webp');
+  }
+}
 .title-inner {
   position: relative;
   text-align: center;
