@@ -62,11 +62,49 @@ export const strings = {
       'Abandon this descent and begin anew? Your current lifetime and all progress will be lost.',
     newGameConfirm: 'Begin anew',
     cancel: 'Keep descending',
+    vitreae: 'Vitreae',
     settings: 'Settings',
     about: 'About',
     back: 'Back',
     aboutBody:
       'Panvitium is an idle descent into damnation. Corrupt the living into reprobates, cull them for their souls, and spend those souls climbing the hierarchy of Hell, lifetime after lifetime, world without end.\n\nThe Latin is left untranslated, as it should be. Everything else, you will learn by doing.',
+  },
+  // The Vitreae (title menu): the stained-glass plates already seen in play, as a collection. A
+  // window not yet seen shows only `sealed`, never its name. `alt` describes the open plate.
+  vitreae: {
+    title: 'Vitreae',
+    count: '{n} of {total}',
+    sealed: 'Sealed',
+    windows: {
+      glove: {
+        name: 'Manus Aurea',
+        alt: 'Stained glass: a golden glove at the end of a red sleeve, laid on a stone altar among candles.',
+      },
+      body: {
+        name: 'Corpus Relictum',
+        alt: 'Stained glass: a figure in a red hood and golden gloves, curled on a stone altar between candles.',
+      },
+      ward: {
+        name: 'Imperium',
+        alt: 'Stained glass: a priest draws his purple stole tight around the throat of a kneeling woman in a hospital ward.',
+      },
+      void: {
+        name: 'Vacuum Coronatum',
+        alt: 'Stained glass: a black void crowned in gold thorns, dark wings spreading from it over a burning plain.',
+      },
+      serpent: {
+        name: 'Serpens',
+        alt: 'Stained glass: a great serpent rears from a sea of embers, a crowned void for its head.',
+      },
+      beast: {
+        name: 'Bestia',
+        alt: 'Stained glass: a maned black beast prowls over broken rock, a crowned void for its face.',
+      },
+      guest: {
+        name: 'Hospes',
+        alt: 'Stained glass: a gaunt pale figure, screaming, reaches out an enormous hand; there is a void in its chest.',
+      },
+    },
   },
   resources: {
     souls: 'Souls',

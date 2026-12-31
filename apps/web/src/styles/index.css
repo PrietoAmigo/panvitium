@@ -2886,6 +2886,161 @@ body {
   align-items: center;
 }
 
+/* ── Vitreae: the stained-glass collection, over the title menu ──────────────
+   Lancet windows in a dark wall. Like the Settings ledger, one font size drives every measure (all in
+   em), so the design's 1280 x 720 page fills any 16:9 window. `--light` is the colour a lit window
+   throws, set inline from its plate. */
+.vitreae {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  background: linear-gradient(#0a0807, #0d0a09 70%, #060404);
+  font-size: clamp(14px, min(1.25vw, 2.222vh), 34px);
+  animation: fade-in 0.4s ease both;
+}
+.vitreae-defs {
+  position: absolute;
+  width: 0;
+  height: 0;
+}
+.vitreae-header {
+  display: flex;
+  align-items: center;
+  gap: 1.6em;
+  padding: 1.5em 5vw 0;
+}
+.vitreae-title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 2.2em;
+  font-weight: 700;
+  line-height: 1.2;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--gold-leaf);
+}
+.vitreae-count {
+  flex: 1;
+  font-size: 1.25em;
+  font-variant-numeric: tabular-nums;
+  color: var(--parchment-shadow);
+}
+.vitreae-wall {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 1.2em;
+}
+.vitreae-tier {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  justify-content: center;
+  gap: 3.6em;
+}
+.vitrea {
+  position: relative;
+  width: 14.6em;
+  text-align: center;
+}
+/* The light a lit window lets fall on the wall and the floor before it. */
+.vitrea:not(.vitrea--sealed)::before {
+  content: '';
+  position: absolute;
+  inset: -3em -5em;
+  background: radial-gradient(closest-side, var(--light), transparent);
+  opacity: 0.26;
+  pointer-events: none;
+  transition: opacity 0.3s ease;
+}
+.vitrea:not(.vitrea--sealed):has(.vitrea-open:hover, .vitrea-open:focus-visible)::before {
+  opacity: 0.42;
+}
+.vitrea-open {
+  position: relative;
+  display: block;
+  width: 100%;
+  padding: 0;
+  font: inherit;
+  color: inherit;
+  background: none;
+  border: 0;
+  cursor: pointer;
+}
+.vitrea-open:focus-visible {
+  outline: 2px solid var(--candle);
+  outline-offset: 0.5em;
+}
+.vitrea-glass {
+  display: block;
+  width: 100%;
+}
+.vitrea-lead {
+  fill: none;
+  stroke: #050403;
+  stroke-width: 9;
+}
+.vitrea-frame {
+  fill: none;
+  stroke: var(--gold-leaf);
+  stroke-width: 2;
+  transition: stroke 0.2s ease;
+}
+.vitrea-open:hover .vitrea-frame,
+.vitrea-open:focus-visible .vitrea-frame {
+  stroke: #ffd98a;
+}
+.vitrea--sealed .vitrea-frame {
+  stroke: #4a3e2c;
+}
+.vitrea-name {
+  display: block;
+  margin-top: 0.35em;
+  font-family: var(--font-display);
+  font-size: 1em;
+  line-height: 1.3;
+  font-weight: 500;
+  letter-spacing: 0.1em;
+  color: var(--parchment);
+}
+.vitrea--sealed .vitrea-name {
+  color: #968a70;
+}
+/* One plate, opened: as large as the window allows, its name and the way back beneath it. */
+.vitrea-plate {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  background: #050403;
+  animation: fade-in 0.3s ease both;
+}
+.vitrea-plate img {
+  flex: 1;
+  min-height: 0;
+  width: 100%;
+  object-fit: contain;
+  cursor: pointer;
+}
+.vitrea-plate-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.8em 5vw;
+}
+.vitrea-plate-name {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 1.4em;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  color: var(--gold-leaf);
+}
+
 /* ── Continue → lair entry transition ────────────────────────────────────────
    A black veil above the title (90) and the lair: fades IN to cover the menu, then
    (after the title is dismissed) fades OUT so the altar room rises slowly from black.

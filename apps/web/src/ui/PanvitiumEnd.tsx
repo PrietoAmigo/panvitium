@@ -62,7 +62,7 @@ export function PanvitiumEnd({
         <div className="panvitium-end-ghost" aria-hidden="true">
           <p className="title-tagline">{m.tagline}</p>
           <div className="title-entries">
-            {[m.continue, m.newGame, m.settings, m.about].map((label) => (
+            {[m.continue, m.newGame, m.vitreae, m.settings, m.about].map((label) => (
               <span key={label} className="title-entry">
                 {label}
               </span>
