@@ -38,11 +38,11 @@ function click(label: string): void {
 const m = strings.menu;
 
 describe('TitleMenu', () => {
-  it('shows the wordmark, tagline, and four entries', () => {
+  it('shows the wordmark, tagline, and five entries', () => {
     render();
     expect(container!.querySelector('.title-wordmark')?.textContent).toBe(strings.appName);
     expect(container!.textContent).toContain(m.tagline);
-    for (const label of [m.continue, m.newGame, m.settings, m.about]) {
+    for (const label of [m.continue, m.newGame, m.vitreae, m.settings, m.about]) {
       expect(container!.textContent).toContain(label);
     }
   });
@@ -58,6 +58,16 @@ describe('TitleMenu', () => {
     render();
     click(m.settings);
     expect(useGameStore.getState().settingsOpen).toBe(true);
+  });
+
+  it('Vitreae opens the collection, and its Back returns to the entries', () => {
+    render();
+    click(m.vitreae);
+    expect(container!.querySelector('.vitreae')).not.toBeNull();
+    expect(useGameStore.getState().titleOpen).toBe(true); // the sim stays frozen behind it
+    click(m.back);
+    expect(container!.querySelector('.vitreae')).toBeNull();
+    expect(container!.textContent).toContain(m.continue);
   });
 
   it('New Game asks to confirm, then wipes and dismisses', () => {

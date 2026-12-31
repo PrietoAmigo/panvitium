@@ -1,12 +1,14 @@
 import { useState, type ReactElement } from 'react';
 import { strings } from '@panvitium/shared';
 import { useGameStore } from '../store/gameStore.js';
+import { Vitreae } from './Vitreae.js';
 
 /**
  * The launch title menu — full-screen, shown once per run. The sim is frozen behind it by the
  * `titleOpen` store flag (advance() no-ops, like the Katabasis trance) until the player picks
  * Continue or starts a New Game. Carries the gold-leaf PANVITIUM wordmark (the preserved display-
- * caps treatment) and four entries: Continue, New Game (confirm-wipe), Settings, About.
+ * caps treatment) and five entries: Continue, New Game (confirm-wipe), Vitreae (the stained-glass
+ * plates already seen, on a screen of its own), Settings, About.
  */
 export function TitleMenu({ onContinue }: { onContinue?: () => void }): ReactElement | null {
   const open = useGameStore((s) => s.titleOpen);
@@ -14,7 +16,7 @@ export function TitleMenu({ onContinue }: { onContinue?: () => void }): ReactEle
   const hardReset = useGameStore((s) => s.hardReset);
   const openSettings = useGameStore((s) => s.openSettings);
 
-  const [view, setView] = useState<'main' | 'about'>('main');
+  const [view, setView] = useState<'main' | 'vitreae' | 'about'>('main');
   const [confirmNew, setConfirmNew] = useState(false);
 
   if (!open) return null;
@@ -28,6 +30,14 @@ export function TitleMenu({ onContinue }: { onContinue?: () => void }): ReactEle
     hardReset();
     dismissTitle();
   };
+
+  if (view === 'vitreae') {
+    return (
+      <div className="title-menu" role="dialog" aria-modal="true" aria-label={m.vitreae}>
+        <Vitreae onClose={() => setView('main')} />
+      </div>
+    );
+  }
 
   return (
     <div className="title-menu" role="dialog" aria-modal="true" aria-label={strings.appName}>
@@ -76,6 +86,9 @@ export function TitleMenu({ onContinue }: { onContinue?: () => void }): ReactEle
             </button>
             <button type="button" className="title-entry" onClick={() => setConfirmNew(true)}>
               {m.newGame}
+            </button>
+            <button type="button" className="title-entry" onClick={() => setView('vitreae')}>
+              {m.vitreae}
             </button>
             <button type="button" className="title-entry" onClick={openSettings}>
               {m.settings}
