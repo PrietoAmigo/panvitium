@@ -31,9 +31,9 @@ function render(state: GameState, onClose: () => void = () => undefined): HTMLDi
   return container;
 }
 
-const escape = (): void =>
+const press = (key: string): void =>
   act(() => {
-    window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }));
+    window.dispatchEvent(new KeyboardEvent('keydown', { key }));
   });
 
 describe('buildVitreae', () => {
@@ -87,11 +87,42 @@ describe('buildVitreae', () => {
 describe('Vitreae', () => {
   it('shows a fresh game only sealed windows with nothing to open', () => {
     const el = render(fresh());
-    expect(el.querySelectorAll('.vitrea--sealed')).toHaveLength(7);
+    expect(el.querySelectorAll('.vitrea-position span')).toHaveLength(7);
+    expect(el.querySelector('.vitrea-name')?.textContent).toBe(v.sealed);
     expect(el.querySelectorAll('.vitrea-open')).toHaveLength(0);
     expect(el.querySelectorAll('image')).toHaveLength(0);
     expect(el.textContent).toContain('0 of 7');
     for (const { name } of Object.values(v.windows)) expect(el.textContent).not.toContain(name);
+  });
+
+  it('centres the first seen plate and wraps in both directions, including sealed windows', () => {
+    const el = render({ ...fresh(), flagMarenDead: true });
+    const position = () =>
+      [...el.querySelectorAll('.vitrea-position span')].findIndex((dot) =>
+        dot.hasAttribute('aria-current'),
+      );
+    expect(position()).toBe(2);
+    expect(el.querySelector('.vitrea-open')?.getAttribute('aria-label')).toBe(v.windows.ward.name);
+    press('ArrowLeft');
+    expect(position()).toBe(1);
+    expect(el.querySelector('.vitrea-open')).toBeNull();
+    expect(el.querySelector('.vitrea-name')?.textContent).toBe(v.sealed);
+    press('ArrowLeft');
+    act(() => el.querySelector<HTMLButtonElement>('.vitrea-prev')!.click());
+    expect(position()).toBe(6);
+    act(() => el.querySelector<HTMLButtonElement>('.vitrea-next')!.click());
+    expect(position()).toBe(0);
+  });
+
+  it('opens only the centre and leaves the selection alone while viewing the full plate', () => {
+    const el = render({ ...fresh(), firstDescentSeen: true });
+    expect(el.querySelectorAll('.vitrea-open')).toHaveLength(1);
+    press('ArrowRight');
+    act(() => el.querySelector<HTMLButtonElement>('.vitrea-open')!.click());
+    expect(el.querySelector('.vitrea-plate img')?.getAttribute('alt')).toBe(v.windows.body.alt);
+    press('ArrowRight');
+    press('Escape');
+    expect(el.querySelector('.vitrea-name')?.textContent).toBe(v.windows.body.name);
   });
 
   it('opens a seen plate in full; Escape steps back to the windows, then out', () => {
@@ -104,11 +135,11 @@ describe('Vitreae', () => {
     expect(img.getAttribute('alt')).toBe(v.windows.glove.alt);
     expect(img.getAttribute('src')).toBe(VITREAE[0]![0]!.src);
 
-    escape();
+    press('Escape');
     expect(el.querySelector('.vitrea-plate')).toBeNull();
     expect(document.activeElement).toBe(tile);
     expect(onClose).not.toHaveBeenCalled();
-    escape();
+    press('Escape');
     expect(onClose).toHaveBeenCalledTimes(1);
   });
 });

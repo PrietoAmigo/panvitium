@@ -75,6 +75,8 @@ export const strings = {
     title: 'Vitreae',
     count: '{n} of {total}',
     sealed: 'Sealed',
+    previous: 'Previous window',
+    next: 'Next window',
     windows: {
       glove: {
         name: 'Manus Aurea',
