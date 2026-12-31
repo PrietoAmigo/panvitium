@@ -27,6 +27,9 @@ sentence-initial acrostics — ALTAR PATH, OBSIDIAN, PERTURBATION, SPIRE RISING 
 read off). The
 blockquote bodies below are reference prose; the authored spacing lives in the strings catalog.
 
+**Slips are deliberate.** Misspellings and odd turns of phrase in the letters (Gideon, the parish, Father
+Tom, Father Stahl, the Almanac's ward report) are the author's and stay as written. Do not correct them.
+
 **Voice and the two layers (per the lore bible §0, §4, §10).** The household and the world know
 nothing and never use occult vocabulary. The parish is oblique and never about the player directly.
 The bishop and the investigator know more than they say and sharpen toward the endgame. The
@@ -139,9 +142,9 @@ additive-optional pattern.
   > I have to say it: your last few calls have been inspired. The timing on the new ventures, the
   > way the book is suddenly throwing off cash like it never has, it is the cleanest run I have seen
   > from you. Either you have found yourself a second advisor you are not telling me about, or you
-  > have gotten frighteningly good at this.
+  > have gotten frightening good at this.
   >
-  > Whoever is whispering in your ear, don't you dare let them poach you off me. I would be lost.
+  > Whoever is whispering in your ear, do not you dare let them poach you off me. I would be lost.
   >
   > Best,
   > Gideon
@@ -154,9 +157,9 @@ additive-optional pattern.
 - **Date:** {sent date}
 - **Subject:** I have stopped asking questions
 - **Body:**
-  > Everything is printing money. As if the stars aligned on us. It seems quite strange because most
-  > of the managed capital should be impacted by the ongoing depression; in case it's you behind it
-  > and I could somehow support this going on, please let me know.
+  > Everything is printing money. As if the stars aligned on us. It seems quite strange becuase most
+  > of the managed capital should be impacted by the ongoing depression; in case it's you behind and
+  > I could somehow support this going on, please let me know.
   >
   > Best,
   > Gideon
@@ -225,7 +228,7 @@ lighter than the one before it.*
   >
   > And yet, there is grace to report. Maren Holt, known and loved by every one of us, has brought
   > more than a few hard passings to something like peace this season. We hold to that, and we thank
-  > her for it. She wants me to remind you of the free first aid trainings held at the parish every
+  > her for it. She wants me to remind you of the free first aid trainings held on the parish every
   > Monday afternoon.
   >
   > Mass times unchanged. The pantry needs tinned goods. God keep you.
@@ -289,7 +292,7 @@ lighter than the one before it.*
   > fed. I want you to know it's me.
   > This is not an inquiry. I have written down what you are and put it before the law and before
   > the Church, over my own signature. If the law is slow and the Church is timid, I am neither.
-  > You can save your money and lawyers, I will be deterred by none. I am going to tear your roots
+  > You can save you money and lawyers, I will not be deterred by none. I am going to tear you roots
   > apart.
   >
   > Repent.
@@ -346,7 +349,7 @@ lighter than the one before it.*
   > We do not have a new answer. We have only the single, old one: that Grace is real and the
   > Greater Good is worth the keeping and the effort.
   >
-  > A deserved mention and a word of thanks to our new friend Fausto, whose generosity, philanthropy
+  > A deserved mention and a word of thanks to our new friend Fausto, whose generosity, philantrophy
   > and steady counsel have carried us through a season we could not have weathered alone. God keep
   > you all.
 - **Answers:** none.

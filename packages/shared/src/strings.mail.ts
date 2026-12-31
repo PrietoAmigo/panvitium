@@ -127,8 +127,8 @@ export const worldMail = {
         body: letter(
           'I cannot put a good morning on this one.',
           '{ward|when}, on the palliative ward of the county hospital, a nurse was strangled by a priest who had come to sit with a dying man. He then took a scalpel from the dressing trolley and cut his own throat. A patient who cannot leave her bed saw all of it and other nurses came to her screams.',
-          'The nurse was known all over this county and you will notice her absence. She sat with a great many people so that they should not be by themselves at the end. She was one of the kindest souls, if not the single kindest, to set foot here.',
-          'I usually put something cheerful at the foot of these emails, out of habit. I had to take it out with my own hands this time around.',
+          'The nurse was known all over this county adn you will notice her absence. She sat with a great many people so that they should not be by themselves at the end. She was one of if not the single kindest soul to set foot on here.',
+          'I susually put something cheerful at the foot of these emails, out of habit. I had to take it out with my own hands this time around.',
           'Father Tom wants you to know Sacred Heart is open and will stay open for anyone who wants to sit there.',
           'Be kind to one another.\nWinifred Oakes, editor',
         ),
@@ -144,10 +144,10 @@ export const worldMail = {
         subject: 'Insurer questionnaire',
         body: letter(
           'Harcourt Mutual have covered your warehouses since before my time and have never asked me anything except how to spell your name. This time I have had four pages.',
-          'How many men on each shift. How many a year ago. How many of those who disappeared gave notice. Whether the foreman has been replaced.',
+          'How many men on each shift. How many a year ago. How many of those who dissappeared gave notice. Whether the foreman has been replaced.',
           'I rang to ask what was behind it and it seems claims had been bunching. Supposedly it was men failing to come in across three counties.',
           'I answered honestly. We have lost five from the night side and I know where two of them are.',
-          'The premium for the shift-covering clause will go up and my advice would be to pay it.',
+          'The premium for the shift-covering clause will go up and my advise would be to pay it.',
           'Best,\nGideon',
         ),
       },

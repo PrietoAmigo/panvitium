@@ -214,13 +214,13 @@ Gideon Reyes <g.reyes@reyes-stewardship.com>, Mon 4 Sep 2017, 18:40 (`gideon-ins
 
 > Harcourt Mutual have covered your warehouses since before my time and have never asked me anything except how to spell your name. This time I have had four pages.
 >
-> How many men on each shift. How many a year ago. How many of those who disappeared gave notice. Whether the foreman has been replaced.
+> How many men on each shift. How many a year ago. How many of those who dissappeared gave notice. Whether the foreman has been replaced.
 >
 > I rang to ask what was behind it and it seems claims had been bunching. Supposedly it was men failing to come in across three counties.
 >
 > I answered honestly. We have lost five from the night side and I know where two of them are.
 >
-> The premium for the shift-covering clause will go up and my advice would be to pay it.
+> The premium for the shift-covering clause will go up and my advise would be to pay it.
 >
 > Best,
 > Gideon

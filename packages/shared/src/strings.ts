@@ -634,13 +634,13 @@ export const strings = {
         from: 'Gideon Reyes',
         addr: 'g.reyes@reyes-stewardship.com',
         subject: "Whoever it is, don't let them poach you",
-        body: "I have to say it: your last few calls have been inspired. The timing on the new ventures, the way the book is suddenly throwing off cash like it never has, it is the cleanest run I have seen from you. Either you have found yourself a second advisor you are not telling me about, or you have gotten frighteningly good at this.\n\nWhoever is whispering in your ear, don't you dare let them poach you off me. I would be lost.\n\nBest,\nGideon",
+        body: 'I have to say it: your last few calls have been inspired. The timing on the new ventures, the way the book is suddenly throwing off cash like it never has, it is the cleanest run I have seen from you. Either you have found yourself a second advisor you are not telling me about, or you have gotten frightening good at this.\n\nWhoever is whispering in your ear, do not you dare let them poach you off me. I would be lost.\n\nBest,\nGideon',
       },
       'gideon-4': {
         from: 'Gideon Reyes',
         addr: 'g.reyes@reyes-stewardship.com',
         subject: 'I have stopped asking questions',
-        body: "Everything is printing money. As if the stars aligned on us. It seems quite strange because most of the managed capital should be impacted by the ongoing depression; in case it's you behind it and I could somehow support this going on, please let me know.\n\nBest,\nGideon",
+        body: "Everything is printing money. As if the stars aligned on us. It seems quite strange becuase most of the managed capital should be impacted by the ongoing depression; in case it's you behind and I could somehow support this going on, please let me know.\n\nBest,\nGideon",
         replies: [{ text: 'I forget how clever i can be', effect: 'No mechanical effect.' }],
       },
 
@@ -664,13 +664,13 @@ export const strings = {
         from: 'Sacred Heart Parish',
         addr: 'bulletin@sacredheart-parish.org',
         subject: 'Hard months',
-        body: 'Sacred Heart Parish, monthly bulletin.\n\nIt would be untrue to say these have been easy months: costs are up and the old chapel stays cold even though we try to warm it up with our love.\n\nAnd yet, there is grace to report. Maren Holt, known and loved by every one of us, has brought more than a few hard passings to something like peace this season. We hold to that, and we thank her for it. She wants me to remind you of the free first aid trainings held at the parish every Monday afternoon.\n\nMass times unchanged. The pantry needs tinned goods. God keep you.',
+        body: 'Sacred Heart Parish, monthly bulletin.\n\nIt would be untrue to say these have been easy months: costs are up and the old chapel stays cold even though we try to warm it up with our love.\n\nAnd yet, there is grace to report. Maren Holt, known and loved by every one of us, has brought more than a few hard passings to something like peace this season. We hold to that, and we thank her for it. She wants me to remind you of the free first aid trainings held on the parish every Monday afternoon.\n\nMass times unchanged. The pantry needs tinned goods. God keep you.',
       },
       'fr-tom-2': {
         from: 'Fr. Tom Brennan',
         addr: 'frtom@sacredheart-parish.org',
         subject: 'Bless you, and pay the whispers no mind',
-        body: "Bless you, truly. The gift came through and it has already done real good: the boiler in the old chapel is finally fit to replace, the pantry shelves are full for the first time in longer than I like to say, and the after school room has a roof that no longer weeps when it rains. I will make the obligatory joke about your accountant loving the write off, and then I will tell you it was a joke, because I know why you really give and it's appreciated.\n\nI will be honest with you, since we are friends: I have heard distasteful whispers that you have a hand in unsavoury trades. I do not believe a word of it. Men like you always draw the small and the envious, who would rather pull a good man into the mud than look at their own feet. Pay them no mind, as I do.\n\nYou have a friend in me.\n\nFr. Tom",
+        body: "Bless you, truly. The gift came through and it has already done real good: the boiler in the old chapel is finally fit to replace, the pantry shelves are full for the first time in longer than I like to say, and the after school room has a roof that no longer weeps when it rains. I will make the obligatory joke about your accountant loving the write off, and then I will tell you it was a joke, because I know why you really give and it's appreciated.\n\nI will be honest with you, since we are friends: I have heard untasteful whispers that you have a hand in unsavoury trades. I do not believe a word of it. Men like you always draw the small and the envious, who would rather pull a good man into the mud than look at their own feet. Pay them no mind, as I do.\n\nYou have a friend in me.\n\nFr. Tom",
         replies: [
           {
             text: 'Thank YOU, Father. I would do anything to keep this Parish standing. As you know the evil is always lurking, the lies will not stop me from bringing good to this world. TY&KR.',
@@ -692,7 +692,7 @@ export const strings = {
         from: 'Fr. Emil Stahl',
         addr: 'e.stahl@aldermoor-diocese.org',
         subject: 'This is not an inquiry',
-        body: "You're not the first one I've faced or the first one who's tried. We will make sure you're not fed. I want you to know it's me.\nThis is not an inquiry. I have written down what you are and put it before the law and before the Church, over my own signature. If the law is slow and the Church is timid, I am neither.\nYou can save your money and lawyers, I will be deterred by none. I am going to tear your roots apart.\n\nRepent.\n\nFr. Emil Stahl",
+        body: "You're not the first one I've faced or the first one who's tried. We will make sure you're not fed. I want you to know it's me.\nThis is not an inquiry. I have written down what you are and put it before the law and before the Church, over my own signature. If the law is slow and the Church is timid, I am neither.\nYou can save you money and lawyers, I will not be deterred by none. I am going to tear you roots apart.\n\nRepent.\n\nFr. Emil Stahl",
       },
       'parish-2': {
         from: 'Sacred Heart Parish',
@@ -710,7 +710,7 @@ export const strings = {
         from: 'Sacred Heart Parish',
         addr: 'bulletin@sacredheart-parish.org',
         subject: 'What are we for if not this',
-        body: 'Sacred Heart Parish, monthly bulletin.\n\nWe have lost more of our own this year, good people who slid into the bottle, the pill, the screen, the easy ruin and did not climb back out, even with our help. It forces the hard question on a parish: what are we for if not to stand between a soul and that long fall.\n\nWe do not have a new answer. We have only the single, old one: that Grace is real and the Greater Good is worth the keeping and the effort.\n\nA deserved mention and a word of thanks to our new friend Fausto, whose generosity, philanthropy and steady counsel have carried us through a season we could not have weathered alone. God keep you all.',
+        body: 'Sacred Heart Parish, monthly bulletin.\n\nWe have lost more of our own this year, good people who slid into the bottle, the pill, the screen, the easy ruin and did not climb back out, even with our help. It forces the hard question on a parish: what are we for if not to stand between a soul and that long fall.\n\nWe do not have a new answer. We have only the single, old one: that Grace is real and the Greater Good is worth the keeping and the effort.\n\nA deserved mention and a word of thanks to our new friend Fausto, whose generosity, philantrophy and steady counsel have carried us through a season we could not have weathered alone. God keep you all.',
       },
       'fr-greaves-1': {
         from: 'Fr. Anselm Greaves',
