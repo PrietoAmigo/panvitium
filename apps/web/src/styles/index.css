@@ -3023,10 +3023,29 @@ body {
   transform: rotate(45deg);
   filter: drop-shadow(0 0 0.3em black);
 }
-.vitrea-prev:hover,
-.vitrea-next:hover {
-  color: white;
-  background: linear-gradient(90deg, #f8c37722, transparent);
+.vitrea-shade {
+  fill: black;
+  opacity: 0.62;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .vitrea-shade {
+    transition: opacity 180ms ease-out;
+  }
+}
+.vitreae-wall:has(.vitrea-prev:focus-visible) .vitrea-shade-left,
+.vitreae-wall:has(.vitrea-next:focus-visible) .vitrea-shade-right {
+  opacity: 0.16;
+}
+@media (hover: hover) {
+  .vitreae-wall:has(.vitrea-prev:hover) .vitrea-shade-left,
+  .vitreae-wall:has(.vitrea-next:hover) .vitrea-shade-right {
+    opacity: 0.16;
+  }
+  .vitrea-prev:hover::before,
+  .vitrea-next:hover::before {
+    color: #fff3cc;
+    filter: drop-shadow(0 0 0.4em var(--candle));
+  }
 }
 .vitreae .settings-btn:focus-visible {
   outline: 2px solid var(--candle);

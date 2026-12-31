@@ -17,8 +17,8 @@ type SeenVitrea = Extract<VitreaView, { seen: true }>;
 const BAY = 1024;
 const PLATE = 1184;
 const ARCH = 'M324 746V490C324 294 555 150 835 84C1111 150 1343 294 1343 490V746Z';
-const SIDES =
-  'M0 154Q126 256 148 375L159 415V746H0Z M1672 150Q1539 256 1515 375L1507 415V746H1672Z';
+const LEFT = 'M0 154Q126 256 148 375L159 415V746H0Z';
+const RIGHT = 'M1672 150Q1539 256 1515 375L1507 415V746H1672Z';
 
 function Glass({ windows, index }: { windows: VitreaView[]; index: number }): ReactElement {
   return (
@@ -31,7 +31,8 @@ function Glass({ windows, index }: { windows: VitreaView[]; index: number }): Re
       <defs>
         <clipPath id="vitrea-arches">
           <path d={ARCH} />
-          <path d={SIDES} />
+          <path d={LEFT} />
+          <path d={RIGHT} />
         </clipPath>
         <pattern id="vitrea-quarry" width="50" height="80" patternUnits="userSpaceOnUse">
           <rect width="50" height="80" fill="#15110f" />
@@ -56,7 +57,8 @@ function Glass({ windows, index }: { windows: VitreaView[]; index: number }): Re
             </g>
           );
         })}
-        <path d={SIDES} fill="black" opacity="0.62" />
+        <path className="vitrea-shade vitrea-shade-left" d={LEFT} />
+        <path className="vitrea-shade vitrea-shade-right" d={RIGHT} />
       </g>
       <path className="vitrea-rim" d={ARCH} fill="none" strokeWidth="5" />
     </svg>
