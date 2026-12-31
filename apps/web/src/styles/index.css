@@ -2917,129 +2917,203 @@ body {
   align-items: center;
 }
 
-/* ── Vitreae: the stained-glass collection, over the title menu ──────────────
-   Lancet windows in a dark wall. Like the Settings ledger, one font size drives every measure (all in
-   em), so the design's 1280 x 720 page fills any 16:9 window. `--light` is the colour a lit window
-   throws, set inline from its plate. */
+/* Vitreae. Keep the stone and SVG in the same coordinate system at any viewport size. */
 .vitreae {
   position: absolute;
   inset: 0;
+  display: grid;
+  place-items: center;
   overflow: hidden;
-  display: flex;
-  flex-direction: column;
-  background: linear-gradient(#0a0807, #0d0a09 70%, #060404);
-  font-size: clamp(14px, min(1.25vw, 2.222vh), 34px);
+  background: #070504;
+  font-size: min(1.25vw, 2.222vh);
   animation: fade-in 0.4s ease both;
 }
-.vitreae-defs {
+.vitreae-wall {
+  position: relative;
+  width: min(100vw, 200vh);
+  height: min(100vh, 75vw);
+  background: url('/assets/panvitium/title/cathedral.webp') center / 100% 100% no-repeat;
+  touch-action: pan-y pinch-zoom;
+  user-select: none;
+}
+.vitreae-wall::after {
+  content: '';
   position: absolute;
-  width: 0;
-  height: 0;
+  inset: 93% 15% 0;
+  background: radial-gradient(ellipse at center, var(--light), transparent 68%);
+  mix-blend-mode: screen;
+  opacity: 0.45;
+  pointer-events: none;
+}
+.vitrea-glass {
+  position: absolute;
+  width: 100%;
+  height: 100%;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .vitrea {
+    transition: transform 420ms ease-in-out;
+  }
 }
 .vitreae-header {
-  display: flex;
-  align-items: center;
-  gap: 1.6em;
-  padding: 1.5em 5vw 0;
+  position: absolute;
+  inset: 2.6% 2.6% auto;
+  color: #f5d490;
+  text-shadow: 0 2px 6px black;
 }
 .vitreae-title {
   margin: 0;
-  font-family: var(--font-display);
-  font-size: 2.2em;
-  font-weight: 700;
-  line-height: 1.2;
+  font: 600 1.65em/1.2 var(--font-display);
   letter-spacing: 0.16em;
   text-transform: uppercase;
-  color: var(--gold-leaf);
 }
 .vitreae-count {
-  flex: 1;
-  font-size: 1.25em;
-  font-variant-numeric: tabular-nums;
-  color: var(--parchment-shadow);
-}
-.vitreae-wall {
-  flex: 1;
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  gap: 1.2em;
-}
-.vitreae-tier {
-  margin: 0;
-  padding: 0;
-  list-style: none;
-  display: flex;
-  justify-content: center;
-  gap: 3.6em;
-}
-.vitrea {
-  position: relative;
-  width: 14.6em;
-  text-align: center;
-}
-/* The light a lit window lets fall on the wall and the floor before it. */
-.vitrea:not(.vitrea--sealed)::before {
-  content: '';
-  position: absolute;
-  inset: -3em -5em;
-  background: radial-gradient(closest-side, var(--light), transparent);
-  opacity: 0.26;
-  pointer-events: none;
-  transition: opacity 0.3s ease;
-}
-.vitrea:not(.vitrea--sealed):has(.vitrea-open:hover, .vitrea-open:focus-visible)::before {
-  opacity: 0.42;
-}
-.vitrea-open {
-  position: relative;
-  display: block;
-  width: 100%;
-  padding: 0;
-  font: inherit;
-  color: inherit;
-  background: none;
-  border: 0;
-  cursor: pointer;
-}
-.vitrea-open:focus-visible {
-  outline: 2px solid var(--candle);
-  outline-offset: 0.5em;
-}
-.vitrea-glass {
-  display: block;
-  width: 100%;
-}
-.vitrea-lead {
-  fill: none;
-  stroke: #050403;
-  stroke-width: 9;
-}
-.vitrea-frame {
-  fill: none;
-  stroke: var(--gold-leaf);
-  stroke-width: 2;
-  transition: stroke 0.2s ease;
-}
-.vitrea-open:hover .vitrea-frame,
-.vitrea-open:focus-visible .vitrea-frame {
-  stroke: #ffd98a;
-}
-.vitrea--sealed .vitrea-frame {
-  stroke: #4a3e2c;
-}
-.vitrea-name {
-  display: block;
-  margin-top: 0.35em;
-  font-family: var(--font-display);
-  font-size: 1em;
-  line-height: 1.3;
-  font-weight: 500;
-  letter-spacing: 0.1em;
+  font-size: 1.15em;
   color: var(--parchment);
 }
-.vitrea--sealed .vitrea-name {
-  color: #968a70;
+.vitreae-header .settings-btn {
+  position: absolute;
+  right: 0;
+  top: 0;
+  height: 2.2em;
+  font-size: 1em;
+  color: inherit;
+  border-color: currentColor;
+  background-color: #080604bb;
+}
+.vitrea-open,
+.vitrea-prev,
+.vitrea-next {
+  position: absolute;
+  top: 10%;
+  height: 69%;
+  padding: 0;
+  border: none;
+  background: transparent;
+  cursor: pointer;
+  font: inherit;
+  color: #f4cc85;
+}
+.vitrea-open {
+  left: 19.4%;
+  width: 61%;
+  cursor: zoom-in;
+}
+.vitrea-prev,
+.vitrea-next {
+  width: 19%;
+}
+.vitrea-prev {
+  left: 0;
+}
+.vitrea-next {
+  right: 0;
+  transform: scaleX(-1);
+}
+.vitrea-prev::before,
+.vitrea-next::before {
+  content: '';
+  position: absolute;
+  left: 76%;
+  top: 54%;
+  width: 1.15em;
+  height: 1.15em;
+  border: solid currentColor;
+  border-width: 0 0 0.19em 0.19em;
+  transform: rotate(45deg);
+  filter: drop-shadow(0 0 0.3em black);
+}
+.vitrea-prev:hover,
+.vitrea-next:hover {
+  color: white;
+  background: linear-gradient(90deg, #f8c37722, transparent);
+}
+.vitreae .settings-btn:focus-visible {
+  outline: 2px solid var(--candle);
+  outline-offset: -2px;
+}
+.vitrea-prev:focus-visible,
+.vitrea-next:focus-visible,
+.vitrea-open:focus-visible {
+  outline: none;
+}
+.vitrea-prev:focus-visible::before,
+.vitrea-next:focus-visible::before {
+  color: white;
+  filter: drop-shadow(0 0 0.4em var(--candle));
+  outline: 1px solid var(--candle);
+  outline-offset: 0.45em;
+}
+.vitreae-wall:has(.vitrea-open:focus-visible) .vitrea-rim {
+  stroke: #ffe5a0;
+  filter: drop-shadow(0 0 6px var(--candle));
+}
+.vitrea-caption {
+  position: absolute;
+  inset: 82.4% 19% 7.3%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-evenly;
+  color: #f9e3b2;
+  text-shadow: 0 2px 5px black;
+}
+.vitrea-name {
+  display: flex;
+  align-items: center;
+  gap: 1.1em;
+  font: 500 1.5em/1 var(--font-display);
+  text-transform: uppercase;
+  letter-spacing: 0.15em;
+}
+.vitrea-name::before,
+.vitrea-name::after {
+  content: '';
+  width: 3em;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, var(--gold-leaf));
+}
+.vitrea-name::after {
+  transform: scaleX(-1);
+}
+.vitrea-position {
+  display: flex;
+  gap: 1.6em;
+}
+.vitrea-position span {
+  width: 0.7em;
+  height: 0.7em;
+  border: 1px solid #f6cf84;
+  transform: rotate(45deg);
+}
+.vitrea-position [aria-current] {
+  background: #ffdfa2;
+  box-shadow: 0 0 0.75em var(--candle-soft);
+}
+@media (max-aspect-ratio: 1/1) {
+  .vitreae-wall {
+    height: 68vw;
+  }
+  .vitreae-header {
+    top: -4em;
+    font-size: 2.8em;
+  }
+  .vitrea-caption {
+    inset: 104% 0 auto;
+    font-size: 2.1em;
+    gap: 1em;
+  }
+}
+@media (max-width: 700px) {
+  .vitrea-prev::before,
+  .vitrea-next::before {
+    font-size: 1.75em;
+    left: 72%;
+    border-width: 0 0 2px 2px;
+  }
+  .vitrea-plate {
+    font-size: 13px;
+  }
 }
 /* One plate, opened: as large as the window allows, its name and the way back beneath it. */
 .vitrea-plate {
