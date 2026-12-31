@@ -444,7 +444,7 @@ Lesser practitioners who do the work's lower offices (`00-lore-bible.md` §9). M
 
 ## 11. Save format and persistence
 
-> **Calendar and world (schema v16, ADR-044 / ADR-045).** The save also holds `calendar` (the fictional
+> **Calendar and world (since schema v16, ADR-044 / ADR-045).** The save also holds `calendar` (the fictional
 > date), `world` (the date each world stage was reached, the gap before the next background letter),
 > `wardAt`, and on each inbox entry its fictional `sentAt`, `variant` and `vars`. `receivedAt`,
 > `lastTickAt` and `startedAt` remain real time.

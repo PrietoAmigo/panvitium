@@ -1,32 +1,29 @@
 /**
- * World correspondence (ADR-045): the background letters through which the world is seen to answer the
- * protagonist's reach, as opposed to the story mail and the once-only newsletters of `emails.ts`.
+ * World correspondence (ADR-045, cut down by ADR-046): the background letters through which the world
+ * is seen to answer the protagonist's reach, as opposed to the story mail and newsletters of
+ * `emails.ts`. They come from the Riverside Almanac and from Gideon.
  *
  * This is a table and one rule. A bulletin is news only while the world is within its span of stages
- * (`world.ts`), so a report the world has outrun is never sent. When a letter may be sent, the choice
- * is, in order:
- *   1. the current stage's LEAD, the letter that explains where things now stand (with a brief look
- *      back when the earlier stages went by unreported);
- *   2. otherwise the bulletin whose span closes soonest, so nothing current is starved by newer news;
- *   3. on a tie, the order of this table.
- * At most one is sent per pass, and then a gap of live play must run before the next.
+ * (`world.ts`), so a report the world has outrun is never sent. When a letter may be sent, it is the
+ * one whose span closes soonest, so nothing current is starved by newer news, and on a tie the first in
+ * this table. At most one is sent per pass, and then a gap of live play must run before the next.
  * No randomness is involved, and nothing here grants or removes a resource.
  *
  * None of it waits on a Sin, a reply, a phone call or whether anything was opened. A bulletin that
  * leans on an earlier letter checks that the letter was received (deleted mail was still received).
  */
-import { CIVIL_DAY_MS, civilDaysBetween, civilParts, type CivilMs } from './calendar.js';
-import type { GameState, ReceivedEmail, Sin } from './state.js';
-import { daysSinceStage, prominentSin, worldStage, type WorldStage } from './world.js';
+import { CIVIL_DAY_MS, civilParts, type CivilMs } from './calendar.js';
+import type { GameState, ReceivedEmail } from './state.js';
+import { worldStage, type WorldStage } from './world.js';
 
 /**
  * Live play before the next background letter may follow one that was sent. Story mail neither waits
- * for it nor resets it. Longer after an ordinary bulletin than after a lead, so that the letters of one
- * stage are spread over its days (12 minutes is about five hours of the world's time).
+ * for it nor resets it. Long enough that the letters of one stage are spread over its days (12 minutes
+ * is about five hours of the world's time).
  */
 export const WORLD_MAIL_GAP_SECONDS = 12 * 60;
-/** The gap after a lead or a newsletter: the first news of a new stage is soon followed up. */
-export const WORLD_MAIL_LEAD_GAP_SECONDS = 6 * 60;
+/** The shorter gap after a newsletter (`emails.ts`), so the two never land on top of each other. */
+export const WORLD_MAIL_NEWSLETTER_GAP_SECONDS = 6 * 60;
 
 /** The most background letters that can have accumulated during one descent. */
 export const ABSENCE_MAIL_LIMIT = 2;
@@ -38,8 +35,6 @@ export interface BulletinDef {
   readonly person?: 'gideon';
   /** First and last stage at which this is still news, inclusive. */
   readonly stages: readonly [WorldStage, WorldStage];
-  /** The letter that explains its stage: sent before anything else once the stage is reached. */
-  readonly lead?: true;
   /** Further conditions, evaluated on the letter's own date. */
   readonly requires?: (state: GameState) => boolean;
   /** The copy to send, frozen into the inbox entry. */
@@ -54,15 +49,8 @@ export interface BulletinDef {
   readonly closes?: true;
 }
 
-const entryOf = (state: GameState, id: string): ReceivedEmail | undefined =>
-  state.lifetime.inbox.find((e) => e.id === id);
-const received = (state: GameState, id: string): boolean => entryOf(state, id) !== undefined;
-
-/** Fictional days since the letter was sent, or -1 if it never arrived. */
-function daysSinceMail(state: GameState, id: string): number {
-  const e = entryOf(state, id);
-  return e === undefined ? -1 : civilDaysBetween(e.sentAt, state.calendar.at);
-}
+const received = (state: GameState, id: string): boolean =>
+  state.lifetime.inbox.some((e) => e.id === id);
 
 /** Pick a copy by the current stage: the last step whose stage has been reached. */
 export function byStage(
@@ -82,24 +70,6 @@ export function lastFairYear(at: CivilMs): number {
   return month >= 10 ? year : year - 1;
 }
 
-/** Which remedy the state reaches for, and so which one fails (`national-intervention`). */
-const REMEDY_BY_SIN: Readonly<Record<Sin, string>> = {
-  gula: 'appetite',
-  luxuria: 'appetite',
-  avaritia: 'appetite',
-  tristitia: 'stillness',
-  acedia: 'stillness',
-  ira: 'violence',
-  superbia: 'violence',
-  vanagloria: 'balanced',
-};
-
-/** A copy with its look back at the earlier stages when `id`, which reported them, never came. */
-const orCondensed =
-  (...ids: readonly string[]) =>
-  (state: GameState): string =>
-    ids.some((id) => received(state, id)) ? 'ordinary' : 'condensed';
-
 const always =
   (key: string) =>
   (_state: GameState): string =>
@@ -107,82 +77,23 @@ const always =
 
 /** The catalog. Its order is the tie rule: keep a story's instalments in the order they happen. */
 export const BULLETIN_DEFS: readonly BulletinDef[] = [
-  // ── Home: the household and the Almanac ──
-  {
-    id: 'gideon-office',
-    person: 'gideon',
-    stages: [0, 2],
-    home: true,
-    // Not on the heels of his first.
-    requires: (s) => daysSinceMail(s, 'gideon-1') >= 3,
-    variant: always('ordinary'),
-  },
-  {
-    id: 'gideon-daniel',
-    person: 'gideon',
-    stages: [0, 5],
-    home: true,
-    // Years, by the calendar alone: he was sixteen in the first letter.
-    requires: (s) => daysSinceMail(s, 'gideon-office') >= 3 * 365,
-    variant: byStage([0, 'ordinary'], [2, 'crisis']),
-  },
   {
     id: 'almanac-fair',
     stages: [0, 3],
     publisher: 'almanac',
+    // The glad copy belongs to a county untouched. Once the region feels it the paper's cheer has
+    // begun to crack, so an unsent fair waits there for the one that is not held.
     requires: (s) =>
       received(s, 'newsletter-local') &&
-      (worldStage(s) >= 2 || lastFairYear(s.calendar.at) >= 2015),
+      (worldStage(s) >= 2 || (worldStage(s) === 0 && lastFairYear(s.calendar.at) >= 2015)),
     variant: byStage([0, 'ordinary'], [2, 'crisis']),
     vars: (s) => ({ fairYear: lastFairYear(s.calendar.at) }),
   },
-
-  // ── The region ──
-  { id: 'regional-staffing', stages: [1, 1], lead: true, variant: always('ordinary') },
   {
     id: 'gideon-insurer',
     person: 'gideon',
     stages: [1, 2],
     home: true,
-    variant: always('ordinary'),
-  },
-
-  // ── The country ──
-  { id: 'national-returns', stages: [2, 2], lead: true, variant: always('ordinary') },
-  {
-    id: 'national-inquiry',
-    stages: [2, 3],
-    variant: (s) => prominentSin(s) ?? 'balanced',
-  },
-  {
-    // A remedy has to be tried for a while before it can be seen to fail.
-    id: 'national-intervention',
-    stages: [2, 4],
-    requires: (s) => daysSinceStage(s, 2) >= 21,
-    variant: (s) => {
-      const sin = prominentSin(s);
-      return sin === null ? 'balanced' : REMEDY_BY_SIN[sin];
-    },
-  },
-  { id: 'parish-pantry', stages: [2, 4], variant: byStage([2, 'ordinary'], [3, 'crisis']) },
-
-  // ── Abroad ──
-  { id: 'intl-registry', stages: [3, 3], lead: true, variant: orCondensed('national-returns') },
-  { id: 'intl-shipping', stages: [3, 4], variant: always('ordinary') },
-  { id: 'intl-hospital', stages: [3, 4], variant: always('ordinary') },
-  {
-    id: 'national-correction',
-    stages: [3, 4],
-    requires: (s) => daysSinceStage(s, 2) >= 14,
-    variant: always('ordinary'),
-  },
-  {
-    id: 'seismic-followup',
-    stages: [3, 5],
-    // Only to someone who had the first bulletin, and long enough after for the check to be done.
-    requires: (s) =>
-      daysSinceMail(s, 'newsletter-seismic') >= 14 &&
-      entryOf(s, 'newsletter-seismic')?.variant !== 'corroborated',
     variant: always('ordinary'),
   },
   {
@@ -199,24 +110,6 @@ export const BULLETIN_DEFS: readonly BulletinDef[] = [
     home: true,
     variant: always('ordinary'),
   },
-
-  // ── Everywhere ──
-  {
-    id: 'world-settlement',
-    stages: [4, 4],
-    lead: true,
-    variant: orCondensed('intl-registry', 'intl-shipping', 'intl-hospital'),
-  },
-  { id: 'world-rationing', stages: [4, 5], variant: always('ordinary') },
-
-  // ── After ──
-  {
-    id: 'civil-registry',
-    stages: [5, 5],
-    lead: true,
-    variant: orCondensed('world-settlement'),
-  },
-  { id: 'civil-post', stages: [5, 5], variant: always('ordinary') },
   {
     id: 'almanac-last',
     stages: [5, 5],
@@ -244,7 +137,6 @@ export function nextBulletin(state: GameState, away = false): BulletinDef | null
     if (received(state, def.id)) continue;
     if (def.publisher !== undefined && publisherClosed(state, def.publisher)) continue;
     if (def.requires !== undefined && !def.requires(state)) continue;
-    if (def.lead === true) return def;
     if (best === null || def.stages[1] < best.stages[1]) best = def;
   }
   return best;
@@ -262,9 +154,6 @@ function bulletinEntry(state: GameState, def: BulletinDef, now: number): Receive
   };
 }
 
-const gapAfter = (def: BulletinDef): number =>
-  def.lead === true ? WORLD_MAIL_LEAD_GAP_SECONDS : WORLD_MAIL_GAP_SECONDS;
-
 const withMail = (state: GameState, entry: ReceivedEmail, mailGap: number): GameState => ({
   ...state,
   world: { ...state.world, mailGap },
@@ -280,7 +169,7 @@ export function deliverBulletin(
   const def = nextBulletin(state);
   if (def === null) return { state, delivered: null };
   return {
-    state: withMail(state, bulletinEntry(state, def, now), gapAfter(def)),
+    state: withMail(state, bulletinEntry(state, def, now), WORLD_MAIL_GAP_SECONDS),
     delivered: def.id,
   };
 }
@@ -320,7 +209,7 @@ export function deliverAbsenceMail(
     };
     const def = nextBulletin(then, true);
     if (def !== null) {
-      next = withMail(next, bulletinEntry(then, def, now), gapAfter(def));
+      next = withMail(next, bulletinEntry(then, def, now), WORLD_MAIL_GAP_SECONDS);
     }
   }
   return next;

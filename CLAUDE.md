@@ -85,7 +85,7 @@ Gaap's `maleficiaBoost` (via `boostMaleficiumFactor`); every invocation cost goe
 `break_infinity.js` is the only runtime dependency (ADR-005); use the `bignum.ts` wrappers (`bn`,
 `add`, `mul`, …) — souls/gold are `BigNum`, not `number`.
 
-**The fictional calendar and the world (ADR-044 / ADR-045, `docs/07-world-and-calendar.md`).**
+**The fictional calendar and the world (ADR-044 / ADR-045 / ADR-046, `docs/07-world-and-calendar.md`).**
 `calendar.ts` owns the game's date (a day per hour of play, four months per committed descent);
 `world.ts` the stage the world is at; `bulletins.ts` the background letters. An inbox entry freezes its
 `sentAt`, `variant` and `vars` at delivery: never show `receivedAt` or any host date in the game, read
@@ -103,12 +103,12 @@ comments record each reconciliation.
 Zod schemas for the API contracts (`contracts/`), the serialized save state (`save/state-schema.ts`),
 and the save **envelope** (`save/schema.ts`: `schemaVersion`, monotonic `saveVersion`, `lastTickAt`,
 `deviceId`). Also holds `strings.ts` (all user-facing English; Latin is left untranslated, ADR-020), with the world's
-letters in `strings.mail.ts` (same rules) and pre-v16 wording in `strings.mail.archive.ts`.
+letters in `strings.mail.ts` (same rules) and superseded wording in `strings.mail.archive.ts`.
 
 **Save migrations (ADR-023, `save/migrations/`).** When the persisted shape changes, bump
 `CURRENT_SCHEMA_VERSION` and add a `vN-to-vN+1.ts` migration — never break old saves. Additive,
 optional fields (`additive-optional`) do not require a bump; structural changes do. Current version
-is **16** (`v1-to-v2`: subtype removal; `v2-to-v3`: Mercatus rework; `v3-to-v4`: Decimatio rite id
+is **17** (`v1-to-v2`: subtype removal; `v2-to-v3`: Mercatus rework; `v3-to-v4`: Decimatio rite id
 `caedis` → `caedes` rewritten in persisted action references; `v4-to-v5`: Mercatus → the
 Faeneratio loop — divest-value gold credit, `mercatusDepths` drop; `v5-to-v6`: invocation roster
 rework — clear active invocations, `pendingMorpheus` → `pendingAstiwihad`, drop `morpheusLockedOut`,
@@ -126,7 +126,9 @@ refund; `v13-to-v14`: the first-descent cinematic, seed the permanent `firstDesc
 save that had already descended; `v14-to-v15`: Panvitium retired (ADR-039), drop the ceremony
 toggles `activeToggles` / `toggleDurations` and strip the `the_long_burn` achievement; `v15-to-v16`:
 the fictional calendar (ADR-044), seed `calendar` from the descents, date old mail approximately and
-pin it to its old words, `variant: 'v15'`).
+pin it to its old words, `variant: 'v15'`; `v16-to-v17`: the inbox cut down (ADR-046), strip the retired
+emails and their arm timers, pin the rewritten ones already delivered to their old words, `variant:
+'v16'` / `'v16-<copy>'`).
 
 ### `apps/web` — the React SPA (the game)
 

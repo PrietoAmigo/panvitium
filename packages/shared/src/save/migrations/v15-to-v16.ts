@@ -26,7 +26,7 @@
 import {
   CALENDAR_EPOCH,
   calendarForDescents,
-  WORLD_MAIL_LEAD_GAP_SECONDS,
+  WORLD_MAIL_NEWSLETTER_GAP_SECONDS,
   type CivilMs,
 } from '@panvitium/sim';
 import type { SaveMigration } from '../migrate.js';
@@ -112,7 +112,7 @@ export const migrateV15ToV16: SaveMigration = {
       ...state,
       ...(nextLifetime !== undefined ? { lifetime: nextLifetime } : {}),
       calendar: { at: today, carry: 0 },
-      world: { mailGap: WORLD_MAIL_LEAD_GAP_SECONDS },
+      world: { mailGap: WORLD_MAIL_NEWSLETTER_GAP_SECONDS },
       ...(wardReportPending ? { wardAt: today } : {}),
     };
     return next;

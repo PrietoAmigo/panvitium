@@ -21,7 +21,7 @@ import {
   civilWhen,
 } from './civil-date.js';
 import { mailCatalog, renderMail } from './mail.js';
-import { ARCHIVED_VARIANT, mailArchive } from './strings.mail.archive.js';
+import { mailArchive } from './strings.mail.archive.js';
 import { worldMail, type WorldMail } from './strings.mail.js';
 
 const DAY = 86_400_000;
@@ -75,23 +75,6 @@ for (const s of worlds()) {
   }
 }
 
-/** The twelve newsletters that were rewritten, and the ward report. */
-const ORIGINALS = [
-  'newsletter-local',
-  'newsletter-broker',
-  'newsletter-charity',
-  'newsletter-wealth',
-  'newsletter-seismic',
-  'newsletter-markets',
-  'newsletter-class-action',
-  'newsletter-health',
-  'newsletter-attention',
-  'newsletter-outrage',
-  'newsletter-crime',
-  'newsletter-discipline',
-  'newsletter-ward',
-] as const;
-
 describe('the mail catalog', () => {
   it('has an entry for every id the sim sends, and sends every entry it has', () => {
     expect(Object.keys(mailCatalog).sort()).toEqual([...DEF_IDS].sort());
@@ -123,14 +106,12 @@ describe('the mail catalog', () => {
     }
   });
 
-  it('gives every one of the originals at least two texts with subjects of their own', () => {
-    for (const id of ORIGINALS) {
-      const copies = Object.values((worldMail as Record<string, WorldMail>)[id]?.copies ?? {});
-      expect(copies.length, id).toBeGreaterThanOrEqual(2);
-      expect(new Set(copies.map((c) => c.subject)).size, id).toBe(copies.length);
-      // None of them is the text it replaced.
-      for (const c of copies) expect(c.body, id).not.toBe(mailArchive[id]?.body);
-    }
+  it('sends nothing the archive holds', () => {
+    const superseded = Object.values(mailArchive).flatMap((ids) =>
+      Object.values(ids ?? {}).map((c) => c?.body),
+    );
+    expect(superseded.length).toBeGreaterThan(0);
+    for (const e of chosen.values()) expect(superseded, e.id).not.toContain(renderMail(e).body);
   });
 
   it('keeps to the house rules in every world letter, archived ones aside', () => {
@@ -143,9 +124,7 @@ describe('the mail catalog', () => {
         const where = `${id}/${key}`;
         expect(text, where).not.toMatch(/[\u2013\u2014]/);
         expect(text, where).not.toMatch(hidden);
-        // A level crossing, a shop counter and a stage of life are plain English.
-        const plain = /level crossing|at the counter|stage of their affairs/g;
-        expect(text.replace(plain, ''), where).not.toMatch(machinery);
+        expect(text, where).not.toMatch(machinery);
         expect(c.subject.length, where).toBeLessThanOrEqual(48);
       }
     }
@@ -160,17 +139,28 @@ describe('the mail catalog', () => {
     }
   });
 
-  it("fixes the year of Clare Ashby's exorcism, and keeps Reuben's acrostics", () => {
+  it("fixes the year of Clare Ashby's exorcism", () => {
     expect(renderMail(got('fr-greaves-1')).body).toContain('In the autumn of 1995');
     expect(renderMail(got('fr-greaves-1')).body).toContain('Clare was seventeen');
-    const initials = (id: string): string =>
-      renderMail(got(id))
-        .body.split('\n')[0]!
+  });
+
+  it("spells Reuben's acrostics, in one unbroken block each", () => {
+    const spelt = ['reuben-1', 'reuben-2', 'reuben-3', 'reuben-4'].map((id) => {
+      const [block, signature, ...rest] = renderMail(got(id)).body.split('\n');
+      expect(signature, id).toMatch(/^Reuben/);
+      expect(rest, id).toEqual([]);
+      return (block as string)
         .split(/(?<=[.?!])\s+/)
         .map((s) => s[0])
         .join('');
-    expect(initials('reuben-1')).toBe('KATABASIS');
-    expect(initials('reuben-2')).toBe('OBSIDIAN');
+    });
+    expect(spelt).toEqual(['ALTARPATH', 'OBSIDIAN', 'PERTURBATION', 'SPIRERISING']);
+  });
+
+  it('never has Reuben name the altar or the other one', () => {
+    for (const id of ['reuben-1', 'reuben-2', 'reuben-3', 'reuben-4']) {
+      expect(renderMail(got(id)).body, id).not.toMatch(/altar|fausto|cescru/i);
+    }
   });
 });
 
@@ -183,11 +173,13 @@ describe('rendering an entry', () => {
     expect(renderMail(fair).subject).toBe('The 2016 fair, and a modest squash');
   });
 
-  it('keeps the words of mail delivered before the rewrite', () => {
-    for (const id of Object.keys(mailArchive)) {
-      const m = renderMail(got(id, CALENDAR_EPOCH, ARCHIVED_VARIANT));
-      expect(m.body).toBe(mailArchive[id]?.body);
-      expect(m.from).toBe(mailCatalog[id]?.from);
+  it('keeps the words of mail delivered before a rewrite', () => {
+    for (const [variant, ids] of Object.entries(mailArchive)) {
+      for (const [id, copy] of Object.entries(ids ?? {})) {
+        const m = renderMail(got(id, CALENDAR_EPOCH, variant));
+        expect(m.body, `${variant}/${id}`).toBe(copy?.body);
+        expect(m.from).toBe(mailCatalog[id]?.from);
+      }
     }
     expect(renderMail(got('newsletter-local', 0, 'v15')).subject).toBe(
       'Fair results, a record squash, and a note on the footbridge',

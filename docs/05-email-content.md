@@ -13,7 +13,7 @@ the timers and is never shown. See `07-world-and-calendar.md`.
 **Copy rule** (ADR-044, ADR-045). A message may exist in several copies. The copy, and any number it
 quotes, is chosen when it is delivered and stored with the inbox entry, so an old letter never
 changes. The active text is the strings catalog: `packages/shared/src/strings.ts` for the people of
-the story, `strings.mail.ts` for the newsletters and world correspondence. What was delivered before the
+the story, `strings.mail.ts` for the Almanac and Gideon's world letters. What was delivered before a
 rewrite keeps its old words from `strings.mail.archive.ts`.
 
 **Spacing rule (per sender).** Body whitespace characterises the writer, so the inbox reads like real
@@ -23,7 +23,8 @@ care about how a letter looks — the steward Gideon, the parish and the clergy,
 publications, and above all the fastidious aristocrat Fausto — are written with a greeting, paragraph
 breaks at natural beats, and a blank line before the sign-off. Reuben Marsh, a barely-literate mason
 who cares for none of it, is left as a single unbroken run-on block per letter (which also keeps his
-sentence-initial acrostics — KATABASIS, OBSIDIAN, WAKE UP — contiguous and easy to read off). The
+sentence-initial acrostics — ALTAR PATH, OBSIDIAN, PERTURBATION, SPIRE RISING — contiguous and easy to
+read off). The
 blockquote bodies below are reference prose; the authored spacing lives in the strings catalog.
 
 **Voice and the two layers (per the lore bible §0, §4, §10).** The household and the world know
@@ -148,67 +149,30 @@ additive-optional pattern.
 
 ---
 
-## The world: newsletters
+## The world: the Almanac and Gideon
 
-Fifteen once-only newsletters: the original twelve, rewritten, and one each for the three Sins that had
-none. Each fires at a deterministic moment 1 to 10 minutes after it first becomes eligible, at most once
-per game, and none has a mechanical effect or a reply. Its copy is chosen by the world's stage at that
-moment (L local, R regional, N national, I international, W worldwide, C civilizational; thresholds
-in `07-world-and-calendar.md`), so a first issue that arrives late is a late issue. Full text:
-`packages/shared/src/strings.mail.ts`. A dated sample of both a slow and a fast game:
-`review/mail-sample.md`.
+The world answers the player through two senders only (ADR-046): the county's own paper, and Gideon when
+the state of things reaches the holdings. None of these letters has a mechanical effect or a reply, and
+none needs a Sin, a reply, a call or opened mail. The copy is chosen by the world's stage at delivery (L
+local, R regional, N national, I international, W worldwide, C civilizational; thresholds and the rule
+of choice in `07-world-and-calendar.md`). Full text: `packages/shared/src/strings.mail.ts`. A dated
+sample of both a slow and a fast game: `review/mail-sample.md`.
 
-| Id | Sender | Eligible | Copies (first stage) |
-|---|---|---|---|
-| `newsletter-local` | The Riverside Almanac | always | ordinary, strained (R), crisis (I) |
-| `newsletter-broker` | Aldous Pike, Acquisitions | always | ordinary, crisis (N) |
-| `newsletter-charity` | Brightwater Children's Fund | always | ordinary (Oct to Mar), ordinary-warm (Apr to Sep), crisis (N) |
-| `newsletter-wealth` | Meridian Private | always | ordinary, strained (N), crisis (W) |
-| `newsletter-seismic` | Regional Micro Seismic Watch | always | ordinary, corroborated (I) |
-| `newsletter-markets` | Cinder & Vale Research | Depraedatio Relationship Tier II | ordinary, strained (N), crisis (W) |
-| `newsletter-class-action` | Hollis, Renner & Pratt LLP | Gula I | ordinary, strained (N), crisis (W) |
-| `newsletter-health` | County Health Dispatch | Acedia I | ordinary, strained (R), crisis (I) |
-| `newsletter-attention` | Loop Weekly | Acedia II | ordinary, crisis (N) |
-| `newsletter-outrage` | PARSE Daily | Vanagloria I | ordinary, crisis (N) |
-| `newsletter-crime` | The Aldermoor Courier | Ira I | ordinary, strained (R), crisis (I) |
-| `newsletter-discipline` | ASCEND | Superbia I | ordinary, crisis (N) |
-| `newsletter-luxuria` | Linden House Family Counselling | Luxuria I | ordinary, crisis (N) |
-| `newsletter-avaritia` | Tallow Street Advice Centre | Avaritia I | ordinary, crisis (N) |
-| `newsletter-tristitia` | Canal Side Allotment Society | Tristitia I | ordinary, crisis (N) |
-
-*Author note on the seismic watch: it brushes the truth (two epicentres for the two descenders) and
-never confirms it. "Tremor", "epicentre" and "Richter" are ordinary seismology terms; no banned soul
-vocabulary is used.*
-
-## The world: correspondence
-
-Twenty-one bulletins that carry the world's reaction, from the county to everywhere and back (ADR-045).
-They need no Sin, reply, call or opened mail. One is sent at a time and only while it is still news
-(its span of stages); the rule of choice and the gaps are in `07-world-and-calendar.md`.
-
-| Id | Sender | Span | Also needs | Copies |
+| Id | Sender | Span | Also needs | Copies (first stage) |
 |---|---|---|---|---|
-| `gideon-office` | Gideon Reyes | L to N | 3 days after Gideon #1; at home | ordinary |
-| `gideon-daniel` | Gideon Reyes | L to C | 3 years after `gideon-office`; at home | ordinary, crisis (N) |
-| `almanac-fair` | The Riverside Almanac | L to I | `newsletter-local`; a fair since 2015, or N | ordinary, crisis (N) |
-| `regional-staffing` | Three Counties Health Partnership | R, **lead** | | ordinary |
+| `newsletter-local` | The Riverside Almanac | any | 1 to 10 minutes into the game | ordinary, strained (R), crisis (I) |
+| `almanac-fair` | The Riverside Almanac | L, N to I | `newsletter-local`; at L, a fair since 2015 | ordinary, crisis (N) |
 | `gideon-insurer` | Gideon Reyes | R to N | at home | ordinary |
-| `national-returns` | Office of National Returns | N, **lead** | | ordinary |
-| `national-inquiry` | Joint Inquiry | N to I | | one per prominent Sin, balanced |
-| `national-intervention` | National Contingencies Office | N to W | 21 days of N | appetite, stillness, violence, balanced |
-| `parish-pantry` | Sacred Heart Pantry | N to W | | ordinary, crisis (I) |
-| `intl-registry` | Kitahama Laboratory, Osaka | I, **lead** | | ordinary, condensed |
-| `intl-shipping` | Cape Freight Conference, Durban | I to W | | ordinary |
-| `intl-hospital` | Dr. Lucía Arriagada, Valparaíso | I to W | | ordinary |
-| `national-correction` | Office of National Returns | I to W | 14 days since N | ordinary |
-| `seismic-followup` | Regional Micro Seismic Watch | I to C | 14 days after an ordinary `newsletter-seismic` | ordinary |
 | `almanac-bridge` | The Riverside Almanac | I to C | `newsletter-local` | ordinary |
 | `gideon-renewal` | Gideon Reyes | I to C | at home | ordinary |
-| `world-settlement` | The Clearing Union, Rotterdam | W, **lead** | | ordinary, condensed |
-| `world-rationing` | Office of Supply | W to C | | ordinary |
-| `civil-registry` | Office of National Returns | C, **lead** | | ordinary, condensed |
-| `civil-post` | National Post and Telephones | C | | ordinary |
 | `almanac-last` | The Riverside Almanac | C | `newsletter-local` | ordinary; closes the Almanac |
+
+*Author note on the Almanac: Winifred Oakes goes from delight to despair, and the paper is where it shows.
+The first number can hardly contain its joy; the strained one insists on cheer; from the crisis issue on
+the editor lingers at the middle of the footbridge; in the last number they want to go in, and say so. The
+heron, the eleven new planks, the squash and the Pelhams come back each time, altered. The despair is
+stated plainly and never made a remedy or a method. The glad fair is never sent once the region has
+begun to feel it, so no later number is lighter than an earlier one.*
 
 ---
 
@@ -288,12 +252,21 @@ They need no Sin, reply, call or opened mail. One is sent at a time and only whi
 - **Date:** {sent date}
 - **Subject:** This is not an inquiry
 - **Body:**
-  > You do not know me. I have known you for some time. I will not insult either of us by pretending
-  > this is an inquiry. I know the nature of the things you keep, and the rites you keep them for. I
-  > know the trades your wealth truly springs from, and I know that wherever your interests reach,
-  > people die in numbers a place this size should not produce. I have set it all down, carefully,
-  > and I have placed it before those who answer to the law and those who answer to God. You will
-  > hear from both. I would say repent, but I no longer think you capable of it.
+  > You do not know me. I know you.
+  >
+  > I know what you keep under that roof and what you keep it for. I know the rites. I know which of
+  > your trades are a curtain, and I know what stands behind it. Wherever your interests reach,
+  > people die, and I have the names: all of them, in order, with the dates.
+  >
+  > This is not an inquiry. An inquiry asks. I have written down what you are and put it before the
+  > law and before the Church, over my own signature. If the law is slow and the Church is timid, I
+  > am neither.
+  >
+  > Do not send money. Do not send lawyers. Put your house in order, because I am going to take it
+  > apart.
+  >
+  > I would say repent, but I no longer think you capable of it.
+  >
   > Fr. Emil Stahl
 - **Answers:** none.
 - **Trigger:** (all sins level 3 and `flagFatherMad = 0`) **or** (all sins level 2 and `flagFatherMad
@@ -318,12 +291,20 @@ They need no Sin, reply, call or opened mail. One is sent at a time and only whi
 - **Date:** {sent date}
 - **Subject:** I have stood in the street and watched it
 - **Body:**
-  > God forgive me, I did not want to believe it of any living soul, and now I have stood in the
-  > street and watched it and I cannot unsee it. This is you. The madness loose in this city tonight,
-  > the appetite in every gutter, all of it pours from one source, and I know its name and its
-  > address. I am done building a quiet case. I am gathering everyone who will listen, with
-  > everything I have, and we are coming for the thing you have made of yourself. I will not stop.
-  > And though it will do no good, I pray for your soul, because someone must.
+  > I have stood in the street and watched it. Men at each other's throats, men on their knees in
+  > the gutter with their mouths full, and not one of them could tell me why. I can. It runs from
+  > one source, and I have walked it back, street by street, to your door.
+  >
+  > I am finished with paper. The case is closed and I have judged it. I have gathered people, and
+  > there are more of them every night: people who buried what you left them to bury. They have your
+  > name. They have your address. I gave them both.
+  >
+  > Bolt the doors. Bring up whatever it is you keep down there and stand it in front of you. I once
+  > spent nine nights in a room with a thing that thought I would be the first to leave. We are
+  > coming, and I will be at the front.
+  >
+  > I have said the prayers for the dead, every one of them, by name. I did not say one for you.
+  >
   > Stahl
 - **Answers:**
   - (1) "this is just the beginning". No mechanical effect.
@@ -381,7 +362,8 @@ They need no Sin, reply, call or opened mail. One is sent at a time and only whi
 - **Date:** {sent date}
 - **Copies** (`newsletter-ward` in `strings.mail.ts`): *ordinary*; *delayed*, when more than three
   fictional days have passed since the night (a descent straight after the call); *notice*, a single
-  sheet, when the Almanac has already sent its last number. Each has its own subject.
+  sheet, when the Almanac has already sent its last number (the nurse had been the one who talked the
+  editor off the bridge). Each has its own subject.
 - **Body:** the editor reports the date of the night itself (`{ward|when}`, frozen from `wardAt`), the
   strangled nurse, the priest who had come to sit with a dying man, the scalpel, the one witness, and
   what the parish did afterwards. Neither is named and no cause is offered.
@@ -389,8 +371,8 @@ They need no Sin, reply, call or opened mail. One is sent at a time and only whi
 - **Trigger:** 2 minutes after `flagMarenDead = 1` (Father Stahl's call answered with [IMPERIUM]).
 - **Effect:** its arrival earns the achievement "The Last Rite". No soul is minted for either
   death.
-- *Author note: the same cosy local newsletter as `newsletter-local`, the squash and the lost
-  terrier, now carrying this. The nurse is Maren Holt, the priest Father Stahl; the paper names
+- *Author note: the same local paper as `newsletter-local`, the squash and the lost terrier, now
+  carrying this. The nurse is Maren Holt, the priest Father Stahl; the paper names
   neither. Both earlier parish bulletins thank Maren, and both always arrive before Stahl can call
   (his call needs them), so nothing contradicts her death.*
 
@@ -443,14 +425,25 @@ They need no Sin, reply, call or opened mail. One is sent at a time and only whi
 - **Date:** {sent date}
 - **Subject:** You will tell me how you do it
 - **Body:**
-  > Since you will not take what I held out to you, you will hand me something in its place instead. I
-  > have watched you closely: the vanishings, the fortune sunk into the ground and risen again, and
-  > your cycles turning over in a fraction of the time any inheritance on earth permits. No bloodline
-  > moves that quickly. You hold an instrument and I
-  > have decided that I will know what it is. So you will tell me by what means you descend, and you
-  > will not make me ask a third time. Only your cleverness has purchased this much patience. But a
-  > king does not suffer a servant to keep a locked room in his own house. Every silence now adds to
-  > what you owe me. You will give me the means of your descent.
+  > Since you will not take what I held out to you, you will hand me something in its place instead.
+  >
+  > My house has used that road for nine generations, and there are those below who still answer
+  > when I ask. I have asked about you. When a man of my blood goes down he is gone for years, and
+  > he has prepared for years before it. Yet they show me your tread on the stair, and your tread
+  > again beneath it, and again, each fresher than the last. They speak of you at the gates as one
+  > speaks of a tradesman: there he goes, here he comes. No bloodline moves that quickly. Not mine.
+  > Not any.
+  >
+  > And from above I see nothing. A closed house, a quiet fortune, a door that does not open. I do
+  > not enjoy writing that sentence, and you will not enjoy having been the cause of it. Whatever it
+  > is that carries you, you keep it up here among the living, and I have not yet found where.
+  >
+  > So you will tell me. You will tell me by what means you descend, and you will tell me where it
+  > is kept. A king does not suffer a servant to keep a locked room in his own house. Every silence
+  > now adds to what you owe me, and my house keeps excellent books.
+  >
+  > You will give me the means of your descent.
+  >
   > Fausto
 - **Answers:** none.
 - **Trigger:** 7 minutes after `totalSinLevel >= 30` and `flagFCThreatSent = 0`.
@@ -499,61 +492,76 @@ They need no Sin, reply, call or opened mail. One is sent at a time and only whi
 ## The madman
 
 ### Reuben Marsh #1
-- **From:** Reuben Marsh, `reubenmarsh.mason@gmail.com`
+- **From:** Reuben Marsh, `bigroym@freemaily.com`
 - **Date:** {sent date}
 - **Subject:** about your bottom room what i built
 - **Body:**
-  > Know what, I done your bottom room, the one with the black shiny floor and them white posts. All
-  > this time I kept me mouth shut, but the thing down there won't leave me be. There was a funny old
-  > stone set in that floor, sir, and the cuts on it weren't like no stone I ever cut in me life. At
-  > night that shape comes back in me head, bits of it I shouldn't even be able to mind. Believe me, I
-  > ain't a soft sort of man, I lay brick and I sleep sound, mostly. A pull comes off that stone, a
-  > sideways sort of feeling, like the floor's been tipped up the wrong way. Strange dreams ever
-  > since, same room every time, going down and down and never back up. I only write cos I reckon you,
-  > of all folk, might know what got put in your house. Sorry to bother a big busy man, write us back
-  > if any of this means owt to you, and pardon a daft old mason for fretting.
+  > All square between us on the money, sir, I'll say that first, you paid me every penny and you
+  > paid it prompt, so this ain't me after more. Long and short of it is that bottom room, the one
+  > you had me build round the old stone, with the black floor and the white posts, just how you
+  > asked for it. That stone's got cuts in it like nothing I ever cut meself, and it's got a pull on
+  > it and all, a sideways sort of pull, like the floor's been tipped and nobody's told your feet.
+  > And ever since the first day of that job I been having the one same dream, every night, I'm
+  > stood in that room and then there ain't no floor and I'm falling down in the dark and it don't
+  > never stop. Reckon you'll laugh, and I ain't a soft sort of man, I lay me bricks and I eat me
+  > tea and I ain't scared of no room, I'm only saying it's every night. Probably it's nowt, me
+  > brother-in-law says it's cheese. All the same I thought somebody ought to warn you, what with
+  > you living on top of it, cos you might not know what you got down there. Tell us if you ever
+  > dreamt owt like it, or if whoever you had that stone off ever said something, cos it started
+  > when the work did and I can't make it out. Hope I done right to write, sir, and pardon a daft
+  > old mason for bothering you.
   > Reuben Marsh
 - **Answers:** none.
 - **Trigger:** 39 minutes after `totalSinLevel >= 5`.
-- *Author note: the first letters of the sentences spell **KATABASIS**.*
+- *Author note: the first letters of the sentences spell **ALTAR PATH**. He opens by
+  clearing the money out of the way, calls the altar only a "stone", and warns you: he does not know
+  that you know.*
 
 ### Reuben Marsh #2
-- **From:** Reuben Marsh, `reubenmarsh.mason@gmail.com`
+- **From:** Reuben Marsh, `bigroym@freemaily.com`
 - **Date:** {sent date}
 - **Subject:** i touched it and im sorry i had to tell someone
 - **Body:**
-  > Ok, I'll just say it, I put me bare hand flat on the stone to feel the cut of them carvings. Before
-  > that day I never once dreamed the same thing twice, and now I dream the one room every single
-  > night. Something's down there and it's awake and it waits, and it counts, sir, counts and counts. I
-  > can't put the dreams down in a letter proper, the words just slide off them like water off a slate.
-  > Down is the only way they ever go, always down, the steps wore smooth on the going-down side. I
-  > started writing on the wall under me wallpaper at home, and don't ask me why cos I can't stop. A
-  > black slab, smooth like a still pond, and a man stood up on top of it what I reckon is you. Never
-  > mind a daft old man's nerves, just tell me, did you stick a dark thing under your house?
+  > Only I weren't straight with you last time, sir, I touched it. Bare hand, flat on the stone, the
+  > last day, when the lads was loading the van, I just wanted to feel how them cuts was done. Stood
+  > in the baker's Tuesday and the girl had to ask me four times what I was after, and she says I'd
+  > been stood there an hour. It were warm, sir, and a stone down a hole like that ain't never warm.
+  > Don't matter that I only done it the once and no longer than it takes to say so, look at the
+  > state of me. I been going round and round it and what I can't get past is you, cos you live on
+  > top of that stone, you eat your dinner over it and you sleep over it, and nobody could do that
+  > and not feel nothing, it ain't possible. And you never wrote back, so either you're worse off
+  > than what I am or you know something and you ain't telling. Now I'm asking you plain, sir, and I
+  > need you to answer me this time, I need you to, what is that stone?
   > Reuben Marsh
 - **Answers:**
   - (1) "If you contact me again I'll call the police.". No mechanical effect.
   - (2) "You're right about everything, let's meet and I'll explain.". Effect: set `flagReubenDead = 1`
     (no soul: he dies uncorrupted).
 - **Trigger:** 39 minutes after `totalSinLevel >= 15`.
-- *Author note: the first letters of the sentences spell **OBSIDIAN**, the coded easter egg, and the
-  "black slab" line foreshadows the obsidian monolith that pays off in #4.*
+- *Author note: the first letters of the sentences spell **OBSIDIAN**. That the thing is gaining on him
+  is never said, only shown (the hour lost at the baker's, how hard he presses for an answer).*
 
 ### Reuben Marsh #3
-- **From:** Reuben Marsh, `reubenmarsh.mason@gmail.com`
+- **From:** Reuben Marsh, `bigroym@freemaily.com`
 - **Date:** {sent date}
 - **Subject:** theres others, i been mapping it
 - **Body:**
-  > I been at this with pins and a big map and I'm not mad, whatever you lot think. There's others
-  > like you, sir, bad spots I call them, places the wrong feeling pours out of, and I found two more
-  > besides your house. One of them sits over in Spain, a proper powerful fella by the size of him,
-  > near as strong on me readings as you are, near enough that I felt him before I ever found him on
-  > the paper. Did you know the biggest shake there ever was happened over in Chile, donkey's years
-  > back, and they reckon the ground down there still ain't sat quiet even now. Soft ground shakes
-  > worse than hard ground, see, me old foreman learnt me that, a soft patch rings like a hit bucket
-  > while the hard stuff barely passes it on. I could go on about this for hours, and me wife, God
-  > rest her, used to let me. Anyhow. That Spanish one is the only other I'd put near as strong as you,
-  > and I thought you ought to know you ain't the only door left stood open.
+  > Proper good news, sir, I can feel it all now, or enough of all of it to be getting on with.
+  > Everything's got a lean to it, see, the trees and the kettle and folk in the street, it all
+  > leans towards the bad spots, so I shut me eyes and I put a pin in the map where it's leaning to.
+  > Right under your house is one, but you know that, and I found two more besides. There's one over
+  > in Spain and there's a fella stood on top of it, a proper powerful fella, near as strong as you,
+  > I could feel him looking down his nose at me from here. Under Chile's where they had the biggest
+  > shake there ever was, did you know that, donkey's years back, and they reckon the ground there
+  > still ain't sat quiet. Reason is it's soft ground, and soft ground shakes worse than hard, me
+  > old foreman learnt me that, he hit a bucket of wet sand with a shovel to show me, and I reckon
+  > folk is the same, and I reckon I must be soft after all. Bless her, me wife used to let me go on
+  > like this all night, she'd sit there with her knitting and say go on then, Reuben, and she
+  > weren't even listening. Anyhow. There ain't so much of me left over for the rest of it, that's
+  > the only thing, I put me boots on yesterday and I couldn't think whose they was, and I didn't
+  > mind. It's nice, sir, that's what I never expected, it's like when you been carrying the hod all
+  > day and somebody lifts it off you. Only that Spanish one ain't nice, and he's got his face
+  > turned your way, so you mind yourself. Nobody else I can tell, so I'm telling you.
   > Reuben Marsh
 - **Answers:**
   - (1) "Stop writing to me. Go pester your Spanish friend and leave me out of your maps.". No
@@ -561,25 +569,36 @@ They need no Sin, reply, call or opened mail. One is sent at a time and only whi
   - (2) "You're right about everything, let's meet and I'll explain.". Effect: set `flagReubenDead = 1`
     (no soul: he dies uncorrupted).
 - **Trigger:** 39 minutes after `totalSinLevel >= 25`, while `flagReubenDead = 0`.
+- *Author note: the first letters of the sentences spell **PERTURBATION**; "Anyhow." is the second A.
+  He is changed, and nearly happy. "I must be soft after all" answers his "I ain't a soft sort of man"
+  of #1.*
 
 ### Reuben Marsh #4
-- **From:** Reuben Marsh, `reubenmarsh.mason@gmail.com`
+- **From:** Reuben Marsh, `bigroym@freemaily.com`
 - **Date:** {sent date}
 - **Subject:** i cant carry your room anymore
 - **Body:**
-  > When I shut me eyes I'm down in your bottom room, on the down side of the stone, going under with
-  > all the rest. And I seen what you do at the bottom of it, you get on your knees at a black post and
-  > you bite at it, teeth and nails, working it into a shape. Knelt over the eight of them you are, the
-  > eight with crowns on, chewing that black stone into the shape of your own self stood up over the
-  > lot of them. Eight chairs and a ninth one that's you, and the biting is how you climb up, I see it,
-  > I see it. Unforgivable, the whole of it, and you're the near dark, the big one, so I wrote off to
-  > the other fella to come and stop you. Pray forgive a broke old man, but I can't hold your room in
-  > me head one more night, God keep the three of us.
+  > Sir, I'm sat in me kitchen, only I ain't, I can see the table and I can see the stairs going
+  > down through the middle of it, and it's the stairs what's real. Posts is growing down there,
+  > eight of them with crowns on and a ninth one coming up black between them, and you're knelt at
+  > it with your teeth in it, and it's got your face. I prayed on it nine nights and something was
+  > listening right enough, but there ain't enough light left up there to fill a candle, not against
+  > this. Reckon there's no door out of it, not for me nor nobody, and I looked. Even so I been
+  > busy, I been down the library and I rung folk up in Spain what couldn't understand me, and I
+  > found out who he is, the other one, his name and his house and all of it. Right or wrong I wrote
+  > to him, I told him where you are and what you're at, so he'd come and stop it. I won't put his
+  > name down here in case you ain't met him yet. Same muck as you he is, don't think I took him for
+  > any better, I just want the two of you shut in the one room till there ain't none left of
+  > either. It's wicked, what you done, and it's wicked, what I done, cos I built it for you, every
+  > brick, and I laid that floor dead level. Nobody's going to forgive you, sir, and I ain't asking
+  > it for you. God forgive me, though, I'm only a daft old mason, and I can hear you chewing.
   > Reuben
 - **Answers:** none.
 - **Trigger:** 39 minutes after `totalSoulsObtained >= 1,000,000,000`, while `flagReubenDead = 0` and
   once Reuben Marsh #3 has arrived (a hoard can pass a billion souls before it does; the 39 minutes
   then run from its arrival). No Sin-level requirement of its own.
-- *Author note: the first letters of the sentences spell **WAKE UP**, the one sanctioned and
-  deniable brush at the fourth wall (he could mean himself). The content states the obsidian gnawing,
-  the eight Princes, and the ninth that is the player (Semet), all on the surface, never confirmed.*
+- *Author note: the first letters of the sentences spell **SPIRE RISING**. The content states the obsidian
+  gnawing, the eight Princes, and the ninth that is the player (Semet), all on the surface, never
+  confirmed. He has found Fausto and written to him, not because Fausto is better but so that the two
+  destroy each other, and he will not name him in case you have not met. He asks pardon for himself
+  alone.*

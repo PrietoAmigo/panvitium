@@ -8,7 +8,7 @@ import type { ReceivedEmail } from '@panvitium/sim';
 import { civilLongDate, civilWhen } from './civil-date.js';
 import { strings } from './strings.js';
 import type { MailCopy } from './strings.mail.js';
-import { ARCHIVED_VARIANT, mailArchive } from './strings.mail.archive.js';
+import { mailArchive } from './strings.mail.archive.js';
 
 /** A preset reply. `effect` is the developer-facing spec of what it does and is never shown. */
 export interface MailReply {
@@ -52,7 +52,8 @@ function fill(text: string, vars: Readonly<Record<string, number>> | undefined):
 
 /** The text an entry was delivered with, before its numbers are filled in. */
 function copyOf(meta: MailCatalogEntry, { id, variant }: MailEntryRef): MailCopy | undefined {
-  if (variant === ARCHIVED_VARIANT && mailArchive[id] !== undefined) return mailArchive[id];
+  const superseded = variant === undefined ? undefined : mailArchive[variant]?.[id];
+  if (superseded !== undefined) return superseded;
   const own = variant === undefined ? undefined : meta.copies?.[variant];
   if (own !== undefined) return own;
   if (meta.subject !== undefined && meta.body !== undefined) {

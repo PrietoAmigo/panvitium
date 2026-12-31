@@ -1596,7 +1596,8 @@ an earlier one.
 
 ## ADR-045: World stages and correspondence; souls come only from the living
 
-**Status.** Accepted [2026-12-30].
+**Status.** Accepted [2026-12-30]. Its correspondence (leads, condensed copies, the letters coloured by the
+prominent Sin) is cut down by ADR-046; the stages and the soul accounting stand.
 
 **Context.** The world was meant to notice the player, but its twelve newsletters all arrive early and
 nothing carried the second half of a game. The design also needed its soul accounting stated, because
@@ -1628,6 +1629,39 @@ the lore bible still listed "the not-yet-settled dead" among those who can be cl
 - A save from before the tally existed starts from its unspent souls, a lower bound, so its world may
   stand a stage behind.
 - Selection uses no randomness.
+
+---
+
+## ADR-046: The inbox cut down to its story
+
+**Status.** Accepted [2026-12-31]. Amends ADR-045. Schema v16 → v17.
+
+**Context.** The inbox had grown to 34 senders and 59 emails. Most were institutions the player meets once,
+and they drowned the handful of people the story is about.
+
+**Decision.**
+
+- **Nine senders stay**: Gideon, Father Tom, the parish bulletin, Bishop Crane, Father Stahl, Father Greaves,
+  Fausto, Reuben and the Riverside Almanac, with 29 emails between them.
+- **Retired**: every newsletter but the Almanac's, every national, foreign and worldwide bulletin, the
+  parish pantry, the seismic watch, and Gideon's two letters about his nephew. Nothing in the sim, the calls or
+  the achievements hung on any of them.
+- **Rewritten**: Reuben's four (new acrostics ALTAR PATH, OBSIDIAN, PERTURBATION, SPIRE RISING, and a new
+  address), Stahl's two (harder, and without a prayer), Fausto's third (he has word of the descents from
+  Hell and sees nothing from above) and every number of the Almanac, which now runs from delight to despair.
+- **The scheduler loses the lead and the condensed copy**, which no remaining letter uses. The rest of its
+  rule stands: span closing soonest, then table order; one at a time; 12 minutes apart.
+- **The glad fair is not sent at the regional stage**, so that no Almanac is lighter than the one before it.
+- **Retired mail leaves old saves** (v16 → v17), delivered or armed. **Rewritten mail already delivered keeps
+  its words** (ADR-044): the migration marks it and `strings.mail.archive.ts` holds the text.
+
+**Consequences.**
+
+- The national, international and worldwide stages have fewer letters of their own, and the
+  character of the crisis no longer follows the Sin the player fed most.
+- `prominentSin`, `departureSin`, `daysSinceStage` and `stageAt` have no reader. They are kept, tested, for the
+  next letters that need them; removing them would be a further schema change.
+- Selection still uses no randomness, and no existing save's random sequence moves (ADR-011).
 
 ---
 
