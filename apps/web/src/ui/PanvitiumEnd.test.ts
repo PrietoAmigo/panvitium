@@ -8,6 +8,8 @@ import {
   PANVITIUM_END_HOLD_MS,
   PANVITIUM_END_LIFT_MS,
 } from './PanvitiumEnd.js';
+import { TitleMenu } from './TitleMenu.js';
+import { useGameStore } from '../store/gameStore.js';
 
 let container: HTMLDivElement | null = null;
 let root: Root | null = null;
@@ -46,9 +48,17 @@ describe('PanvitiumEnd', () => {
     expect(onDone).toHaveBeenCalledTimes(1);
   });
 
-  it('sets the wordmark in the title menu column', () => {
+  it("sets the wordmark in the title menu's own column, entry for entry", () => {
+    const entries = (within: string): (string | null)[] =>
+      [...container!.querySelectorAll(`${within} .title-entry`)].map((e) => e.textContent);
+    useGameStore.setState({ titleOpen: true });
+    act(() => root!.render(createElement(TitleMenu)));
+    const title = entries('.title-menu');
+    expect(title.length).toBeGreaterThan(0);
+
     act(() => root!.render(createElement(PanvitiumEnd, { onReset: () => {}, onDone: () => {} })));
     expect(container!.querySelector('.title-inner > .title-wordmark')).not.toBeNull();
-    expect(container!.querySelectorAll('.panvitium-end-ghost .title-entry').length).toBe(4);
+    // One entry more or less and the wordmark would jump as the black lifts.
+    expect(entries('.panvitium-end-ghost')).toEqual(title);
   });
 });
