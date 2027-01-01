@@ -58,6 +58,7 @@ test('opens and closes a diegetic overlay (the desk PC)', async ({ page }) => {
 
   const pc = page.getByRole('dialog', { name: 'The PC' });
   await expect(pc).toBeVisible();
+  await expect(pc.locator('.menu-close')).toHaveCount(0);
 
   await page.getByRole('button', { name: 'Close' }).click();
   await expect(pc).toBeHidden();
@@ -71,7 +72,17 @@ test('opens the Loculi without crashing (no render loop)', async ({ page }) => {
   // If a selector returned a fresh reference, this panel would loop and the app would collapse.
   const cabinet = page.getByRole('dialog', { name: 'Loculi' });
   await expect(cabinet).toBeVisible();
-  await page.getByRole('button', { name: 'Close' }).click();
+  const close = cabinet.getByRole('button', { name: 'Close' });
+  const cross = close.locator('svg');
+  await expect(cross).toHaveCSS('transform', 'none');
+  const target = await close.boundingBox();
+  await close.hover();
+  await expect(cross).toHaveCSS('transform', 'matrix(-1, 0, 0, -1, 0, 0)');
+  await expect(cross).toHaveCSS('color', 'rgb(255, 223, 99)');
+  expect(await close.boundingBox()).toEqual(target);
+  await page.mouse.move(0, 0);
+  await expect(cross).toHaveCSS('transform', 'none');
+  await close.click();
   await expect(cabinet).toBeHidden();
 });
 

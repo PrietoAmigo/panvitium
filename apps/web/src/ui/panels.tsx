@@ -1,4 +1,4 @@
-import { useEffect, useState, type ReactElement, type ReactNode } from 'react';
+import { useEffect, useState, type ReactElement } from 'react';
 import { civilClock, strings } from '@panvitium/shared';
 import {
   bn,
@@ -67,28 +67,7 @@ import { actionName } from '../game/labels.js';
 import { usePrefersReducedMotion } from './usePrefersReducedMotion.js';
 import { Tip } from './Tip.js';
 
-interface PanelProps {
-  title: string;
-  onClose: () => void;
-  children: ReactNode;
-}
-
-/** A diegetic modal styled as an aged grimoire page (02 §10). */
-export function Panel({ title, onClose, children }: PanelProps): ReactElement {
-  return (
-    <div className="panel-overlay" onClick={onClose} role="presentation">
-      <div className="panel" role="dialog" aria-label={title} onClick={(e) => e.stopPropagation()}>
-        <header className="panel-header">
-          <h2 className="panel-title">{title}</h2>
-          <button type="button" className="panel-close" onClick={onClose} aria-label="Close">
-            ✕
-          </button>
-        </header>
-        <div className="panel-body">{children}</div>
-      </div>
-    </div>
-  );
-}
+export { PanelShell as Panel } from '../menus/PanelShell.js';
 
 /** Sin level → Roman numeral for inline "<Sin> <level>" gate labels (e.g. "Luxuria III"). */
 const SIN_LEVEL_ROMAN = ['', 'I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII'] as const;

@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState, type CSSProperties, type ReactElement } from 'react';
+import { MenuClose } from '../ui/MenuClose.js';
 import { strings } from '@panvitium/shared';
 import { roman } from '../game/format.js';
 import { PixelGlow, PixelSprite } from './PixelRelic.js';
@@ -347,9 +348,7 @@ export function MaleficiaCabinet({
         animation: 'fade-in .25s ease both',
       }}
     >
-      <button type="button" className="reliquary-close" onClick={onClose} aria-label={S.close}>
-        {'✕'}
-      </button>
+      <MenuClose className="reliquary-close" onClose={onClose} label={S.close} />
       <div style={STAGE_FRAME}>{children}</div>
     </div>
   );

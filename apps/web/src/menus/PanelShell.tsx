@@ -1,4 +1,5 @@
 import { type ReactNode, type ReactElement } from 'react';
+import { MenuClose } from '../ui/MenuClose.js';
 
 export type PanelVariant = 'scroll' | 'stone' | 'cabinet';
 
@@ -29,20 +30,11 @@ export function PanelShell({
         onClick={(e) => e.stopPropagation()}
       >
         {hideHeader ? (
-          <button
-            type="button"
-            className="panel-close panel-close--float"
-            onClick={onClose}
-            aria-label="Close"
-          >
-            {'\u2715'}
-          </button>
+          <MenuClose className="panel-close--float" onClose={onClose} />
         ) : (
           <header className="panel-header">
             <h2 className="panel-title">{title}</h2>
-            <button type="button" className="panel-close" onClick={onClose} aria-label="Close">
-              {'\u2715'}
-            </button>
+            <MenuClose onClose={onClose} />
           </header>
         )}
         <div className="panel-body">{children}</div>

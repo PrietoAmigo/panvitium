@@ -1,4 +1,5 @@
 import { Children, useState, type CSSProperties, type ReactElement, type ReactNode } from 'react';
+import { MenuClose } from './MenuClose.js';
 import { strings } from '@panvitium/shared';
 import { useGameStore } from '../store/gameStore.js';
 import { CloudArchive } from './CloudArchive.js';
@@ -121,9 +122,7 @@ function SettingsOverlay({ onClose }: { onClose: () => void }): ReactElement {
       <div className="settings-ledger">
         <header className="settings-header">
           <h1 className="settings-title">{s.title}</h1>
-          <button type="button" className="settings-btn" onClick={onClose}>
-            {s.close}
-          </button>
+          <MenuClose onClose={onClose} label={s.close} />
         </header>
 
         <Group title={s.soundTitle}>

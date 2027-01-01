@@ -136,7 +136,7 @@ describe('smartphone dialer', () => {
     expect(codeText()).toBe('7'); // error keeps the field
   });
 
-  it('dismisses on the overlay but not on the device body', () => {
+  it('dismisses once per close or backdrop click and ignores the device body', () => {
     const close = spy<[], void>(() => {});
     render({ onDial: noResult, onClose: close.fn });
     const device = container!.querySelector('.phone-device') as HTMLElement;
@@ -145,5 +145,8 @@ describe('smartphone dialer', () => {
     const overlay = container!.querySelector('.panel-overlay') as HTMLElement;
     act(() => overlay.click());
     expect(close.calls.length).toBe(1);
+    const button = device.querySelector<HTMLButtonElement>('button[aria-label="Close"]')!;
+    act(() => button.click());
+    expect(close.calls.length).toBe(2);
   });
 });

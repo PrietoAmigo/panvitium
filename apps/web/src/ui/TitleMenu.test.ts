@@ -29,7 +29,7 @@ function render(): void {
 
 function click(label: string): void {
   const btn = [...container!.querySelectorAll('button')].find(
-    (b) => b.textContent?.trim() === label,
+    (b) => (b.getAttribute('aria-label') ?? b.textContent?.trim()) === label,
   );
   if (!btn) throw new Error(`button not found: ${label}`);
   act(() => btn.dispatchEvent(new MouseEvent('click', { bubbles: true })));

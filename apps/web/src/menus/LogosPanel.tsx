@@ -9,6 +9,7 @@ import {
   type ReactNode,
   type RefObject,
 } from 'react';
+import { MenuClose } from '../ui/MenuClose.js';
 import {
   buildLogosThoughts,
   logosEchoes,
@@ -336,9 +337,7 @@ export function LogosPanel({
 
         {ledger && <section className="logos-index">{ledger}</section>}
 
-        <button type="button" className="logos-close" onClick={onClose} aria-label={closeLabel}>
-          {'✕'}
-        </button>
+        <MenuClose className="logos-close" onClose={onClose} label={closeLabel} />
       </div>
     </div>
   );

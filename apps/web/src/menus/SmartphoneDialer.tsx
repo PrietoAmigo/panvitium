@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState, type CSSProperties, type ReactElement } from 'react';
+import { MenuClose } from '../ui/MenuClose.js';
 
 /**
  * The result the integrator returns from `onDial`, keeping all mechanics in the sim. The dialer maps
@@ -97,6 +98,7 @@ export function SmartphoneDialer({
         onClick={(e) => e.stopPropagation()}
         style={DEVICE}
       >
+        <MenuClose className="phone-close" onClose={onClose} />
         <div style={SPEAKER} aria-hidden="true" />
         <div style={CAMERA} aria-hidden="true" />
 

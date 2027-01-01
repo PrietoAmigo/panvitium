@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState, type PointerEvent as ReactPointerEvent } from 'react';
+import { MenuClose } from '../ui/MenuClose.js';
 import type { ReactElement } from 'react';
 import { strings } from '@panvitium/shared';
 import {
@@ -585,9 +586,7 @@ function SealPanel({
 
   return (
     <aside className="aether-panel" role="dialog" aria-label={locked ? 'A seal unread' : name}>
-      <button type="button" className="ap-close" onClick={onClose} aria-label="Release">
-        {'\u2715'} Release
-      </button>
+      <MenuClose className="ap-close" onClose={onClose} label="Release" />
       <div className="ap-no">
         {'\u2116'} {toRoman(id)}
       </div>
