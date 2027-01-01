@@ -624,12 +624,6 @@ body {
     transform: translate(-50%, 0);
   }
 }
-/* Keep the exit beside the handset, clear of the status bar and keypad. */
-.phone-close {
-  position: absolute;
-  top: 1rem;
-  left: calc(100% + 8px);
-}
 .phone-key {
   transition: background 0.08s;
 }
