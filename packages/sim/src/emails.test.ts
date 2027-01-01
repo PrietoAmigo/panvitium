@@ -136,7 +136,7 @@ describe('emails: by the souls obtained', () => {
     let s = deliverEmails(withSouls(fresh(), 689), 0).state;
     for (let i = 0; i < 4; i += 1) s = commitKatabasis(enterKatabasis(s), 0).state;
     const fair = s.lifetime.inbox.find((e) => e.id === 'almanac-fair');
-    expect(fair).toMatchObject({ vars: { fairYear: 2014 }, variant: 'ordinary' });
+    expect(fair).toMatchObject({ vars: { fairYear: 2014 }, variant: 'retitled' });
   });
 });
 

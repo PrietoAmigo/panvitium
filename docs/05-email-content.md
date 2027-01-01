@@ -214,7 +214,7 @@ could otherwise bring about.*
 
 ### `newsletter-local`
 - **From:** The Riverside Almanac, `editor@riverside-almanac.com`
-- **Subject:** The footbridge, a squash, and a missing dog
+- **Subject:** Big Squash!
 - **Body:**
   > Good morning from Riverside, and what a morning!
   >
@@ -240,7 +240,7 @@ could otherwise bring about.*
 
 ### `almanac-fair`
 - **From:** The Riverside Almanac, `editor@riverside-almanac.com`
-- **Subject:** The {fairYear} fair and a modest squash
+- **Subject:** Eleven fine planks
 - **Body:**
   > Good morning from Riverside, and a beautiful one!
   >
@@ -269,7 +269,7 @@ could otherwise bring about.*
 
 ### `almanac-fairground`
 - **From:** The Riverside Almanac, `editor@riverside-almanac.com`
-- **Subject:** What is on the fairground instead
+- **Subject:** The mill at midnight and our postmen
 - **Body:**
   > Good morning from Riverside.
   >
@@ -292,7 +292,7 @@ could otherwise bring about.*
 
 ### `almanac-bridge`
 - **From:** The Riverside Almanac, `editor@riverside-almanac.com`
-- **Subject:** The footbridge is the only way over
+- **Subject:** KEEP THE LANE CLEAR
 - **Body:**
   > Good morning from Riverside. Some of you tell me that you still like to see it written down.
   >
@@ -313,7 +313,7 @@ could otherwise bring about.*
 
 ### `almanac-last`
 - **From:** The Riverside Almanac, `editor@riverside-almanac.com`
-- **Subject:** The last Almanac, for the present
+- **Subject:** The footbridge
 - **Body:**
   > Good mourning from Riverside.
   >

@@ -21,7 +21,7 @@ import {
 } from './civil-date.js';
 import { mailCatalog, renderMail } from './mail.js';
 import { mailArchive } from './strings.mail.archive.js';
-import { worldMail, type WorldMail } from './strings.mail.js';
+import { worldMail, type MailCopy, type WorldMail } from './strings.mail.js';
 
 const DAY = 86_400_000;
 const DEFS = EMAIL_DEFS;
@@ -106,14 +106,19 @@ describe('the mail catalog', () => {
   });
 
   it('sends nothing the archive holds', () => {
-    // A copy kept only for the replies it was sent with has the words of the present one.
+    // A copy kept only for the replies it was sent with has the words of the present one, and one
+    // kept only for its subject has the present body.
+    const words = (c: { subject: string; body: string }) => `${c.subject}\n${c.body}`;
     const superseded = Object.values(mailArchive).flatMap((ids) =>
       Object.values(ids ?? {})
-        .filter((c) => c?.replies === undefined)
-        .map((c) => c?.body),
+        .filter((c) => c !== undefined && c.replies === undefined)
+        .map((c) => words(c as MailCopy)),
     );
     expect(superseded.length).toBeGreaterThan(0);
-    for (const e of chosen.values()) expect(superseded, e.id).not.toContain(renderMail(e).body);
+    for (const e of chosen.values()) {
+      const copy = mailCatalog[e.id]?.copies?.[e.variant ?? ''];
+      expect(superseded, e.id).not.toContain(words(copy ?? renderMail(e)));
+    }
   });
 
   it('keeps to the house rules in every world letter, archived ones aside', () => {
@@ -174,8 +179,8 @@ describe('rendering an entry', () => {
     const ward = Date.UTC(2015, 2, 3, 2, 10);
     const e = { ...got('newsletter-ward', ward, 'ordinary'), vars: { ward } };
     expect(renderMail(e).body).toContain('In the small hours of Tuesday 3 March 2015, a nurse');
-    const fair = { ...got('almanac-fair', ward, 'ordinary'), vars: { fairYear: 2016 } };
-    expect(renderMail(fair).subject).toBe('The 2016 fair and a modest squash');
+    const fair = { ...got('almanac-fair', ward, 'retitled'), vars: { fairYear: 2016 } };
+    expect(renderMail(fair).body).toContain('The results of the 2016 county fair');
   });
 
   it('keeps the words of mail delivered before a rewrite', () => {
@@ -183,6 +188,7 @@ describe('rendering an entry', () => {
       for (const [id, copy] of Object.entries(ids ?? {})) {
         const m = renderMail(got(id, CALENDAR_EPOCH, variant));
         expect(m.body, `${variant}/${id}`).toBe(copy?.body);
+        expect(m.subject, `${variant}/${id}`).toBe(copy?.subject);
         expect(m.from).toBe(copy?.from ?? mailCatalog[id]?.from);
         // The ward was the Almanac's news until ADR-048, and what it printed stays its own.
         if (id === 'newsletter-ward') expect(m.from).toBe('The Riverside Almanac');

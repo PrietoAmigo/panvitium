@@ -9,6 +9,8 @@
  *     rewritten (the v16 to v17 migration).
  *   - `v17`, or `v17-` and the copy: delivered before the second rewrite (the v17 to v18 migration).
  *   - `v19`, or `v19-` and the copy: delivered before the third (the v19 to v20 migration, ADR-048).
+ *   - `ordinary`: the Almanac's numbers before they were given new subjects. The present ones are sent
+ *     under a key of their own, so this needed no migration.
  *
  * A copy carries `replies` when those offered with it have changed since: an answer already sent goes
  * on reading as it was sent. It carries its sender when that has changed. (What a reply does is keyed to its place in the list, and never moved.)
@@ -445,6 +447,28 @@ export const mailArchive: Readonly<
     'gideon-renewal': {
       subject: 'Warehouses & men',
       body: 'Harcourt Mutual have stopped writing cover for anybody who employs people.\n\nI found a man who might. He lacks an office so I met him at the railway station. He would insure the real estate but not the shifts. So I have shut the second warehouse and put the nineteen who are left into the first. I\u2019m making sure they\u2019re paid each Friday, in cash and in flour to make sure they\u2019re not leaving and to keep the spirit up.\n\nDo not fret, you\u2019re still making good money. The book has never been better and your strategy is paying off.\n\nBest,\nGideon',
+    },
+  },
+  ordinary: {
+    'newsletter-local': {
+      subject: 'The footbridge, a squash, and a missing dog',
+      body: 'Good morning from Riverside, and what a morning!\n\nThe footbridge by the mill is shut, and hooray for that, because it is getting eleven brand new planks! Until it opens, do go round by the lock. It is ten minutes longer but there are ducks!\n\nThe Pelhams have brought in the photograph I begged them for and now it hangs over my desk, where I can beam at it: forty-one pounds of squash, first prize at the 2013 fair, with young Owen Pelham standing behind it so that only his hat shows. Forty-one pounds! I have told the postman. I have told him twice.\n\nLost: Biscuit, a grey terrier, last seen by the canal with somebody\u2019s glove and, I am assured, a spring in his step.\n\nSeen from the footbridge at eight, the morning before they shut it: one heron, two anglers, no fish, and everybody perfectly happy about it. I do not know what we have all done to be so lucky.\n\nBe kind to one another.\nWinifred Oakes, editor',
+    },
+    'almanac-fair': {
+      subject: 'The {fairYear} fair and a modest squash',
+      body: 'Good morning from Riverside, and a beautiful one!\n\nThe results of the {fairYear} county fair are still pinned up outside the mill and I go that way on purpose so as to read them again.\n\nThe Pelhams entered a squash of nineteen pounds and were not placed. I never saw a family take it better. Mr. Pelham says that the forty-one pounder of the other year was a freak, nobody can be expected to live up to a vegetable. Owen, of whom you could see only the hat in that photograph, can now be seen over the top of most things. He took the hat off to me from right across the fairground. I was pleased all day.\n\nThe footbridge has its eleven new planks! They are paler than the others, and will weather to match in time, like anybody who marries into Riverside. I have stood on every one of them, individually, have tested resistance and the results are, as expected, satisfactory.\n\nSeen from the footbridge at eight: the heron, a good deal of mist and the splendor of a morning.\n\nBe kind to one another.\nWinifred Oakes, editor',
+    },
+    'almanac-fairground': {
+      subject: 'What is on the fairground instead',
+      body: 'Good morning from Riverside.\n\nIt has come to my attention that the mill is busier at midnight than it ever was when it ground flour. I ask only that you be sensible and wear something, by which I do not mean a coat. Mr. Dunmore keeps a basket by the till at the chemist\u2019s, you may help yourselves without a word to anyone.\n\nThe post office is having words with several of the town halls about protection as the postmen are being set upon more and more often. We all know exactly which boys it is, however I will not put their names here. I have known most of those boys since they were in prams. Please control your children.\n\nSeen from the footbridge at eight: the heron and stragglers leaving the mill.\n\nBe kind to one another.\nWinifred Oakes, editor',
+    },
+    'almanac-bridge': {
+      subject: 'The footbridge is the only way over',
+      body: 'Good morning from Riverside. Some of you tell me that you still like to see it written down.\n\nThe fairground has been given over to the county hospital until further notice.\n\nThere will be no county fair this year. Besides the ground being put to better use, the organizers wanted to let you know that there were almost no contributions this time around.\n\nSeen from the footbridge at eight: nothing.\n\nPLEASE DO NOT BLOCK THE FAIRGROUND LANE WITH PARKED CARS - LANE IS FOR AMBULANCES - YOU MIGHT BE KILLING SOMEONE\n\nBe kind to one another.\nWinifred Oakes, editor',
+    },
+    'almanac-last': {
+      subject: 'The last Almanac, for the present',
+      body: 'Good mourning from Riverside.\n\nI always told you what I had seen from the footbridge, so I had to do it once more. I stood at the middle from eight o\u2019clock and looked down. I saw no fish, but an escape.\n\nWinifred Oakes',
     },
   },
 };

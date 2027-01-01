@@ -153,5 +153,6 @@ start from a stated floor. No schema change for 1; an optional field for 2.
 - New letter: a line in `EMAIL_DEFS` and its text in `strings.ts` or `strings.mail.ts`. The catalog test fails
   if a copy is missing or cannot be reached.
 - Changed text: delivered mail shows the catalog's current text for its key. For more than a correction,
-  add a new key, or archive the old text and pin delivered mail to it in a migration.
+  add a new key (the superseded text goes to the archive under its old one), or archive the old text and pin
+  delivered mail to it in a migration.
 - Then `pnpm --filter @panvitium/shared test mail-sample -u`, and read what changed.
