@@ -528,10 +528,6 @@ export function tick(state: GameState, deltaSeconds: number): TickResult {
     // The world's own date (ADR-044) runs on the surface time simulated, Desidia's haste included,
     // and stands still whenever the simulation does (the descent, Astiwihad, offline).
     calendar: advanceCalendar(state.calendar, simDelta),
-    // The spacing of the background letters is counted in live play, not in the world's days.
-    ...(state.world.mailGap > 0
-      ? { world: { ...state.world, mailGap: Math.max(0, state.world.mailGap - deltaSeconds) } }
-      : {}),
   };
   const ach = evaluateAchievements(recordWorldStages(finalState));
 

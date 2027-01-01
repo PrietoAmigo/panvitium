@@ -187,7 +187,7 @@ describe('Buffs HUD', () => {
     const s = current();
     act(() => {
       useGameStore.setState({
-        state: { ...s, flagFraying: true, lifetime: { ...s.lifetime, flagFaustoCurse: true } },
+        state: { ...s, flagSmitten: true, lifetime: { ...s.lifetime, flagFaustoCurse: true } },
       });
     });
     expect(tiles().map((t) => t.className.split('--')[1])).toEqual([
@@ -196,16 +196,16 @@ describe('Buffs HUD', () => {
       'maleficium',
     ]);
     expect(ring(0).getAttribute('aria-label')).toBe(
-      'Eclipsed, −67% gold gain, −67% influence regeneration, −67% reprobate generation',
+      'Reverse crucified, −67% gold gain, −67% influence regeneration, −67% reprobate generation',
     );
-    expect(ring(1).getAttribute('aria-label')).toBe('Fraying, −20% influence regeneration');
+    expect(ring(1).getAttribute('aria-label')).toBe('Smitten, −20% influence regeneration');
     for (const i of [0, 1]) {
       expect(tiles()[i]!.querySelector('svg.buffs-hud-curse')).not.toBeNull();
       expect(tiles()[i]!.querySelector('.buffs-hud-time')).toBeNull();
       expect(ring(i).style.getPropertyValue('--buff-fill')).toBe('100.00%');
     }
     hover(tiles()[1]!);
-    expect(card()?.querySelector('.tip-card-name')?.textContent).toBe('Fraying');
+    expect(card()?.querySelector('.tip-card-name')?.textContent).toBe('Smitten');
     expect(card()?.querySelector('.tip-card-line')?.classList.contains('is-debuff')).toBe(true);
     expect(card()?.querySelector('.tip-card-foot')).toBeNull();
     // Father Stahl's death lifts the one, deleting the letter the other.

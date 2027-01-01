@@ -38,7 +38,6 @@ import {
   REMAINING_REPROBATE_PER_TRISTITIA_LEVEL,
 } from './constants.js';
 import { autoRecruitAcolytes } from './acolytes.js';
-import { deliverAbsenceMail } from './bulletins.js';
 import { calendarAfterDescent } from './calendar.js';
 import { devotionForLevel, sinLevel } from './progression.js';
 import { makeRng } from './rng.js';
@@ -352,22 +351,18 @@ export function commitKatabasis(
     // new apex kind can be invoked next lifetime.
   };
 
-  // The months below (ADR-044): this is the one place a descent moves the calendar. The letters of
-  // the absence are dated within it, from the state as it stood at departure.
+  // The months below (ADR-044): this is the one place a descent moves the calendar.
   const calendar = calendarAfterDescent(state.calendar);
   const { departureSin: _departed, ...world } = state.world;
-  const returned = deliverAbsenceMail(
-    { ...state, lifetime, calendar, world },
-    state,
-    calendar.at,
-    now,
-  );
 
   return {
     // The new lifetime opens with its retinue already at the Ira cap, not a tick later, so the Altar
     // Room the player rises into shows the acolytes it will have.
     state: autoRecruitAcolytes({
-      ...returned,
+      ...state,
+      lifetime,
+      calendar,
+      world,
       inKatabasis: false, // descent complete — the new lifetime ticks again
       rngState: rng.state,
       lastTickAt: now,

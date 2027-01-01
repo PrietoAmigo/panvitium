@@ -70,8 +70,8 @@ export function renderMail(entry: MailEntryRef): RenderedMail {
     return { from: strings.emails.from, addr: '', subject: entry.id, body: '', replies: [] };
   }
   return {
-    from: meta.from,
-    addr: meta.addr,
+    from: copy.from ?? meta.from,
+    addr: copy.addr ?? meta.addr,
     subject: fill(copy.subject, entry.vars),
     body: fill(copy.body, entry.vars),
     replies: copy.replies ?? meta.replies ?? [],

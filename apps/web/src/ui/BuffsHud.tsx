@@ -55,7 +55,7 @@ function buffTip(ring: BuffView): TipContent {
 
 /**
  * The buffs HUD (Claude Design "Temporary buffs HUD" handoff, board 2a): a column of rings between
- * the Influence and Desidia vessels, one per standing curse (Eclipsed, Fraying: a full red ring with
+ * the Influence and Desidia vessels, one per standing curse (Reverse crucified, Smitten: a full red ring with
  * its icon and no countdown), live single-use maleficium or answered call (in that order, the timed
  * ones soonest to expire first), wrapping into a further column when the band is full. Each ring drains as its timer runs down and carries the relic art (or the
  * call's multiplier) with a short countdown beneath; hovering or focusing it opens its hover card

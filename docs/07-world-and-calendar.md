@@ -1,7 +1,7 @@
 # 07: World and Calendar
 
 How time passes in *Panvitium* and how the world answers the player. Decisions: ADR-044 (calendar) and
-ADR-045 (stages, correspondence, living souls), as cut down by ADR-046 and re-timed by ADR-047 (the inbox). Letters: `05-email-content.md`. Dated examples of a
+ADR-045 (stages, correspondence, living souls), as cut down by ADR-046 and re-timed by ADR-047 and ADR-048 (the inbox). Letters: `05-email-content.md`. Dated examples of a
 whole slow and fast game: `review/mail-sample.md` (generated from the live code).
 
 Everything under "The two layers" in `00-lore-bible.md` is author-only. No letter explains the
@@ -42,11 +42,11 @@ The world's stage follows `totalSoulsObtained`, which only a rewarded death rais
 | Stage | Reach | What it looks like from the desk |
 |---|---|---|
 | 0 local | 0 | Footbridges, squashes, a missing dog |
-| 1 regional | 10,000 | The insurers send a questionnaire |
-| 2 national | 100,000 | The hospital takes over the fairground |
-| 3 international | 1,000,000 | The road bridge closed; nineteen men left in the warehouses |
+| 1 regional | 10,000 | The hospital takes over the fairground, the insurers are gone, and then the last Almanac |
+| 2 national | 100,000 | The parish calls itself a rock in a storm |
+| 3 international | 1,000,000 | Nothing new of its own: what the stage before began goes on |
 | 4 worldwide | 10,000,000 | Nothing new of its own: what the stage before began goes on |
-| 5 civilizational | 1,000,000,000 | The last Almanac |
+| 5 civilizational | 1,000,000,000 | The parish asks what it is for |
 
 Stages are dated once (`world.stageAt`). They are internal: no letter gives the count or says that it
 knows one. Stages and years are independent, so a careful player can spend years in stage 0, and the
@@ -56,24 +56,33 @@ Continuing threads: the Riverside Almanac (footbridge, heron, the Pelhams' squas
 bridge, last number, from delight to despair) and Gideon (float, insurer, warehouses).
 
 The country, the world abroad and the prominent Sin have had no letters since ADR-046. Their measures
-(`world.stageAt`, `daysSinceStage`, `prominentSin`, `world.departureSin`) are kept and tested, and at present
+(`world.stageAt`, `daysSinceStage`, `prominentSin`, `world.departureSin`), and since ADR-048 `playSeconds`, are kept and tested, and at present
 nothing reads them.
 
-## 3. The scheduler
+## 3. When a letter is sent
 
-1. Nothing is sent while the gap runs: 6 minutes of live play after the Almanac's first number, its fair or its
-   ward report, 12 after a bulletin.
-2. Then, of the bulletins whose span holds the present stage and whose conditions are met: the one whose span
-   **closes soonest**; on a tie, the first in the table.
-3. One per pass. An id already received, deleted or not, never comes again. Stages passed over are not
-   reported late.
-4. At a descent up to **two** letters are dated inside the absence, about a third and three quarters of
-   the way through, on working days. They are chosen from the world as it stood at departure, so nothing
-   decided at the return is backdated. Letters to someone at home (Gideon's) wait. A quiet world sends none.
-5. Once `almanac-last` is sent the Almanac is closed. The ward report still comes, and its two
-   glad numbers no longer do.
+`emails.ts` holds the one table. There is no background scheduler: the gap between bulletins, the choice by
+stage and the letters dated inside an absence were retired by ADR-048.
 
-Story mail (`emails.ts`) neither waits for this nor resets it. No randomness is used.
+1. The Almanac, the parish bulletins and Gideon's two world letters are sent the moment `totalSoulsObtained`
+   reaches their mark. The stages of section 2 choose none of them.
+2. Every other letter is armed when its trigger first holds and sent a fixed number of real minutes later.
+3. An id already received, deleted or not, never comes again. No number of the Almanac follows a later one.
+
+| Souls obtained | Letter |
+|---|---|
+| 24 | `newsletter-local` |
+| 689 | `almanac-fair` |
+| 990 | `parish-1` |
+| 2,569 | `almanac-fairground` |
+| 9,734 | `gideon-insurer` |
+| 34,090 | `almanac-bridge` |
+| 68,412 | `gideon-renewal` |
+| 87,065 | `almanac-last` |
+| 784,065 | `parish-2` |
+| 851,059,943 | `parish-3` |
+
+No randomness is used.
 
 ## 4. The living population
 
@@ -121,9 +130,9 @@ some saves and level IV would stay. An unfinished game above the new Eternal Sin
 Semet already named. A save whose reach already exceeds the living would need the pool to
 start from a stated floor. No schema change for 1; an optional field for 2.
 
-## 5. Save notes (up to schema v18)
+## 5. Save notes (up to schema v20)
 
-- `state.calendar` (`at`, `carry`), required. `state.world` (`stageAt`, `mailGap`, `departureSin`) and
+- `state.calendar` (`at`, `carry`), required. `state.world` (`stageAt`, `departureSin`) and
   `state.wardAt`, omitted when empty.
 - Inbox entries: `sentAt` required; `sentApprox`, `variant`, `vars`, `answeredOn` optional.
 - v15 → v16 dates the save from its descents, spreads old mail between the known moments, keeps its words
@@ -133,11 +142,15 @@ start from a stated floor. No schema change for 1; an optional field for 2.
 - v17 → v18 pins the letters rewritten in ADR-047 in the same way (`'v17'` or `'v17-<copy>'`), gives the crisis
   copy of `almanac-fair` the id `almanac-fairground`, and seeds `state.playSeconds` from the surface days of the
   calendar. An archived copy may carry the `replies` it was sent with. `state.playSeconds` and
-  `state.flagFraying` are optional and omitted when zero or false.
+  `state.flagSmitten` are optional and omitted when zero or false.
+- v19 → v20 pins the letters rewritten in ADR-048 (`'v19'` or `'v19-<copy>'`), renames `fausto-4` to
+  `fausto-3-friend`, takes the retired `fausto-3` out, drops the timers of letters still on their way (they arm
+  afresh by the new triggers), sets `flagFatherMad` where the Bishop's letter was held, renames `flagFraying`
+  to `flagSmitten` and drops `world.mailGap`. An archived copy may also carry the sender it came from.
 
 ## 6. Adding or changing a letter
 
-- New bulletin: a line in `BULLETIN_DEFS` and its copies in `strings.mail.ts`. The catalog test fails
+- New letter: a line in `EMAIL_DEFS` and its text in `strings.ts` or `strings.mail.ts`. The catalog test fails
   if a copy is missing or cannot be reached.
 - Changed text: delivered mail shows the catalog's current text for its key. For more than a correction,
   add a new key, or archive the old text and pin delivered mail to it in a migration.

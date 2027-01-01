@@ -2,13 +2,12 @@ import { describe, it, expect, beforeEach, vi } from 'vitest';
 import {
   ACTIONS,
   bn,
+  SINS,
   floor,
   sinLevel,
-  SINS,
   ETERNAL_SIN_THRESHOLD,
   eternalSinRevealed,
   computeModifiers,
-  devotionForLevel,
   type GameState,
 } from '@panvitium/sim';
 import { LOGOS_LOG_CAP, SEARCH_LOG_CAP, useGameStore } from './gameStore.js';
@@ -328,9 +327,9 @@ describe('gameStore — the Unveiling queue (maleficia brought home)', () => {
 describe('gameStore — subliminal plates', () => {
   it("flashes Fausto's plate on the tick his letter is earned, not when it arrives", () => {
     const s = store().state as GameState;
-    const devotion = { ...s.devotion };
-    for (const sin of SINS) devotion[sin] = devotionForLevel(1); // total Sin level 8: his first letter
-    useGameStore.setState({ state: { ...s, devotion } });
+    // Father Stahl has written: Fausto's first letter follows.
+    const inbox = [{ id: 'fr-stahl-1', receivedAt: 0, readAt: null, sentAt: s.calendar.at }];
+    useGameStore.setState({ state: { ...s, lifetime: { ...s.lifetime, inbox } } });
     store().advance(0.1);
     expect(store().subliminalQueue.map((f) => f.src)).toEqual([FAUSTO_SUBLIMINALS['fausto-1']]);
     // Earned once: the following ticks (the letter still on its way) flash nothing more.

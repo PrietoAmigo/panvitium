@@ -1,5 +1,12 @@
 import { describe, it, expect } from 'vitest';
-import { BULLETIN_DEFS, createInitialState, EMAIL_DEFS, frayingActive, tick } from '@panvitium/sim';
+import {
+  createInitialState,
+  CURSED_EMAIL_IDS,
+  deleteEmail,
+  EMAIL_DEFS,
+  smittenActive,
+  tick,
+} from '@panvitium/sim';
 import {
   deserializeGameState,
   serializeGameState,
@@ -15,6 +22,7 @@ import { migrateV15ToV16 } from './migrations/v15-to-v16.js';
 import { migrateV16ToV17 } from './migrations/v16-to-v17.js';
 import { migrateV17ToV18 } from './migrations/v17-to-v18.js';
 import { migrateV18ToV19 } from './migrations/v18-to-v19.js';
+import { migrateV19ToV20 } from './migrations/v19-to-v20.js';
 
 function currentBlob(): SaveBlob {
   const state = createInitialState('seed', 1000);
@@ -770,12 +778,20 @@ describe('v15 → v16 migration (the fictional calendar, ADR-044)', () => {
     const { lifetime: was, ...top } = before.state as Record<string, unknown>;
     const { inbox, ...rest } = was as Record<string, unknown>;
     expect(state).toMatchObject(top);
-    expect(state.lifetime).toMatchObject(rest);
+    // A timer still running was armed by a trigger since retired (v19 → v20): it starts afresh.
+    const { emailArmedAt: _timers, ...others } = rest;
+    expect(state.lifetime).toMatchObject(others);
+    expect(state.lifetime.emailArmedAt).toBeUndefined();
     expect(
       state.lifetime.inbox?.map(
         ({ sentAt: _s, sentApprox: _a, variant: _v, ...technical }) => technical,
       ),
-    ).toEqual(inbox);
+      // Fausto's fourth letter is his third since v20.
+    ).toEqual(
+      (inbox as { id: string }[]).map((e) =>
+        e.id === 'fausto-4' ? { ...e, id: 'fausto-3-friend' } : e,
+      ),
+    );
   });
 
   it('is stable: again from the same save, and through save and load', () => {
@@ -792,22 +808,19 @@ describe('v15 → v16 migration (the fictional calendar, ADR-044)', () => {
     expect(serializeGameState(state)).toEqual(once.state);
   });
 
-  it('gives context for the present stage without a flood, and never an old id again', () => {
+  it('sends what the save is owed today, in order, and never an old id again', () => {
     let state = deserializeGameState(migrateSave(v15Blob()).state);
     const had = state.lifetime.inbox.length;
     const resources = [state.souls, state.totalSoulsObtained].map(String);
-    // The first minutes: the mail this save was owed (it is far past a million souls), no bulletin.
-    for (let i = 0; i < 5 * 6; i += 1) state = tick(state, 10).state;
-    const bulletin = /^almanac-|^gideon-(insurer|renewal)$/;
-    expect(state.lifetime.inbox.slice(had).filter((e) => bulletin.test(e.id))).toEqual([]);
-    // Then the letters of the present stage, and none of a stage long past.
-    for (let i = 0; i < 20 * 6; i += 1) state = tick(state, 10).state;
-    const added = state.lifetime.inbox.slice(had);
-    expect(added.map((e) => e.id)).toContain('almanac-fairground');
-    expect(added.map((e) => e.id)).not.toContain('gideon-insurer');
     for (let i = 0; i < 6 * 60 * 6; i += 1) state = tick(state, 10).state;
     const ids = state.lifetime.inbox.map((e) => e.id);
     expect(new Set(ids).size).toBe(ids.length);
+    expect(ids.slice(had).filter((id) => /^almanac-/.test(id))).toEqual([
+      'almanac-fair',
+      'almanac-fairground',
+      'almanac-bridge',
+      'almanac-last',
+    ]);
     for (const e of state.lifetime.inbox.slice(had)) {
       expect(e.sentAt).toBeGreaterThanOrEqual(Date.UTC(2016, 4, 1, 9));
       expect(e.sentApprox).toBeUndefined();
@@ -909,9 +922,8 @@ describe('v16 → v17 migration (the inbox cut down and rewritten, ADR-046)', ()
   });
 
   it('leaves in the inbox only what the catalog can render', () => {
-    const kept = migrateSave(v16Blob([...EMAIL_DEFS, ...BULLETIN_DEFS].map((d) => entry(d.id))))
-      .state.lifetime.inbox;
-    expect(kept).toHaveLength(EMAIL_DEFS.length + BULLETIN_DEFS.length);
+    const kept = migrateSave(v16Blob(EMAIL_DEFS.map((d) => entry(d.id)))).state.lifetime.inbox;
+    expect(kept).toHaveLength(EMAIL_DEFS.length);
   });
 
   it('pins every rewritten email to the words it was delivered with', () => {
@@ -955,6 +967,7 @@ describe('v16 → v17 migration (the inbox cut down and rewritten, ADR-046)', ()
       for (const [, variant] of migrated(variants.map((v) => entry(id, v))) ?? []) {
         // The crisis fair has moved to an id of its own since (v17 → v18).
         const now = `${id}/${variant}` === 'almanac-fair/v16-crisis' ? 'almanac-fairground' : id;
+        if (id === 'fausto-3') continue; // retired since (v19 → v20)
         expect(mailArchive[variant as string]?.[now as string], `${id}/${variant}`).toBeDefined();
       }
     }
@@ -995,8 +1008,15 @@ describe('v17 → v18 migration (the inbox rewritten again, ADR-047)', () => {
       },
     };
   };
+  /** This step alone: later ones pin what later rewrites touched. */
   const migrated = (inbox: unknown[]) =>
-    migrateSave(v17Blob(inbox)).state.lifetime.inbox?.map((e) => [e.id, e.variant]);
+    (
+      migrateV17ToV18.migrate(v17Blob(inbox)).state as {
+        lifetime: { inbox: { id: string; variant?: string }[] };
+      }
+    ).lifetime.inbox.map((e) => [e.id, e.variant]);
+  /** Where a letter's archived words are found today: one has a new id since, one is retired. */
+  const today = (id: string): string => (id === 'fausto-4' ? 'fausto-3-friend' : id);
 
   it('pins every rewritten email to the words it was delivered with, and nothing else', () => {
     expect(
@@ -1065,8 +1085,10 @@ describe('v17 → v18 migration (the inbox rewritten again, ADR-047)', () => {
     const pinned = new Set<string>();
     for (const [id, variants] of Object.entries(kinds)) {
       for (const [now, variant] of migrated(variants.map((v) => entry(id, v))) ?? []) {
-        expect(mailArchive[variant as string]?.[now as string], `${id}/${variant}`).toBeDefined();
-        pinned.add(`${variant}/${now}`);
+        if (now === 'fausto-3') continue;
+        const key = today(now as string);
+        expect(mailArchive[variant as string]?.[key], `${id}/${variant}`).toBeDefined();
+        pinned.add(`${variant}/${key}`);
       }
     }
     // And the other way round: no text of v17 is archived that no save could be pinned to.
@@ -1078,8 +1100,8 @@ describe('v17 → v18 migration (the inbox rewritten again, ADR-047)', () => {
 
   it('lays no debuff on a save that already holds the old letter', () => {
     const state = deserializeGameState(migrateSave(v17Blob([entry('fr-stahl-2')])).state);
-    expect(state.flagFraying).toBeUndefined();
-    expect(frayingActive(tick(state, 10).state)).toBe(false);
+    expect(state.flagSmitten).toBeUndefined();
+    expect(smittenActive(tick(state, 10).state)).toBe(false);
   });
 
   it('seeds the time played from the surface days of the calendar', () => {
@@ -1143,5 +1165,131 @@ describe('v18 → v19 migration (Imperium no longer delegable)', () => {
     expect(migrateV18ToV19.migrate({ schemaVersion: 18 })).toEqual({ schemaVersion: 19 });
     const odd = { lifetime: { acolytes: [null, 4, {}] } };
     expect(migrateV18ToV19.migrate({ schemaVersion: 18, state: odd }).state).toEqual(odd);
+  });
+});
+
+describe('v19 → v20 migration (the inbox rewritten and re-timed, ADR-048)', () => {
+  const entry = (id: string, variant?: string, extra: Record<string, unknown> = {}) => ({
+    id,
+    receivedAt: 5,
+    readAt: null,
+    sentAt: Date.UTC(2015, 5, 1, 9),
+    ...(variant !== undefined ? { variant } : {}),
+    ...extra,
+  });
+  const v19Blob = (
+    inbox: unknown,
+    stateExtra: Record<string, unknown> = {},
+    lifetimeExtra: Record<string, unknown> = {},
+  ): Record<string, unknown> => {
+    const blob = currentBlob();
+    const state = blob.state as Record<string, unknown>;
+    return {
+      ...blob,
+      schemaVersion: 19,
+      state: {
+        ...state,
+        ...stateExtra,
+        lifetime: { ...(state.lifetime as Record<string, unknown>), inbox, ...lifetimeExtra },
+      },
+    };
+  };
+  const migrated = (inbox: unknown[]) =>
+    migrateSave(v19Blob(inbox)).state.lifetime.inbox?.map((e) => [e.id, e.variant]);
+
+  it('pins every rewritten email to the words it was delivered with, and nothing else', () => {
+    expect(
+      migrated([
+        entry('gideon-1'),
+        entry('gideon-2', 'v17'),
+        entry('newsletter-local', 'ordinary'),
+        entry('newsletter-local', 'v17-strained'),
+        entry('newsletter-ward', 'v15'),
+        entry('fr-tom-1', 'v15'),
+        entry('parish-1'),
+        entry('bishop-crane'),
+        entry('fr-greaves-1', 'v15'),
+        entry('fausto-5', 'v15'),
+        entry('reuben-1', 'v16'),
+        entry('reuben-2', undefined, { answeredReply: 1 }),
+      ]),
+    ).toEqual([
+      ['gideon-1', 'v19'],
+      ['gideon-2', 'v17'],
+      ['newsletter-local', 'v19-ordinary'],
+      ['newsletter-local', 'v17-strained'],
+      ['newsletter-ward', 'v15'],
+      ['fr-tom-1', 'v15'],
+      ['parish-1', undefined],
+      ['bishop-crane', undefined],
+      ['fr-greaves-1', 'v15'],
+      ['fausto-5', 'v19'],
+      ['reuben-1', 'v16'],
+      ['reuben-2', 'v19'],
+    ]);
+  });
+
+  it('marks each with a text the archive holds, and the archive holds no other', () => {
+    const ordinary = ['newsletter-local', 'newsletter-ward', 'gideon-insurer', 'gideon-renewal'];
+    ordinary.push('almanac-fair', 'almanac-fairground', 'almanac-bridge', 'almanac-last');
+    const sent = EMAIL_DEFS.map((d) => d.id)
+      .filter((id) => !CURSED_EMAIL_IDS.includes(id))
+      .concat('fausto-4');
+    const pinned = new Set<string>();
+    const kinds = sent.map((id) => entry(id, ordinary.includes(id) ? 'ordinary' : undefined));
+    for (const [id, variant] of migrated(kinds) ?? []) {
+      if (variant === undefined) continue; // not rewritten
+      expect(mailArchive[variant]?.[id as string], `${id}/${variant}`).toBeDefined();
+      pinned.add(`${variant}/${id}`);
+    }
+    const held = Object.entries(mailArchive)
+      .filter(([variant]) => variant.startsWith('v19'))
+      .flatMap(([variant, ids]) => Object.keys(ids ?? {}).map((id) => `${variant}/${id}`));
+    expect(held.sort()).toEqual([...pinned].sort());
+  });
+
+  it("makes Fausto's fourth letter his third, curse and all, and retires the old third", () => {
+    const { state } = migrateSave(
+      v19Blob(
+        [entry('fausto-3'), entry('fausto-4')],
+        {},
+        { flagFaustoCurse: true, emailArmedAt: { 'fausto-3': 4, 'fausto-4': 5, 'fausto-1': 6 } },
+      ),
+    );
+    expect(state.lifetime.inbox).toEqual([entry('fausto-3-friend', 'v19')]);
+    // The plate of the old third was seen, and stays so; a letter still due arms afresh.
+    expect(state.lifetime.emailArmedAt).toEqual({ 'fausto-3': 4, 'fausto-4': 5 });
+    const game = deserializeGameState(state);
+    expect(deleteEmail(game, 'fausto-3-friend').lifetime.flagFaustoCurse).toBe(false);
+  });
+
+  it("turns Father Tom in a save that holds the Bishop's letter, so that the Church follows", () => {
+    expect(migrateSave(v19Blob([])).state.flagFatherMad).toBeUndefined();
+    let game = deserializeGameState(
+      migrateSave(v19Blob([entry('bishop-crane', undefined, { deleted: true })])).state,
+    );
+    expect(game.flagFatherMad).toBe(true);
+    for (let i = 0; i < 8 * 6; i += 1) game = tick(game, 10).state;
+    expect(game.lifetime.inbox.map((e) => e.id)).toEqual(
+      expect.arrayContaining(['fr-stahl-1', 'fausto-1']),
+    );
+  });
+
+  it('renames Fraying and drops the mail gap', () => {
+    const { state } = migrateSave(
+      v19Blob([], { flagFraying: true, world: { stageAt: { 1: 9 }, mailGap: 300 } }),
+    );
+    expect(state.flagSmitten).toBe(true);
+    expect(state).not.toHaveProperty('flagFraying');
+    expect(state.world).toEqual({ stageAt: { 1: 9 } });
+  });
+
+  it('survives a save without mail and malformed shapes', () => {
+    expect(migrateV19ToV20.migrate({ schemaVersion: 19 })).toEqual({ schemaVersion: 20 });
+    const odd = { world: 'none', lifetime: { inbox: [null, 4, { id: 7 }], emailArmedAt: null } };
+    expect(migrateV19ToV20.migrate({ schemaVersion: 19, state: odd }).state).toEqual({
+      world: 'none',
+      lifetime: { inbox: [null, 4, { id: 7 }] },
+    });
   });
 });

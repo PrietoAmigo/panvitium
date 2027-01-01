@@ -127,3 +127,9 @@ export function calendarForDescents(descents: number): CivilMs {
   const n = Number.isFinite(descents) ? Math.max(0, Math.floor(descents)) : 0;
   return addCivilMonths(CALENDAR_EPOCH, n * MONTHS_PER_DESCENT);
 }
+
+/** The year of the last county fair already held (it falls in September). */
+export function lastFairYear(at: CivilMs): number {
+  const { year, month } = civilParts(at);
+  return month >= 10 ? year : year - 1;
+}

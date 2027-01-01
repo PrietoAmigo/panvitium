@@ -20,16 +20,15 @@ import {
 } from './subliminals.js';
 
 describe('subliminals — Fausto', () => {
-  it('maps letters #1 to #3 to their plates and #5 to the fourth; #4 has none', () => {
-    expect(faustoSubliminals(['fausto-1', 'fausto-2', 'fausto-3', 'fausto-4', 'fausto-5'])).toEqual(
-      [
+  it('gives each letter its plate, the two forms of the third sharing one', () => {
+    for (const third of ['fausto-3-friend', 'fausto-3-foe']) {
+      expect(faustoSubliminals(['fausto-1', 'fausto-2', third, 'fausto-5'])).toEqual([
         '/assets/panvitium/subliminals/fausto1.png',
         '/assets/panvitium/subliminals/fausto2.png',
         '/assets/panvitium/subliminals/fausto3.png',
         '/assets/panvitium/subliminals/fausto4.png',
-      ],
-    );
-    expect(FAUSTO_SUBLIMINALS['fausto-4']).toBeUndefined();
+      ]);
+    }
   });
 
   it('ignores every other email', () => {

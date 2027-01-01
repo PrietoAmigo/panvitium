@@ -191,13 +191,12 @@ export const serializedGameStateSchema = z.object({
   playSeconds: z.number().nonnegative().optional(),
   // The fictional calendar (ADR-044), in civil ms, never a real clock. Required since v16.
   calendar: z.object({ at: z.number().int(), carry: z.number().nonnegative() }),
-  // The world's reaction (ADR-045): stage -> the fictional date it was first reached, the live play
-  // left before the next background letter, and the Sin a descent in progress left behind.
+  // The world's reaction (ADR-045): stage -> the fictional date it was first reached, and the Sin a
+  // descent in progress left behind.
   // Optional: omitted from the wire while nothing has been recorded.
   world: z
     .object({
       stageAt: z.record(z.string(), z.number().int()).optional(),
-      mailGap: z.number().nonnegative().optional(),
       departureSin: z.enum(SINS as readonly [Sin, ...Sin[]]).optional(),
     })
     .optional(),
@@ -224,7 +223,7 @@ export const serializedGameStateSchema = z.object({
   // (ADR-023): absent ≡ false; omitted from the wire when false.
   flagMarenDead: z.boolean().optional(),
   // The fictional date of that night, for its report. Optional: absent ≡ not recorded.
-  flagFraying: z.boolean().optional(),
+  flagSmitten: z.boolean().optional(),
   wardAt: z.number().int().optional(),
   // The once-per-playthrough empty-handed warning has played (presentation bookkeeping). Permanent;
   // carried across lifetimes. Additive-optional (ADR-023): absent ≡ false.
@@ -252,7 +251,6 @@ export type SerializedGameState = z.infer<typeof serializedGameStateSchema>;
 function serializeWorld(world: GameState['world']): Pick<SerializedGameState, 'world'> {
   const parts = {
     ...(Object.keys(world.stageAt).length > 0 ? { stageAt: { ...world.stageAt } } : {}),
-    ...(world.mailGap > 0 ? { mailGap: world.mailGap } : {}),
     ...(world.departureSin !== undefined ? { departureSin: world.departureSin } : {}),
   };
   return Object.keys(parts).length > 0 ? { world: parts } : {};
@@ -399,7 +397,7 @@ export function serializeGameState(state: GameState): SerializedGameState {
       ? { callsPlaced: [...state.callsPlaced] }
       : {}),
     ...(state.flagMarenDead === true ? { flagMarenDead: true } : {}),
-    ...(state.flagFraying === true ? { flagFraying: true } : {}),
+    ...(state.flagSmitten === true ? { flagSmitten: true } : {}),
     ...(state.wardAt !== undefined ? { wardAt: state.wardAt } : {}),
     ...(typeof state.erinyesEfficiencyStacks === 'number' && state.erinyesEfficiencyStacks > 0
       ? { erinyesEfficiencyStacks: state.erinyesEfficiencyStacks }
@@ -513,7 +511,6 @@ export function deserializeGameState(s: SerializedGameState): GameState {
     calendar: { at: s.calendar.at, carry: s.calendar.carry },
     world: {
       stageAt: { ...(s.world?.stageAt ?? {}) },
-      mailGap: s.world?.mailGap ?? 0,
       ...(s.world?.departureSin !== undefined ? { departureSin: s.world.departureSin } : {}),
     },
     // Old saves predating achievements default to none / zero; the next tick re-evaluates.
@@ -532,7 +529,7 @@ export function deserializeGameState(s: SerializedGameState): GameState {
     // Placed calls: absent ≡ empty; the Maren flag: absent ≡ false (conditional spreads, EOPT).
     ...(s.callsPlaced && s.callsPlaced.length > 0 ? { callsPlaced: [...s.callsPlaced] } : {}),
     ...(s.flagMarenDead === true ? { flagMarenDead: true } : {}),
-    ...(s.flagFraying === true ? { flagFraying: true } : {}),
+    ...(s.flagSmitten === true ? { flagSmitten: true } : {}),
     ...(s.wardAt !== undefined ? { wardAt: s.wardAt } : {}),
     ...(typeof s.erinyesEfficiencyStacks === 'number' && s.erinyesEfficiencyStacks > 0
       ? { erinyesEfficiencyStacks: s.erinyesEfficiencyStacks }

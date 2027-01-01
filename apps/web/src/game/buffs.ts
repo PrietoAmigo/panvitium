@@ -4,12 +4,12 @@
 // read together on one ring). Pure, no React or DOM, so the order, the grouping and the copy are
 // unit-testable (buffs.test.ts); `ui/BuffsHud` renders what this returns. No game logic: it only
 // surfaces the timers the sim already keeps. The two standing curses (05, ADR-047) lead the column:
-// Eclipsed while Fausto's fourth letter is kept, Fraying from Father Stahl's second until he dies.
+// Reverse crucified while Fausto's third letter is kept, Smitten from Father Stahl's second until he dies.
 // They have no timer.
 import {
-  ECLIPSED_MUL,
-  FRAYING_INFLUENCE_MUL,
-  frayingActive,
+  REVERSE_CRUCIFIED_MUL,
+  SMITTEN_INFLUENCE_MUL,
+  smittenActive,
   MALEFICIA_BUFF_DURATION_SECONDS,
   type CallBuff,
   type GameState,
@@ -29,7 +29,7 @@ export interface BuffEffect {
 }
 
 /** The standing curses, each named by its string and its icon. */
-export type CurseId = 'eclipsed' | 'fraying';
+export type CurseId = 'reverseCrucified' | 'smitten';
 
 /** One ring: a standing curse, a live single-use maleficium, or one answered call. */
 export interface BuffView {
@@ -85,15 +85,15 @@ function curseRings(state: GameState): BuffView[] {
   return [
     ...(state.lifetime.flagFaustoCurse === true
       ? [
-          curseRing('eclipsed', ECLIPSED_MUL, [
+          curseRing('reverseCrucified', REVERSE_CRUCIFIED_MUL, [
             'goldGainMul',
             'influenceRegenRate',
             'reprobateGenMul',
           ]),
         ]
       : []),
-    ...(frayingActive(state)
-      ? [curseRing('fraying', FRAYING_INFLUENCE_MUL, ['influenceRegenRate'])]
+    ...(smittenActive(state)
+      ? [curseRing('smitten', SMITTEN_INFLUENCE_MUL, ['influenceRegenRate'])]
       : []),
   ];
 }

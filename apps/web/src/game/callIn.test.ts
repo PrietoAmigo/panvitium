@@ -125,7 +125,7 @@ function expectParity(
 describe('the ward (Father Stahl): Imperium', () => {
   const wardCtx = (emails: string[], imperium = true): CallEligibilityContext =>
     freshCtx({
-      receivedEmailIds: new Set(['fr-stahl-2', 'parish-1', 'parish-2', ...emails]),
+      receivedEmailIds: new Set(['fr-stahl-2', 'parish-2', ...emails]),
       unlockedActions: new Set(imperium ? ['suggestion', 'logismoi', 'imperium'] : ['suggestion']),
     });
 
@@ -331,10 +331,7 @@ describe('isCallEligible', () => {
     ).toBe(false);
     // All three.
     expect(
-      isCallEligible(
-        freshCtx({ receivedEmailIds: new Set(['fr-stahl-2', 'parish-1', 'parish-2']) }),
-        ward,
-      ),
+      isCallEligible(freshCtx({ receivedEmailIds: new Set(['fr-stahl-2', 'parish-2']) }), ward),
     ).toBe(true);
   });
 

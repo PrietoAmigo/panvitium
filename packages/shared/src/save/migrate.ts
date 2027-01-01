@@ -23,6 +23,7 @@ import { migrateV15ToV16 } from './migrations/v15-to-v16.js';
 import { migrateV16ToV17 } from './migrations/v16-to-v17.js';
 import { migrateV17ToV18 } from './migrations/v17-to-v18.js';
 import { migrateV18ToV19 } from './migrations/v18-to-v19.js';
+import { migrateV19ToV20 } from './migrations/v19-to-v20.js';
 
 /** A single forward migration that upgrades a blob from one schema version to the next. */
 export interface SaveMigration {
@@ -60,7 +61,10 @@ export interface SaveMigration {
  * the arm timers, and pin the delivered wording of the rewritten ones);
  * v17 → v18: the inbox rewritten again (ADR-047) — pin delivered wording, give the crisis copy of the fair
  * its own id, and seed the time played from the calendar;
- * v18 → v19: Imperium no longer delegable — an acolyte left on it returns to idle). */
+ * v18 → v19: Imperium no longer delegable — an acolyte left on it returns to idle;
+ * v19 → v20: the inbox rewritten a third time (ADR-048) — pin delivered wording, `fausto-4` →
+ * `fausto-3-friend`, take the retired `fausto-3` out, re-arm what was pending, `flagFraying` →
+ * `flagSmitten`, drop the background letters' `world.mailGap`). */
 export const SAVE_MIGRATIONS: readonly SaveMigration[] = [
   migrateV1ToV2,
   migrateV2ToV3,
@@ -80,6 +84,7 @@ export const SAVE_MIGRATIONS: readonly SaveMigration[] = [
   migrateV16ToV17,
   migrateV17ToV18,
   migrateV18ToV19,
+  migrateV19ToV20,
 ];
 
 export class SaveMigrationError extends Error {

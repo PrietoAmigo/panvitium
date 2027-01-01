@@ -4,8 +4,8 @@
  * the rooms. Three kinds:
  *   - Imperium's ward tableau flashes five seconds after its recording ends, outside the random draw.
  *   - Fausto's plates mark the moment the player EARNS one of his letters: the tick its requirement
- *     is met (the sim's `emailsTriggered`), not its later arrival in the inbox. "Take this with you"
- *     (fausto-4) has no plate, so the fourth plate belongs to Fausto #5.
+ *     is met (the sim's `emailsTriggered`), not its later arrival in the inbox. His third letter
+ *     has two forms, which share a plate; the fourth plate belongs to the knock, `fausto-5`.
  *   - The random plates surface on their own during play, about once every six minutes on average.
  *     Two of them, the code plates (982, then 079: the rectory number, Clare Ashby's last days), are
  *     in the draw only from Father Stahl's first letter until the player dials that number, and then
@@ -23,7 +23,8 @@ export const IMPERIUM_SUBLIMINAL_DELAY_MS = 5000;
 export const FAUSTO_SUBLIMINALS: Readonly<Record<string, string>> = {
   'fausto-1': `${BASE}/fausto1.png`,
   'fausto-2': `${BASE}/fausto2.png`,
-  'fausto-3': `${BASE}/fausto3.png`,
+  'fausto-3-foe': `${BASE}/fausto3.png`,
+  'fausto-3-friend': `${BASE}/fausto3.png`,
   'fausto-5': `${BASE}/fausto4.png`,
 };
 

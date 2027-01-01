@@ -4,7 +4,7 @@ import { createRoot, type Root } from 'react-dom/client';
 import { existsSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { strings } from '@panvitium/shared';
-import { bn, createInitialState, tick, type GameState } from '@panvitium/sim';
+import { createInitialState, tick, type GameState } from '@panvitium/sim';
 import { VITREAE, buildVitreae } from '../game/vitreae.js';
 import { useGameStore } from '../store/gameStore.js';
 import { Vitreae } from './Vitreae.js';
@@ -54,19 +54,23 @@ describe('buildVitreae', () => {
     const s = fresh();
     const armed = {
       ...s,
-      lifetime: { ...s.lifetime, emailArmedAt: { 'fausto-1': 5, 'fausto-4': 9 } },
+      lifetime: { ...s.lifetime, emailArmedAt: { 'fausto-1': 5 } },
     };
-    expect(seenIds(armed)).toEqual(['void']); // the fourth letter has no plate
-    // The knock has no delay, so it never arms: its arrival is the record.
+    expect(seenIds(armed)).toEqual(['void']);
+    // Either form of his third letter, or the record an older save kept of the one they replaced.
+    for (const third of ['fausto-3-friend', 'fausto-3-foe', 'fausto-3']) {
+      const s3 = { ...s, lifetime: { ...s.lifetime, emailArmedAt: { [third]: 9 } } };
+      expect(seenIds(s3)).toEqual(['beast']);
+    }
+    // A letter kept from before its timer was recorded: its arrival is the record.
     const knock = { id: 'fausto-5', receivedAt: 0, readAt: null, sentAt: 0 };
     expect(seenIds({ ...s, lifetime: { ...s.lifetime, inbox: [knock] } })).toEqual(['guest']);
   });
 
   it("lights a window on the very tick that flashes Fausto's first plate", () => {
-    const s = { ...fresh(), devotion: { ...fresh().devotion } };
-    for (const sin of Object.keys(s.devotion) as (keyof typeof s.devotion)[]) {
-      s.devotion[sin] = bn('1e6');
-    }
+    const base = fresh();
+    const inbox = [{ id: 'fr-stahl-1', receivedAt: 0, readAt: null, sentAt: 0 }];
+    const s = { ...base, lifetime: { ...base.lifetime, inbox } };
     const { state, emailsTriggered } = tick(s, 0.1);
     expect(emailsTriggered).toContain('fausto-1');
     expect(seenIds(state)).toContain('void');

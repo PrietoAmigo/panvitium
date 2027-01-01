@@ -130,7 +130,7 @@ export const SOLOMON_RING_SIGIL_BONUS = 0.66; // Solomon's Ring: +66% sigil effe
 export const PICATRIX_SIGIL_BONUS = 0.11; // Picatrix: +11% sigil effects.
 export const TERAPHIM_SIGIL_BONUS = 0.04; // Teraphim: +4% sigil effects.
 
-/** Eclipsed (05): gold, influence and reprobate generation while Fausto's fourth letter is kept. */
-export const ECLIPSED_MUL = 0.33;
-/** Fraying (05, ADR-047): influence generation from Father Stahl's second letter until his death. */
-export const FRAYING_INFLUENCE_MUL = 0.8;
+/** Reverse crucified (05): gold, influence and reprobate generation while Fausto's third letter is kept. */
+export const REVERSE_CRUCIFIED_MUL = 0.33;
+/** Smitten (05, ADR-048): influence generation from Father Stahl's second letter until his death. */
+export const SMITTEN_INFLUENCE_MUL = 0.8;
