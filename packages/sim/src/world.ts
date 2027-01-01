@@ -41,8 +41,6 @@ export const WORLD_STAGE_REACH: readonly number[] = [0, 1e4, 1e5, 1e6, 1e7, 1e9]
 export interface WorldState {
   /** The date each stage was first reached, index = stage (index 0, local life, has no entry). */
   readonly stageAt: Readonly<Record<number, CivilMs>>;
-  /** Seconds of live play until the next background letter may be delivered. */
-  readonly mailGap: number;
   /**
    * The prominent Sin as the protagonist went below, held while the descent lasts: what is offered at
    * the allocation menu cannot already have shaped the news of the absence. Absent outside a descent.

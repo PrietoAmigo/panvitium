@@ -195,7 +195,7 @@ describe('commitKatabasis', () => {
         ...base.lifetime,
         inbox: [
           { id: 'parish-1', receivedAt: 10, readAt: 20, sentAt: 0 },
-          { id: 'fausto-4', receivedAt: 30, readAt: null, sentAt: 0 },
+          { id: 'fausto-3-friend', receivedAt: 30, readAt: null, sentAt: 0 },
         ],
         emailArmedAt: { 'newsletter-local': 5 },
         flagFCThreatSent: true,
@@ -204,7 +204,7 @@ describe('commitKatabasis', () => {
     };
     const { state } = commitKatabasis(s);
     // The inbox and its arm timers survive untouched — nothing re-delivers next run.
-    expect(state.lifetime.inbox.map((e) => e.id)).toEqual(['parish-1', 'fausto-4']);
+    expect(state.lifetime.inbox.map((e) => e.id)).toEqual(['parish-1', 'fausto-3-friend']);
     expect(state.lifetime.emailArmedAt['newsletter-local']).toBe(5);
     // The threat branch stays closed, and the curse holds while its letter is still in the inbox.
     expect(state.lifetime.flagFCThreatSent).toBe(true);

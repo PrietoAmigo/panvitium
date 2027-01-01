@@ -389,7 +389,9 @@ constraints in §9, and voices and channels follow the matrix in §10.
   then a proposal to carve up the world's uncommitted (probably a trap), then moves when you decline.
   The only sender who speaks the truth to you plainly, and the only force that genuinely contests you.
   He grows more aggressive and menacing as the climb goes on: the politeness burns off, the feelers
-  become threats, and the threats become open moves against you.
+  become threats, and the threats become open moves against you. Threaten his lineage and he says what
+  he had kept back: yours is a branch of it, sprung from a bastard who killed his own father while the
+  father was below, and ran off with a book. He never admits that he does not know what was in it.
 
 **The Church (weather early, an active threat by the endgame)**
 
@@ -444,8 +446,8 @@ constraints in §9, and voices and channels follow the matrix in §10.
   exist, yet she quietly brings the dying to peace, and the few she settles, still living when
   she sits with them, are gone to rest, past anything you will ever reach. Use her sparingly, as the single faint note of grace in a dark world:
   two parish lines and little more. A player who finds the Ashby story can end her: Stahl, sitting
-  with her on the ward when he rings, kills her under Imperium. The only notice is the local
-  newsletter's report of the murder-suicide, which does not even give her name. Her death mints no
+  with her on the ward when he rings, kills her under Imperium. The only notice is the national
+  news report of the murder-suicide, which does not even give her name. Her death mints no
   soul, because she goes to rest, the one place the player can never follow (§3.4): the cruelty is
   chosen and pays nothing, and the town is left with nobody to see its dying out gently.
 

@@ -23,13 +23,11 @@
  * Resources, flags, order, read / answered / deleted marks, arm timers, calls and every real
  * timestamp are untouched. Defensive about shape (the blob is untyped on load).
  */
-import {
-  CALENDAR_EPOCH,
-  calendarForDescents,
-  WORLD_MAIL_NEWSLETTER_GAP_SECONDS,
-  type CivilMs,
-} from '@panvitium/sim';
+import { CALENDAR_EPOCH, calendarForDescents, type CivilMs } from '@panvitium/sim';
 import type { SaveMigration } from '../migrate.js';
+
+/** The gap the background letters kept at v16 (their scheduler is retired since, ADR-048). */
+const MAIL_GAP_SECONDS = 6 * 60;
 
 function asRecord(v: unknown): Record<string, unknown> | undefined {
   return typeof v === 'object' && v !== null ? (v as Record<string, unknown>) : undefined;
@@ -112,7 +110,7 @@ export const migrateV15ToV16: SaveMigration = {
       ...state,
       ...(nextLifetime !== undefined ? { lifetime: nextLifetime } : {}),
       calendar: { at: today, carry: 0 },
-      world: { mailGap: WORLD_MAIL_NEWSLETTER_GAP_SECONDS },
+      world: { mailGap: MAIL_GAP_SECONDS },
       ...(wardReportPending ? { wardAt: today } : {}),
     };
     return next;

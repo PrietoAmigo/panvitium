@@ -236,22 +236,21 @@ export interface LifetimeState {
    */
   inbox: ReceivedEmail[];
   /**
-   * Arm timestamps (wall-clock ms) for the timed/random impact-feedback emails (05 §triggers):
+   * Arm timestamps (wall-clock ms) for the timed impact-feedback emails (05 §triggers):
    * the moment each delayed email's precondition FIRST held. A timed email fires `delaySeconds`
-   * after its arm; a random newsletter fires after a deterministic offset past it. Keyed by email id;
-   * an absent key means "not yet eligible". Persists across Katabasis with the inbox, so a mid-arming
+   * after its arm. Keyed by email id; an absent key means "not yet eligible". Persists across Katabasis with the inbox, so a mid-arming
    * email keeps its schedule. Always defined at runtime ({}); additive-optional on the wire (ADR-023).
    */
   emailArmedAt: Record<string, number>;
   /**
-   * True once the player has sent the threat reply to Fausto Cescru #1 (05, the adversary). Closes
-   * the "friendly" branch — Fausto #2/#3 never fire — and routes the arc straight to #4/#5. Persists
-   * across Katabasis with the inbox it gates (Fausto #1 stays delivered, so the branch stays closed).
+   * True once the player has answered Fausto Cescru #2 with the threat (05, the adversary). Closes the
+   * "friendly" branch: his third letter is then `fausto-3-foe`, not `fausto-3-friend`. Persists across
+   * Katabasis with the inbox it gates.
    * Additive-optional (ADR-023); absent ≡ the friendly branch is still open.
    */
   flagFCThreatSent?: boolean;
   /**
-   * True while Fausto Cescru #4's curse is in force (05): set on its delivery, cleared by deleting
+   * True while the curse of Fausto Cescru's third letter is in force (05): set on its delivery, cleared by deleting
    * that email. While true, reprobate generation, influence gain and gold gain are each ×0.33
    * (folded in by `computeModifiers`). Travels with the letter that carries it — the inbox persists
    * across Katabasis, so the curse holds until the email is deleted ("as long as these words remain").
@@ -335,8 +334,8 @@ export interface GameState {
    */
   startedAt: number;
   /**
-   * Real seconds played, descents included and offline excluded. Permanent; gates the Almanac's first
-   * numbers (ADR-047). Additive-optional on the wire; absent ≡ 0.
+   * Real seconds played, descents included and offline excluded. Permanent. Nothing reads it since the
+   * letters went by souls obtained (ADR-048). Additive-optional on the wire; absent ≡ 0.
    */
   playSeconds: number;
   /**
@@ -345,7 +344,7 @@ export interface GameState {
    * by the economy. Permanent: outside `lifetime`, so no reset touches it.
    */
   calendar: CalendarState;
-  /** The world's reaction so far (ADR-045): when each stage was reached, and the mail spacing. */
+  /** The world's reaction so far (ADR-045): when each stage was reached. */
   world: WorldState;
   /**
    * Ids of achievements unlocked so far (03 §7). Permanent, carried across lifetimes; an unlock is
@@ -367,7 +366,7 @@ export interface GameState {
   flagFatherMad?: boolean;
   /**
    * Set true once the player agrees to "meet and explain" to Reuben Marsh (05, the madman) — a reply
-   * that ends the mason (no soul: he dies uncorrupted). Stops the later Reuben letters and feeds the Fausto #5 gate. Permanent
+   * that ends the mason (no soul: he dies uncorrupted). Stops his last letter. Permanent
    * (a game-long story flag), carried across lifetimes. Additive-optional (ADR-023); absent ≡ false.
    */
   flagReubenDead?: boolean;
@@ -405,19 +404,19 @@ export interface GameState {
   callsPlaced?: string[];
   /**
    * Set true once the player answers Father Emil Stahl's call (`the-ward`) with Imperium, reminding
-   * him of Clare Ashby and commanding him, beside Maren Holt in the hospital ward. Delivers the local
-   * news of the murder-suicide and its achievement. Permanent (a game-long story flag), carried
+   * him of Clare Ashby and commanding him, beside Maren Holt in the hospital ward. Delivers the
+   * national news of the murder-suicide and its achievement. Permanent (a game-long story flag), carried
    * across lifetimes. Additive-optional on the wire (ADR-023); absent ≡ false.
    */
   flagMarenDead?: boolean;
   /**
-   * Set true when Father Stahl's second letter arrives (05, ADR-047): the debuff Fraying, in force until
-   * `flagMarenDead` (the night he dies too). Read it through `frayingActive`. Permanent, carried across
+   * Set true when Father Stahl's second letter arrives (05, ADR-048): the debuff Smitten, in force until
+   * `flagMarenDead` (the night he dies too). Read it through `smittenActive`. Permanent, carried across
    * lifetimes. Additive-optional on the wire (ADR-023); absent ≡ false.
    */
-  flagFraying?: boolean;
+  flagSmitten?: boolean;
   /**
-   * The date in the game's world of the night on the ward, set with `flagMarenDead`. The local report
+   * The date in the game's world of the night on the ward, set with `flagMarenDead`. The report
    * quotes it, so a descent straight after cannot move the event. Permanent; absent ≡ it has not
    * happened (or happened in a save older than the calendar, whose report had already arrived).
    */
@@ -514,7 +513,7 @@ export function createInitialState(seed: string, now: number = Date.now()): Game
     startedAt: now,
     playSeconds: 0,
     calendar: initialCalendar(),
-    world: { stageAt: {}, mailGap: 0 },
+    world: { stageAt: {} },
     achievements: [],
     katabasisCount: 0,
     desidia: 0,

@@ -2,7 +2,6 @@
 import { describe, expect, it } from 'vitest';
 import {
   bn,
-  BULLETIN_DEFS,
   CALENDAR_EPOCH,
   createInitialState,
   devotionForLevel,
@@ -25,7 +24,7 @@ import { mailArchive } from './strings.mail.archive.js';
 import { worldMail, type WorldMail } from './strings.mail.js';
 
 const DAY = 86_400_000;
-const DEFS = [...EMAIL_DEFS, ...BULLETIN_DEFS];
+const DEFS = EMAIL_DEFS;
 const DEF_IDS = DEFS.map((d) => d.id);
 const got = (id: string, sentAt = CALENDAR_EPOCH, variant?: string): ReceivedEmail => ({
   id,
@@ -133,8 +132,9 @@ describe('the mail catalog', () => {
     }
   });
 
-  it('keeps the ward secret: no names, no cause, and only the paper of the county', () => {
-    const { copies } = worldMail['newsletter-ward'];
+  it('keeps the ward secret: no names, no cause, and not from the paper of the county', () => {
+    const { copies, from } = worldMail['newsletter-ward'];
+    expect(from).not.toContain('Almanac');
     for (const c of Object.values(copies)) {
       expect(c.body).not.toMatch(/Maren|Holt|Stahl|Emil|Clare|Ashby|demon|possess|exorcis/i);
       expect(c.body).not.toMatch(/last night|vigil|on Sunday|tonight/i);
@@ -147,17 +147,21 @@ describe('the mail catalog', () => {
     expect(renderMail(got('fr-greaves-1')).body).toContain('Clare was seventeen');
   });
 
-  it("spells Reuben's acrostics, in one unbroken block each", () => {
-    const spelt = ['reuben-1', 'reuben-2', 'reuben-3', 'reuben-4'].map((id) => {
-      const [block, signature, ...rest] = renderMail(got(id)).body.split('\n');
-      expect(signature, id).toMatch(/^Reuben/);
-      expect(rest, id).toEqual([]);
-      return (block as string)
-        .split(/(?<=[.?!])\s+/)
-        .map((s) => s[0])
-        .join('');
-    });
-    expect(spelt).toEqual(['ALTARPATH', 'OBSIDIAN', 'PERTURBATION', 'SPIRERISING']);
+  it("spells the acrostic of Reuben's third letter, in one unbroken block", () => {
+    const [block, signature, ...rest] = renderMail(got('reuben-3')).body.split('\n');
+    expect(signature).toBe('Reuben Marsh');
+    expect(rest).toEqual([]);
+    const spelt = (block as string).split(/(?<=[.?!])\s+/).map((s) => s[0]);
+    expect(spelt.join('')).toBe('SAMEBLOOD');
+  });
+
+  it('lays the same curse in both forms of his third letter', () => {
+    const curse = (id: string) =>
+      renderMail(got(id))
+        .body.split('\n\n')
+        .find((p) => p.startsWith('Qui hanc epistulam'));
+    expect(curse('fausto-3-foe')).toBeDefined();
+    expect(curse('fausto-3-foe')).toBe(curse('fausto-3-friend'));
   });
 
   it('never has Reuben name the altar or the other one', () => {
@@ -171,9 +175,9 @@ describe('rendering an entry', () => {
   it('quotes the frozen numbers and never the present', () => {
     const ward = Date.UTC(2015, 2, 3, 2, 10);
     const e = { ...got('newsletter-ward', ward, 'ordinary'), vars: { ward } };
-    expect(renderMail(e).body).toContain('In the small hours of Tuesday 3 March 2015, on the');
+    expect(renderMail(e).body).toContain('In the small hours of Tuesday 3 March 2015, a nurse');
     const fair = { ...got('almanac-fair', ward, 'ordinary'), vars: { fairYear: 2016 } };
-    expect(renderMail(fair).subject).toBe('The 2016 fair, and a modest squash');
+    expect(renderMail(fair).subject).toBe('The 2016 fair and a modest squash');
   });
 
   it('keeps the words of mail delivered before a rewrite', () => {
@@ -181,7 +185,9 @@ describe('rendering an entry', () => {
       for (const [id, copy] of Object.entries(ids ?? {})) {
         const m = renderMail(got(id, CALENDAR_EPOCH, variant));
         expect(m.body, `${variant}/${id}`).toBe(copy?.body);
-        expect(m.from).toBe(mailCatalog[id]?.from);
+        expect(m.from).toBe(copy?.from ?? mailCatalog[id]?.from);
+        // The ward was the Almanac's news until ADR-048, and what it printed stays its own.
+        if (id === 'newsletter-ward') expect(m.from).toBe('The Riverside Almanac');
       }
     }
     expect(renderMail(got('newsletter-local', 0, 'v15')).subject).toBe(
@@ -198,16 +204,20 @@ describe('rendering an entry', () => {
     for (const v of ['v15', 'v16', 'v17']) {
       expect(texts('fr-stahl-2', v), v).toEqual(['this is just the beginning']);
     }
-    expect(texts('fausto-1')).toEqual(['I will end your lineage.']);
-    // What a reply does is keyed to its place, so no letter may have changed how many it has,
-    // but for the one that lost them all.
-    for (const [variant, ids] of Object.entries(mailArchive)) {
-      for (const [id, copy] of Object.entries(ids ?? {})) {
-        if (copy?.replies === undefined || id === 'fr-stahl-2') continue;
-        expect(copy.replies.length, `${variant}/${id}`).toBe(mailCatalog[id]?.replies?.length);
-        expect(copy.replies.map((r) => r.text)).not.toEqual(texts(id));
-      }
+    // The threat answered his first letter up to v19, and answers his second since.
+    expect(texts('fausto-1')).toEqual([]);
+    expect(texts('fausto-1', 'v19')).toEqual(['I will end your lineage.']);
+    expect(texts('fausto-2')).toEqual(['Voy a decapitar tu linaje.']);
+    for (const v of ['v17', 'v19']) expect(texts('fausto-2', v), v).toEqual([]);
+    // Reuben's second offered the meeting too. What a reply does is keyed to its place, so that stays.
+    expect(texts('reuben-2')).toHaveLength(1);
+    for (const v of ['v16', 'v19']) {
+      expect(texts('reuben-2', v), v).toEqual([
+        texts('reuben-2')[0],
+        "You're right about everything, let's meet and I'll explain.",
+      ]);
     }
+    expect(texts('gideon-4', 'v17')).toEqual(['I forget how clever i can be']);
   });
 
   it('degrades quietly for an id or a copy it does not know', () => {

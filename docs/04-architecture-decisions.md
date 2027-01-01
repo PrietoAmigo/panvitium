@@ -1703,6 +1703,44 @@ inside the first hours. Two letters now cost the player something for as long as
 
 ---
 
+## ADR-048: The inbox by souls obtained, and the two forms of Fausto's third letter
+
+**Status.** Accepted [2027-01-01]. Amends ADR-045, ADR-046 and ADR-047. Schema v19 → v20.
+
+**Context.** The author revised the whole inbox again: most texts, nearly every trigger, and where the arcs of the
+Church and of Fausto branch. The background letters were down to a handful, each with a mark of its own, which
+left their scheduler with nothing to choose.
+
+**Decision.**
+
+- **Ten letters follow the souls obtained**, each sent the moment its mark is reached: the five numbers of the
+  Almanac, the three parish bulletins and Gideon's two world letters (table in `07-world-and-calendar.md`).
+  `devotedSouls` and the play-time windows are gone.
+- **The background scheduler is retired** (`bulletins.ts`): the gap, the choice by stage, the letters dated inside
+  an absence and `world.mailGap`. `emails.ts` holds the one table.
+- **Father Tom always turns**: by the cruel reply, or by the Bishop's letter after the third return. Father Stahl
+  follows his turning, and Fausto follows Father Stahl.
+- **The threat answers Fausto's second letter**, and his third has two forms: `fausto-3-friend` (the former fourth) or
+  `fausto-3-foe`. Both carry the curse. The former third is retired.
+- **The debuffs are renamed**: Eclipsed is Reverse crucified, Fraying is Smitten. Their effects are unchanged.
+- **The night on the ward is national news**, and no longer the Almanac's. An archived copy may therefore carry its
+  own sender.
+- **Letters of one arc keep their order**: where one descent can cross two marks, the later letter waits for the
+  earlier to arrive (`fr-stahl-2`, `fausto-3-friend`, `reuben-3`, `reuben-4`). Otherwise a shorter wait could
+  overtake a longer one, or close a reply that decides the branch before it could be read.
+
+**Consequences.**
+
+- Delivered mail keeps its words, its replies and its sender. The one letter that leaves an old inbox is the former
+  `fausto-3`.
+- A save that crossed marks before the update receives what it is owed at once, except the Almanac's earlier
+  numbers once a later one is held.
+- `reuben-2` no longer offers the meeting. One delivered before still does, and it still ends him.
+- Only the third of Reuben's letters now holds an acrostic.
+- No randomness is drawn, and no save's sequence moves (ADR-011).
+
+---
+
 ## Open items not yet decided
 
 These are deliberate non-decisions, dated for revisit.

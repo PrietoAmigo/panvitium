@@ -22,11 +22,13 @@ interface VitreaDef {
 }
 
 /** Whether one of Fausto's letters has been earned, the moment its plate flashes: its timer is armed,
- *  or (the knock, which has no delay) it has arrived. Both records are permanent. */
+ *  or it has arrived. Both records are permanent. */
 const earned =
-  (id: string) =>
+  (...ids: string[]) =>
   ({ lifetime }: GameState): boolean =>
-    lifetime.emailArmedAt[id] !== undefined || lifetime.inbox.some((e) => e.id === id);
+    ids.some(
+      (id) => lifetime.emailArmedAt[id] !== undefined || lifetime.inbox.some((e) => e.id === id),
+    );
 
 /** Every stained-glass plate in the game, tier by tier: the player's own rites above, Fausto's
  *  approach below. A new one is one more entry here and its words in `strings.vitreae.windows`. */
@@ -72,13 +74,14 @@ export const VITREAE: readonly (readonly VitreaDef[])[] = [
     },
     {
       id: 'beast',
-      src: FAUSTO_SUBLIMINALS['fausto-3']!,
+      src: FAUSTO_SUBLIMINALS['fausto-3-friend']!,
       focus: 0.38,
       light: '#c2331c',
-      seen: earned('fausto-3'),
+      // Either form of his third letter, or the one it replaced, which an older save may have earned.
+      seen: earned('fausto-3-friend', 'fausto-3-foe', 'fausto-3'),
     },
     {
-      // His fourth letter has no plate; the fourth plate is the knock's, the fifth letter.
+      // The knock.
       id: 'guest',
       src: FAUSTO_SUBLIMINALS['fausto-5']!,
       focus: 0.52,

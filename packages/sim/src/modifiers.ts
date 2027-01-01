@@ -60,8 +60,8 @@ import { syngraphaFenusRateMul, syngraphaSurrenderChargeMul } from './syngraphae
 import { aurevoraEfficiencyMul } from './apex.js';
 import { indagatioInvestmentEfficiencyMul, indagatioInvestmentGold } from './indagatio.js';
 import { callBuffMultipliers } from './callBuffs.js';
-import { ECLIPSED_MUL, FRAYING_INFLUENCE_MUL } from './constants.js';
-import { frayingActive } from './emails.js';
+import { REVERSE_CRUCIFIED_MUL, SMITTEN_INFLUENCE_MUL } from './constants.js';
+import { smittenActive } from './emails.js';
 import {
   sigilEffectStack,
   sigilModifierContributions,
@@ -348,13 +348,13 @@ export function computeModifiers(state: GameState): Modifiers {
   // player efficiency. Top-level, carries across lifetimes.
   const erinyesStackMul = 2 ** (state.erinyesEfficiencyStacks ?? 0);
 
-  // Fausto Cescru's curse (05, the adversary): while his fourth letter sits unbroken in the inbox,
+  // Fausto Cescru's curse (05, the adversary): while his third letter sits unbroken in the inbox,
   // reprobate generation, influence gain and gold gain each run two-thirds slower (×0.33). Lifted the
   // moment the email is deleted (`flagFaustoCurse` clears) — the in-fiction "as long as these words
   // remain" tell. A single flat multiplier folded into the three affected rates below (ADR-022).
-  const faustoCurseMul = state.lifetime.flagFaustoCurse === true ? ECLIPSED_MUL : 1;
-  // Fraying (05, ADR-047): Father Stahl's second letter costs a fifth of influence gain until he dies.
-  const frayingMul = frayingActive(state) ? FRAYING_INFLUENCE_MUL : 1;
+  const faustoCurseMul = state.lifetime.flagFaustoCurse === true ? REVERSE_CRUCIFIED_MUL : 1;
+  // Smitten (05, ADR-048): Father Stahl's second letter costs a fifth of influence gain until he dies.
+  const smittenMul = smittenActive(state) ? SMITTEN_INFLUENCE_MUL : 1;
   // Invocation effect magnitudes. Each per-copy factor marked "(× invEff)" is scaled by the
   // all-invocation × per-Sin invocation-effect multiplier (`invEffFor(sin)`) — NOT player efficiency
   // (the player-efficiency coupling was removed; the demonic court now scales only with invocation
@@ -491,7 +491,7 @@ export function computeModifiers(state: GameState): Modifiers {
       (hasSpecunitas ? 3 : 1) * // Specunitas (apex Vanagloria): ×3 influence gain/s
       sc('influenceRateMul') *
       cb.influenceRateMul * // eager-hands / ministry / social-platform / parish call buffs (gain ≡ regen)
-      frayingMul * // Fraying (05): ×0.8 until Father Stahl dies
+      smittenMul * // Smitten (05): ×0.8 until Father Stahl dies
       faustoCurseMul, // Fausto's curse (05): ×0.33 while his fourth letter remains
 
     maxInfluenceMul: maxInfluenceMulV,

@@ -138,9 +138,9 @@ describe('one living person, one soul', () => {
 
   it('claims nothing for Reuben, Maren Holt or Father Stahl', () => {
     const base = createInitialState('s', 0);
-    const mail = { id: 'reuben-2', receivedAt: 0, readAt: null, sentAt: base.calendar.at };
+    const mail = { id: 'reuben-3', receivedAt: 0, readAt: null, sentAt: base.calendar.at };
     const written: GameState = { ...base, lifetime: { ...base.lifetime, inbox: [mail] } };
-    const met = answerEmail(written, 'reuben-2', 1, 0);
+    const met = answerEmail(written, 'reuben-3', 1, 0);
     expect(met.flagReubenDead).toBe(true);
     const ward = applyCallEffects(met, [{ kind: 'setFlag', flag: 'flagMarenDead' }]);
     expect(ward.flagMarenDead).toBe(true);

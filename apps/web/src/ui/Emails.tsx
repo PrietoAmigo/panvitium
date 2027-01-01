@@ -7,15 +7,10 @@ import {
   strings,
   type MailReply,
 } from '@panvitium/shared';
-import { emailReplyClosed, type ReceivedEmail } from '@panvitium/sim';
+import { CURSED_EMAIL_IDS, emailReplyClosed, type ReceivedEmail } from '@panvitium/sim';
 import { useGameStore } from '../store/gameStore.js';
 
 const E = strings.emails;
-
-/** The id of Fausto Cescru's fourth letter — the one that carries his curse (sim: `flagFaustoCurse`,
- *  set on its delivery, lifted when it is deleted). While the curse is in force this email glows in
- *  the inbox list, so the player can find — and break — the words holding it. */
-const CURSE_EMAIL_ID = 'fausto-4';
 
 // --- Derived presentation (a rendered email has no avatar or snippet) ---------------------
 
@@ -556,7 +551,7 @@ export function EmailsGroup(): ReactElement {
               const unread = e.readAt === null;
               const selected = e.id === current?.id;
               const answered = e.answeredReply != null;
-              const cursed = curseActive && e.id === CURSE_EMAIL_ID;
+              const cursed = curseActive && CURSED_EMAIL_IDS.includes(e.id);
               return (
                 <button
                   key={e.id}

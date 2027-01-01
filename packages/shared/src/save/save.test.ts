@@ -159,7 +159,7 @@ describe('reprobate-dynamics pools — ADR-023 additive-optional', () => {
   });
 
   it('schemaVersion is v19 (Imperium no longer delegable bumped it again)', () => {
-    expect(CURRENT_SCHEMA_VERSION).toBe(19);
+    expect(CURRENT_SCHEMA_VERSION).toBe(20);
   });
 });
 
@@ -732,12 +732,11 @@ describe('the fictional calendar on the wire (ADR-044, ADR-045)', () => {
       calendar: { at: Date.UTC(2019, 1, 28, 9), carry: 0.25 },
       world: {
         stageAt: { 1: Date.UTC(2016, 0, 1), 2: Date.UTC(2017, 0, 1) },
-        mailGap: 61.5,
         departureSin: 'ira',
       },
       wardAt: Date.UTC(2018, 0, 1, 3),
       playSeconds: 5400.5,
-      flagFraying: true,
+      flagSmitten: true,
       lifetime: {
         ...base.lifetime,
         inbox: [
@@ -759,18 +758,18 @@ describe('the fictional calendar on the wire (ADR-044, ADR-045)', () => {
     expect(deserializeGameState(wire)).toEqual(state);
   });
 
-  it('omits the time played and Fraying from a fresh save, and reads them absent', () => {
+  it('omits the time played and Smitten from a fresh save, and reads them absent', () => {
     const wire = serializeGameState(createInitialState('s', 0));
     expect(wire).not.toHaveProperty('playSeconds');
-    expect(wire).not.toHaveProperty('flagFraying');
+    expect(wire).not.toHaveProperty('flagSmitten');
     expect(deserializeGameState(wire).playSeconds).toBe(0);
-    expect(deserializeGameState(wire).flagFraying).toBeUndefined();
+    expect(deserializeGameState(wire).flagSmitten).toBeUndefined();
   });
 
   it('omits an empty world, but never the date', () => {
     const wire = serializeGameState(createInitialState('seed', 1_000));
     expect('world' in wire).toBe(false);
     expect(wire.calendar).toEqual({ at: Date.UTC(2015, 0, 1, 9), carry: 0 });
-    expect(deserializeGameState(wire).world).toEqual({ stageAt: {}, mailGap: 0 });
+    expect(deserializeGameState(wire).world).toEqual({ stageAt: {} });
   });
 });

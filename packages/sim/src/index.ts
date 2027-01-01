@@ -30,6 +30,5 @@ export * from './eternal.js';
 export * from './achievements.js';
 export * from './calendar.js';
 export * from './world.js';
-export * from './bulletins.js';
 export * from './emails.js';
 export * from './phone.js';

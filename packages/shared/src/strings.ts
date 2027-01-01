@@ -129,8 +129,8 @@ export const strings = {
   buffs: {
     label: 'Buffs and debuffs',
     // The two standing curses that arrive by letter. Their magnitudes come from the sim's constants.
-    eclipsed: 'Eclipsed',
-    fraying: 'Fraying',
+    reverseCrucified: 'Reverse crucified',
+    smitten: 'Smitten',
     // A call buff kept from a save made before calls were named on their buffs.
     unknownCall: 'The line',
   },
@@ -655,14 +655,14 @@ export const strings = {
         from: 'Gideon Reyes',
         addr: 'g.reyes@reyes-stewardship.com',
         subject: 'Welcome home, and a frank word about the float',
-        body: 'Welcome back.\n\nI will be blunt, because you pay me to be: while you were away the cash ran perilously close to the bone, closer than I am comfortable with. The holdings I steward, the shops, the property, the legitimate book, kept the lights on and the staff paid, which is precisely why they are the part that survives a long absence. The rest of what you keep your own counsel on does not survive you being unreachable, and that is your affair, not mine.\n\nMy proposal is simple: hand me a larger share to manage on the usual percentage. Think on it. Glad you are home.\n\nBest,\nGideon',
+        body: 'Welcome back.\n\nI will be blunt, because you pay me to be: while you were away the cash ran perilously close to the bone, closer than I am comfortable with. The holdings I steward, the shops, the property, the legitimate book, kept the lights on and the staff paid, which is precisely why they are the part that survives a long absence. But I lose oversight of the part managed by yourself.\n\nMy proposal is simple: hand me a larger share to manage on the usual percentage to try and minimize the financial risk of your long absences. Think on it. Glad you are home.\n\nBest,\nGideon',
         replies: [{ text: 'no worry how are you', effect: 'No mechanical effect.' }],
       },
       'gideon-2': {
         from: 'Gideon Reyes',
         addr: 'g.reyes@reyes-stewardship.com',
         subject: 'A delicate matter about the house',
-        body: "A delicate one. I have had word, more than once now, that the household helps itself while you are away. Silver, small valuables and I'm guessing other things...\n\nSeveral of my clients in your bracket use Hearthstone Protective: discreet, bonded, and they ask no questions about what is behind which door. I can make the introduction today if you want the house watched the next time you travel. Your call.\n\nOn a lighter note, how has the weather been treating you?\n\nBest,\nGideon",
+        body: "A delicate one. I have had word (more than once now) that the household helps itself while you are away. Silver, small valuables and I'm guessing other things...\n\nSeveral of my clients in your bracket use Hearthstone Protective: discreet, bonded and they ask no questions about what is behind which door. I have contacts there, I can make the introduction today if you want the house watched the next time you travel. Your call.\n\nOn a lighter note, how has the weather been treating you?\n\nBest,\nGideon",
         replies: [
           {
             text: 'you and i are not good at small talk ... weather ?',
@@ -674,14 +674,15 @@ export const strings = {
         from: 'Gideon Reyes',
         addr: 'g.reyes@reyes-stewardship.com',
         subject: "Whoever it is, don't let them poach you",
-        body: 'I have to say it: your last few calls have been inspired. The timing on the new ventures, the way the book is suddenly throwing off cash like it never has, it is the cleanest run I have seen from you. Either you have found yourself a second advisor you are not telling me about, or you have gotten frightening good at this.\n\nWhoever is whispering in your ear, do not you dare let them poach you off me. I would be lost.\n\nBest,\nGideon',
+        body: 'I have to say it: your last few calls have been inspired. The timing on the new ventures, the way the book is suddenly throwing off cash like it never has, it is the cleanest run I have seen from you. Either you have found yourself a second advisor you are not telling me about, or you have gotten frightening good at this.\n\nWhoever is whispering in your ear, do not you dare let them poach you off me haha.\nSeriously.\n\nBest,\nGideon',
+        replies: [{ text: 'I forget how clever i can be', effect: 'No mechanical effect.' }],
       },
       'gideon-4': {
         from: 'Gideon Reyes',
         addr: 'g.reyes@reyes-stewardship.com',
         subject: 'I have stopped asking questions',
-        body: "Everything is printing money. As if the stars aligned on us. It seems quite strange becuase most of the managed capital should be impacted by the ongoing depression; in case it's you behind and I could somehow support this going on, please let me know.\n\nBest,\nGideon",
-        replies: [{ text: 'I forget how clever i can be', effect: 'No mechanical effect.' }],
+        body: "Everything is printing money. The dumpsters behind the burger place seem a long way from here, thankfully. Quite strange because most of the managed capital should be impacted by the ongoing depression; in case it's you behind and I could somehow support this going on, please let me know how.\n\nBest regard,\nGideon",
+        replies: [{ text: 'calls', effect: 'No mechanical effect.' }],
       },
 
       // ── The world: the Almanac, and Gideon on the state of things, in all their copies ──
@@ -710,14 +711,14 @@ export const strings = {
         from: 'Fr. Tom Brennan',
         addr: 'frtom@sacredheart-parish.org',
         subject: 'Bless you, and pay the whispers no mind',
-        body: "Bless you, truly. The gift came through and it has already done real good: the boiler in the old chapel is finally fit to replace, the pantry shelves are full for the first time in longer than I like to say, and the after school room has a roof that no longer weeps when it rains. I will make the obligatory joke about your accountant loving the write off, and then I will tell you it was a joke, because I know why you really give and it's appreciated.\n\nI will be honest with you, since we are friends: I have heard untasteful whispers that you have a hand in unsavoury trades. I do not believe a word of it. Men like you always draw the small and the envious, who would rather pull a good man into the mud than look at their own feet. Pay them no mind, as I do.\n\nYou have a friend in me.\n\nFr. Tom",
+        body: "Bless you, truly. The gift came through and it has already done real good: the boiler in the old chapel is finally fit to replace, the pantry shelves are full for the first time in longer than I like to say and the after school room has a roof that no longer weeps when it rains. I have to make the obligatory joke about your accountant loving the write off (because I know why you really give and it's appreciated).\n\nI will be honest with you, since we are friends: I have heard untasteful whispers that you have a hand in unsavoury trades. I do not believe a word of it. Men like you always draw the small and the envious, who would rather pull a good man into the mud than look at their own feet. Pay them no mind, as I do.\n\nYou have a friend in me.\n\nFr. Tom",
         replies: [
           {
             text: 'Thank YOU, Father. I would do anything to keep this Parish standing. As you know the evil is always lurking, the lies will not stop me from bringing good to this world. TY&KR.',
             effect: 'No mechanical effect.',
           },
           {
-            text: 'You will soon bow before me, and blood will pour out of your every pore. I will lick it with my eyes.',
+            text: 'You will soon bow before me and blood will pour out of your every pore. I will lick it with my eyes.',
             effect: 'Sets flagFatherMad = 1 (the priest turns against the player).',
           },
         ],
@@ -732,7 +733,7 @@ export const strings = {
         from: 'Fr. Emil Stahl',
         addr: 'e.stahl@aldermoor-diocese.org',
         subject: 'This is not an inquiry',
-        body: "You're not the first one I've faced or the first one who's tried. We will make sure you're not fed. I want you to know it's me.\nThis is not an inquiry. I have written down what you are and put it before the law and before the Church, over my own signature. If the law is slow and the Church is timid, I am neither.\nYou can save you money and lawyers, I will not be deterred by none. I am going to tear you roots apart.\n\nRepent.\n\nFr. Emil Stahl",
+        body: 'This is not an inquiry. I have written down what you are involved in and put it before the law and before the Church, over my own signature. If the law is slow and the Church is timid, I am neither.\nYou can save you money and lawyers, I will not be deterred by none. I am going to tear you roots apart.\nRepent before it is too late.\n\nFr. Emil Stahl',
       },
       'parish-2': {
         from: 'Sacred Heart Parish',
@@ -744,13 +745,13 @@ export const strings = {
         from: 'Fr. Emil Stahl',
         addr: 'e.stahl@aldermoor-diocese.org',
         subject: 'I have stood in the street and watched it',
-        body: "I have stood in the street and watched it unfold. It runs from one source and you've made clear it's you.\nAs reciprocity is my law, I want you to know it is me.\nStahl",
+        body: "I have stood in the street and watched it unfold. It runs from one source and you've made clear it's you.\nAs reciprocity is my law, I want you to know it is me.\n\nStahl",
       },
       'parish-3': {
         from: 'Sacred Heart Parish',
         addr: 'bulletin@sacredheart-parish.org',
         subject: 'What are we for if not this',
-        body: 'Sacred Heart Parish, monthly bulletin.\n\nWe have lost more of our own this year, good people who slid into the bottle, the pill, the screen, the easy ruin and did not climb back out, even with our help. It forces the hard question on a parish: what are we for if not to stand between a soul and that long fall.\n\nWe do not have a new answer. We have only the single, old one: that Grace is real and the Greater Good is worth the keeping and the effort.\n\nA deserved mention and a word of thanks to our new friend Fausto, whose generosity, philantrophy and steady counsel have carried us through a season we could not have weathered alone. God keep you all.',
+        body: 'Sacred Heart Parish, monthly bulletin.\n\nWe have lost more of our own this year, good people who slid into the bottle, the pill, the screen, the easy ruin and did not climb back out, even with our help. It forces the hard question on a parish: what are we for if not to stand between a soul and that long fall.\n\nWe do not have a new answer. We have only the single, old one: that Grace is real and the Greater Good is worth the keeping and the effort.\n\nA deserved mention and a word of thanks to our new friend Fausto, whose generosity, philanthropy and steady counsel have carried us through a season we could not have weathered alone. God keep you all.',
       },
       'fr-greaves-1': {
         from: 'Fr. Anselm Greaves',
@@ -764,63 +765,59 @@ export const strings = {
         from: 'Fausto Cescru',
         addr: 'fausto.cescru@cescru.es',
         subject: 'Fellow traveler',
-        body: 'For nine generations, the men of my family have travelled the road with which you have recently become acquainted. I had grown quite accustomed to the idea that everyone with whom I might discuss the particulars of the journey was buried in chapels.\n\nIt is a considerable pleasure to discover that I was mistaken.\n\nOne question, if I may. By whom were you taught? Even a surname would be most welcome. You see, there is a fair chance I have some of his books.\n\nForgive me for writing without a proper personal introduction.\nMy name is Fausto Cescru.',
-        replies: [
-          {
-            text: 'I will end your lineage.',
-            effect:
-              'Closes the friendly branch (flagFCThreatSent = true): Fausto #2 and #3 never fire.',
-          },
-        ],
+        body: 'For countless generations, the men of my family have travelled a road with which it seems you could have recently become acquainted. I had grown quite accustomed to the idea that everyone with whom I might discuss the particulars of the journey was buried in chapels.\n\nIt is a considerable pleasure to discover that I was mistaken.\n\nOne question, if I may. By whom were you taught? Even a surname would be most welcome. You see, there is a fair chance I have some of his books.\n\nForgive me for writing without a proper personal introduction.\nMy name is Fausto Cescru.',
       },
       'fausto-2': {
         from: 'Fausto Cescru',
         addr: 'fausto.cescru@cescru.es',
         subject: 'A proper home',
-        body: 'Before I was permitted my first descent, they had me copy, in my own hand, the account of every known journey undertaken, by a member of our family or else. I was nineteen when I began and thirty when they took the pen from me.\n\nYou have accomplished considerably more in the interval between my two letters.\n\nI have given your circumstances some thought. My library is rather extensive, my health is excellent, and I have reached an age at which the absence of a suitable heir has begun to inconvenience me. I wonder whether you might consider spending some time here as my pupil. I should be delighted to receive you, and naturally all expenses would be mine.\n\nOnly a small formality would be required of you. Before your arrival, I should like a written account of the precise manner in which you accomplish your descents. Every detail is of interest, however insignificant it may seem to you. You will find me a most attentive reader.\n\nYours truly,\nFausto',
+        body: 'Before I was permitted my first descent, they had me copy, in my own hand, the account of every known journey undertaken, by a member of our family or else. I was nineteen when I began and thirty-one when they took the pen from me.\n\nYou have pushed for considerably more in the interval between my two letters. This acknowledgement is both compliment and reproval.\n\nI have given your circumstances some thought. My library is rather extensive, my health is excellent, and I have reached an age at which the absence of a suitable heir has begun to inconvenience me. I wonder whether you might consider spending some time here as my pupil. I should be delighted to receive you, and naturally all expenses would be mine.\n\nOnly a small formality would be required of you. Before your arrival, I should like a written account of the precise manner in which you accomplish your descents. Every detail is of interest, however insignificant it may seem to you. You will find me a most attentive reader.\n\nYours truly,\nFausto',
+        replies: [
+          {
+            text: 'Voy a decapitar tu linaje.',
+            effect:
+              'Closes the friendly branch (flagFCThreatSent = true): the third letter is fausto-3-foe, not fausto-3-friend.',
+          },
+        ],
       },
-      'fausto-3': {
+      // His third letter, one of the two: to an enemy, or to a friend. Both carry the same curse.
+      'fausto-3-foe': {
         from: 'Fausto Cescru',
         addr: 'fausto.cescru@cescru.es',
-        subject: 'I would like to know',
-        body: 'Eleven years my father spent below on his last descent. I was seven when he kissed me goodbye. Upon his return, he shook my hand and introduced himself.\n\nI mention this because I recently had occasion to enquire how long you had been away.\n\nThey asked me which time. I confess I found that rather charming.\n\nI hope you will forgive a small indiscretion on my part. I have had your environment observed for some time now. Your affairs appear to be in excellent order.\n\nOne small difficulty remains in my understanding of the matter. By what means do you accomplish the passage? Exactly where in the house do you keep the artifact concerned? You are most welcome to send a drawing if you find the arrangement difficult to describe.\n\nWith every good wish,\nFausto',
+        subject: 'Quisiera saber',
+        body: 'Mi linaje, dices. Imbécil. Es el tuyo.\n\nPensaba callármelo por decoro. Mi casa tuvo un hijo de más, parido en una cuadra, y mi casa, que siempre ha sido demasiado blanda, le dio techo, le dio nombre y le dio un sitio en la mesa. Lo pagó como pagan los perros. Esperó a que su padre bajara. Esperó a que no quedase aquí arriba más que el cuerpo, tendido, sin nadie dentro que pudiera levantar una mano, y lo degolló como a un cerdo. A su propio padre. Nadie ha caído nunca tan bajo, y en esta familia, créeme, sabemos medir lo bajo que se cae.\n\nDe ahí vienes tú. De ese bastardo, de ese parricida, de ese cobarde hijo de la gran puta. Y todo lo que salió después de él ha sido lo mismo: ladrones, ratas, sanguijuelas, malnacidos, mierda con un apellido robado. Generación tras generación de escoria revolcándose en la misma pocilga, y al final de todos ellos tú, que encima has aprendido a escribir.\n\nNo se fue con las manos vacías. Se llevó un libro. Tengo miles, y de cada uno puedo decirte de memoria lo que pone en cada página. De ese conservo el hueco en el estante. Mando que le quiten el polvo todas las semanas, y el último que me preguntó de qué trataba ya no trabaja en esta casa.\n\nTe pregunté quién te había enseñado. Ya no hace falta que contestes.\n\nQui hanc epistulam legit aut tenet, maledictus esto. Marcescat sanguis eius, deficiant manus eius, et aurum eius in cinerem vertatur. Quamdiu haec verba manent, manet maledictio.\n\nPúdrete,\nFausto Cescru',
       },
-      'fausto-4': {
+      'fausto-3-friend': {
         from: 'Fausto Cescru',
         addr: 'fausto.cescru@cescru.es',
         subject: 'You should keep it',
-        body: 'You will perhaps remember the rather amusing misunderstanding at the gate that first prompted me to write to you.\n\nYesterday, upon presenting myself there, I was asked whether I was a pupil of yours.\n\nI thought you might enjoy that.\n\nI have been reflecting on the extraordinary progress you have made and have come to the conclusion that a somewhat more leisurely pace would be beneficial to us both. I have taken the liberty of making a small arrangement to that effect. I trust it will cause you no undue inconvenience.\n\nQui hanc epistulam legit aut tenet, maledictus esto. Marcescat sanguis eius, deficiant manus eius, et aurum eius in cinerem vertatur. Quamdiu haec verba manent, manet maledictio.\n\nWith my warmest regards,\nFausto Cescru',
+        body: 'I have been reflecting on the extraordinary progress you have made and have come to the conclusion that a somewhat more leisurely pace would be beneficial to us both. Ours was never a road to be taken at a run and I should so dislike to see you out of breath.\n\nI have taken the liberty of making a small arrangement to that effect. I trust it will cause you no undue inconvenience.\n\nQui hanc epistulam legit aut tenet, maledictus esto. Marcescat sanguis eius, deficiant manus eius, et aurum eius in cinerem vertatur. Quamdiu haec verba manent, manet maledictio.\n\nWith my warmest regards,\nFausto Cescru',
       },
       'fausto-5': {
         from: 'Fausto Cescru',
         addr: 'fausto.cescru@cescru.es',
-        subject: 'Little pig',
-        body: "Then I'll huff, and I'll puff...",
+        subject: 'Cerdito bastardo',
+        body: 'Entonces, soplaré y soplaré...',
       },
 
-      // The madman - Reuben Marsh. Deliberately UNSPACED: one run-on block per letter, no paragraph
-      // breaks; he does not bother with any of that. The first letters of his sentences spell ALTAR PATH,
-      // OBSIDIAN, PERTURBATION and SPIRE RISING, one per letter, so never split or reorder a sentence.
+      // The madman - Reuben Marsh. Deliberately UNSPACED: run-on letters with no paragraph breaks and
+      // his own spelling; he does not bother with any of that. The first letters of the sentences of
+      // his third spell SAME BLOOD, so never split or reorder one there.
       'reuben-1': {
         from: 'Reuben Marsh',
         addr: 'bigroym@freemaily.com',
         subject: 'about your bottom room what i built',
-        body: "All square between us on the money, sir, I'll say that first, you paid me every penny and you paid it prompt, so this ain't me after more. Long and short of it is that bottom room, the one you had me build round the old stone, with the black floor and the white posts, just how you asked for it. That stone's got cuts in it like nothing I ever cut meself, and it's got a pull on it and all, a sideways sort of pull, like the floor's been tipped and nobody's told your feet. And ever since the first day of that job I been having the one same dream, every night, I'm stood in that room and then there ain't no floor and I'm falling down in the dark and it don't never stop. Reckon you'll laugh, and I ain't a soft sort of man, I lay me bricks and I eat me tea and I ain't scared of no room, I'm only saying it's every night. Probably it's nowt, me brother-in-law says it's cheese. All the same I thought somebody ought to warn you, what with you living on top of it, cos you might not know what you got down there. Tell us if you ever dreamt owt like it, or if whoever you had that stone off ever said something, cos it started when the work did and I can't make it out. Hope I done right to write, sir, and pardon a daft old mason for bothering you.\nReuben Marsh",
+        body: "All square between us on the money, sir, I'll say that first, you paid me every penny and fast, so this ain't me after more. Long and short of it is that bottom room, the one you had me build round the old stone, with the black floor and the white posts, just how you asked for it. That stone's got cuts in it like nothing I ever cut myself and it's got a pull on it and all, like a sideways sort of pull like the floor's been tipped and nobody's told your feet. All these nights I have been having the one same dream, every night, I'm stood in that room and then there ain't no floor and I'm falling down in the dark. Right, I know what you think but I ain't a soft sort of man, I lay bricks and I drink tea and I ain't usually scared I'm saying it's every night...\nI thought somebody had to warn you, what with you living on top of it becauase you might not know what you got down there. If you ever dream something like it or if whoever you had that stone off ever said something, becuase it started when the work did and I can't make it out. Hope this helps and pardon a daft old mason for bothering you.\nReuben Marsh",
       },
       'reuben-2': {
         from: 'Reuben Marsh',
         addr: 'bigroym@freemaily.com',
         subject: 'i touched it and im sorry i had to tell someone',
-        body: "Only I weren't straight with you last time, sir, I touched it. Bare hand, flat on the stone, the last day, when the lads was loading the van, I just wanted to feel how them cuts was done. Stood in the baker's Tuesday and the girl had to ask me four times what I was after, and she says I'd been stood there an hour. It were warm, sir, and a stone down a hole like that ain't never warm. Don't matter that I only done it the once and no longer than it takes to say so, look at the state of me. I been going round and round it and what I can't get past is you, cos you live on top of that stone, you eat your dinner over it and you sleep over it, and nobody could do that and not feel nothing, it ain't possible. And you never wrote back, so either you're worse off than what I am or you know something and you ain't telling. Now I'm asking you plain, sir, and I need you to answer me this time, I need you to, what is that stone?\nReuben Marsh",
+        body: "I weren't straight with you last time, I touched it. Bare hand flat on the stone the last day when the lads were loading the van I just wanted to feel how the cuts were done. Stood in the baker's Tuesday and the girl had to ask me four times what I was after and she says I'd been stood there three minutes. It was warm and a stone like that is not warm. I only did it once and no longer than it takes to say so but now look at the state of me. I been going round and round it and what I can't get past is you, becauase you live on top of that stone, you eat your dinner over it and you sleep over it, and nobody could do that and not feel nothing, it ain't possible. And you never wrote back, so either you're worse off than what I am or you know something and you ain't telling. Now I'm asking you plain and I need you to answer me this time, please what is that stone?\nReuben Marsh",
         replies: [
           {
             text: "If you contact me again I'll call the police.",
             effect: 'No mechanical effect.',
-          },
-          {
-            text: "You're right about everything, let's meet and I'll explain.",
-            effect:
-              'Sets flagReubenDead = 1 (ends the mason; stops his later letters). No soul: he dies uncorrupted.',
           },
         ],
       },
@@ -828,7 +825,7 @@ export const strings = {
         from: 'Reuben Marsh',
         addr: 'bigroym@freemaily.com',
         subject: 'theres others, i been mapping it',
-        body: "Proper good news, sir, I can feel it all now, or enough of all of it to be getting on with. Everything's got a lean to it, see, the trees and the kettle and folk in the street, it all leans towards the bad spots, so I shut me eyes and I put a pin in the map where it's leaning to. Right under your house is one, but you know that, and I found two more besides. There's one over in Spain and there's a fella stood on top of it, a proper powerful fella, near as strong as you, I could feel him looking down his nose at me from here. Under Chile's where they had the biggest shake there ever was, did you know that, donkey's years back, and they reckon the ground there still ain't sat quiet. Reason is it's soft ground, and soft ground shakes worse than hard, me old foreman learnt me that, he hit a bucket of wet sand with a shovel to show me, and I reckon folk is the same, and I reckon I must be soft after all. Bless her, me wife used to let me go on like this all night, she'd sit there with her knitting and say go on then, Reuben, and she weren't even listening. Anyhow. There ain't so much of me left over for the rest of it, that's the only thing, I put me boots on yesterday and I couldn't think whose they was, and I didn't mind. It's nice, sir, that's what I never expected, it's like when you been carrying the hod all day and somebody lifts it off you. Only that Spanish one ain't nice, and he's got his face turned your way, so you mind yourself. Nobody else I can tell, so I'm telling you.\nReuben Marsh",
+        body: "So I been sat with it long enough now and this is only to tell you I don't care no more. All that asking I did about the stone, well you can keep it, I ain't asking now. My hands have stopped shaking and I had my tea and I went down in the dark same as every night and I did not mind it. Every bone I got knows you're something bad, not the stone and not the room, you. But you ain't the only one, there's another thing like you only farther off, I been at it with the map and he's a long way past the edge of it. Like a scream you are, top of your lungs and no breath took, I hear you over the kettle and over the telly and over my own self talking. Other one is more like the drone on a bagpipe, that one low note what sits under the tune and never lets up. Only now can I hear him clear but he's been there a good while, longer than you I reckon, it's just nobody notices a drone till they do. Do what you like with that, it's all one to me.\nReuben Marsh",
         replies: [
           {
             text: "Stop writing to me, you've had me mistaken and I've let the police know you're a stalker. Weirdo.",
@@ -837,7 +834,7 @@ export const strings = {
           {
             text: "You're right about everything, let's meet and I'll explain.",
             effect:
-              'Sets flagReubenDead = 1 (ends the mason; stops his later letters). No soul: he dies uncorrupted.',
+              'Sets flagReubenDead = 1 (ends the mason; stops his last letter). No soul: he dies uncorrupted.',
           },
         ],
       },
@@ -845,7 +842,7 @@ export const strings = {
         from: 'Reuben Marsh',
         addr: 'bigroym@freemaily.com',
         subject: 'i cant carry your room anymore',
-        body: "Sir, I'm sat in me kitchen, only I ain't, I can see the table and I can see the stairs going down through the middle of it, and it's the stairs what's real. Posts is growing down there, eight of them with crowns on and a ninth one coming up black between them, and you're knelt at it with your teeth in it, and it's got your face. I prayed on it nine nights and something was listening right enough, but there ain't enough light left up there to fill a candle, not against this. Reckon there's no door out of it, not for me nor nobody, and I looked. Even so I been busy, I been down the library and I rung folk up in Spain what couldn't understand me, and I found out who he is, the other one, his name and his house and all of it. Right or wrong I wrote to him, I told him where you are and what you're at, so he'd come and stop it. I won't put his name down here in case you ain't met him yet. Same muck as you he is, don't think I took him for any better, I just want the two of you shut in the one room till there ain't none left of either. It's wicked, what you done, and it's wicked, what I done, cos I built it for you, every brick, and I laid that floor dead level. Nobody's going to forgive you, sir, and I ain't asking it for you. God forgive me, though, I'm only a daft old mason, and I can hear you chewing.\nReuben",
+        body: "I found out who he is, his name and his house and all of it. Right or wrong I wrote to his people and I told them where you are and what you're at so he'd come and stop it. I won't put his name down here in case you didnt met him yet. Same muck as you he is, I mean SAME. don't think I took him for any better, I just want the two of you shut in the one room till there is none left of either\nGod forgive me. I can hear you below",
       },
     },
   },
