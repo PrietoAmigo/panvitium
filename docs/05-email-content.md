@@ -329,10 +329,10 @@ could otherwise bring about.*
 ## The national news
 
 ### `newsletter-ward`
-- **From:** National News Bulletin, `alerts@national-news-bulletin.com`
+- **From:** National News Bulletin, `newsletter@national-news-bulletin.com`
 - **Subject:** Nurse and priest dead in hospital ward
 - **Body:**
-  > BREAKING NEWS
+  > NATIONAL NEWS BULLETIN
   >
   > {ward|when}, a nurse was strangled to death by a priest on the palliative ward of a county
   > hospital. He then took his own life with a scalpel from a dressing trolley. Police are not
@@ -350,14 +350,14 @@ could otherwise bring about.*
   >
   > This is a developing story.
   >
-  > You are receiving this email because you signed up for Breaking News. Too many alerts? Choose
-  > only the stories that matter to you.
+  > You are receiving this email because you are subscribed to the National News Bulletin. You can
+  > manage your subscription or unsubscribe at any time.
 - **Answers:** none.
 - **Trigger:** 1 minute after `flagMarenDead = 1` (Father Stahl's call answered with [IMPERIUM]).
 - **Effect:** its arrival earns the achievement "The Last Rite". No soul is minted for either death.
-- *Author note: a wire report to the whole country, in place of the Almanac since ADR-048.
-  `{ward|when}` is the night itself, frozen from `wardAt`, however long the player was away. The nurse
-  is Maren Holt, the priest Father Stahl; the report names neither and offers no cause.*
+- *Author note: an issue of the national bulletin, in place of the Almanac since ADR-048. `{ward|when}`
+  is the night itself, frozen from `wardAt`, however long the player was away. The nurse is Maren Holt,
+  the priest Father Stahl; the report names neither and offers no cause.*
 
 ---
 

@@ -30,8 +30,14 @@ export interface WorldMail {
 const letter = (...paragraphs: readonly string[]): string => paragraphs.join('\n\n');
 
 const ALMANAC = { from: 'The Riverside Almanac', addr: 'editor@riverside-almanac.com' } as const;
-const NEWS = { from: 'National News Bulletin', addr: 'alerts@national-news-bulletin.com' } as const;
+/** The national bulletin the player subscribes to: the sender and the footer of all its mail. */
+const NEWS = {
+  from: 'National News Bulletin',
+  addr: 'newsletter@national-news-bulletin.com',
+} as const;
 const GIDEON = { from: 'Gideon Reyes', addr: 'g.reyes@reyes-stewardship.com' } as const;
+const NEWS_FOOTER =
+  'You are receiving this email because you are subscribed to the National News Bulletin. You can manage your subscription or unsubscribe at any time.';
 
 export const worldMail = {
   // ── The county's own paper: Winifred Oakes, who reports what can be seen from the footbridge.
@@ -113,20 +119,20 @@ export const worldMail = {
       },
     },
   },
-  // The night on the ward is news to the whole country: a wire report, and not the paper's own.
+  // The night on the ward is news to the whole country: the national bulletin's, and not the paper's own.
   'newsletter-ward': {
     ...NEWS,
     copies: {
       ordinary: {
         subject: 'Nurse and priest dead in hospital ward',
         body: letter(
-          'BREAKING NEWS',
+          'NATIONAL NEWS BULLETIN',
           '{ward|when}, a nurse was strangled to death by a priest on the palliative ward of a county hospital. He then took his own life with a scalpel from a dressing trolley. Police are not looking for anyone else.',
           'The priest had been let onto the ward to sit with a dying man. A second patient, who cannot leave her bed, saw all of it. Staff were brought to the room by her screams.',
           'Investigators say there was no quarrel between the two that anyone knows of, and have given no motive. Neither has been named. The diocese confirmed that the priest was in good standing and declined to comment further.',
           'A colleague described the nurse as someone who "sat with people so that they would not be by themselves at the end". The local parish says its church will stay open.',
           'This is a developing story.',
-          'You are receiving this email because you signed up for Breaking News. Too many alerts? Choose only the stories that matter to you.',
+          NEWS_FOOTER,
         ),
       },
     },
