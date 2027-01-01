@@ -2936,42 +2936,7 @@ body {
   touch-action: pan-y pinch-zoom;
   user-select: none;
 }
-/* Cover the fixed gold reflections in cathedral.webp with unlit stone.
-   The selected window casts its colour on the floor above this layer. */
-.vitreae-wall::before {
-  content: '';
-  position: absolute;
-  inset: 93% 0 0;
-  clip-path: polygon(
-    0 0,
-    10.5% 0,
-    10.5% 10%,
-    19.3% 10%,
-    19.3% 0,
-    80.6% 0,
-    80.6% 10%,
-    89.9% 10%,
-    89.9% 0,
-    100% 0,
-    100% 100%,
-    0 100%
-  );
-  background:
-    radial-gradient(ellipse 8% 40% at 15% 0, #000e, transparent),
-    radial-gradient(ellipse 8% 40% at 85% 0, #000e, transparent),
-    linear-gradient(#000c, transparent 26%, transparent 76%, #0008),
-    repeating-conic-gradient(
-      from -3deg at 50% -1400%,
-      #080705 0 0.1deg,
-      #ffffff13 0.16deg,
-      transparent 0.25deg 6deg
-    ),
-    repeating-linear-gradient(#060504 0 2%, #ffffff0c 2.8%, transparent 5% 31%),
-    url('/assets/panvitium/altar-stone.png') center / 43% 170%,
-    #332d29;
-  background-blend-mode: normal, normal, normal, normal, normal, multiply, normal;
-  pointer-events: none;
-}
+/* The selected window casts its colour on the unlit floor. */
 .vitreae-wall::after {
   content: '';
   position: absolute;
