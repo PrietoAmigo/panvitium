@@ -390,8 +390,9 @@ constraints in §9, and voices and channels follow the matrix in §10.
   The only sender who speaks the truth to you plainly, and the only force that genuinely contests you.
   He grows more aggressive and menacing as the climb goes on: the politeness burns off, the feelers
   become threats, and the threats become open moves against you. Threaten his lineage and he says what
-  he had kept back: yours is a branch of it, sprung from a bastard who killed his own father while the
-  father was below, and ran off with a book. He never admits that he does not know what was in it.
+  he had kept back: yours is a branch of it, sprung from a bastard who killed his own father and ran off
+  with the notes that, generations later, led you to your catalyst. He calls it only an artifact: he does
+  not know that it is an altar, and lets that slip without admitting it.
 
 **The Church (weather early, an active threat by the endgame)**
 
