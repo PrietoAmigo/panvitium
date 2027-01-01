@@ -392,7 +392,7 @@ constraints in §9, and voices and channels follow the matrix in §10.
   become threats, and the threats become open moves against you. Threaten his lineage and he says what
   he had kept back: yours is a branch of it, sprung from a bastard who killed his own father and ran off
   with the notes that, generations later, led you to your catalyst. He calls it only an artifact: he does
-  not know that it is an altar, and lets that slip without admitting it.
+  not know that it is an altar.
 
 **The Church (weather early, an active threat by the endgame)**
 

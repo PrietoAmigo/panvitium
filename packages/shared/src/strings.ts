@@ -780,12 +780,13 @@ export const strings = {
           },
         ],
       },
-      // His third letter, one of the two: to an enemy, or to a friend. Both carry the same curse.
+      // His third letter, one of the two: to an enemy, or to a friend. Both lay the same
+      // curse; the enemy's is worded for the blood they share.
       'fausto-3-foe': {
         from: 'Fausto Cescru',
         addr: 'fausto.cescru@cescru.es',
         subject: 'Quisiera saber',
-        body: 'Ya veo, de ahí vienes. De ese bastardo parricida, parido en una cuadra, generaciones atrás. Y todo lo que salió después de él, por cualquiera de vuestros orificios, habrá sido lo mismo. Y al final de todos ellos tú, que por Gracia has aprendido a escribir.\n\nComo ya sabes, no se fue con las manos vacías. Se llevó unas notas, pringadas todavía de la sangre de su padre, y echó a correr como la rata que era. Generaciones de hijos de puta se habrán limpiado el culo con ellas sin entender una sola línea, hasta que cayeron en tus manos y fuiste a escarbar donde decían. Así diste con el artefacto que te deja bajar: hozando, como un cerdo que levanta una trufa y se cree que la ha plantado él. Nueve generaciones lleva mi casa pagando cada palmo de ese camino, y a ti te lo dejó en herencia un malnacido de cuadra. Seguro que ni sabes qué cojones es eso que guardas en tu casa. No te lo volveré a preguntar. Era nuestro cuando no era más que tinta y lo sigue siendo ahora, y el día que vaya a por él te lo arrancaré con las manos que aún lo estén tocando.\n\nQui hanc epistulam legit aut tenet, maledictus esto. Marcescat sanguis eius, deficiant manus eius, et aurum eius in cinerem vertatur. Quamdiu haec verba manent, manet maledictio.',
+        body: 'Ya veo, de ahí vienes. De ese bastardo parricida, parido en una cuadra, generaciones atrás. Y todo lo que salió después de él, por cualquiera de vuestros orificios, habrá sido lo mismo. Y al final de todos ellos tú, que por Gracia has aprendido a escribir.\n\nComo ya sabes, no se fue con las manos vacías. Se llevó unas notas, pringadas todavía de la sangre de su padre, y echó a correr como la rata que era. Generaciones de hijos de puta se habrán limpiado el culo con ellas sin entender una sola línea, hasta que cayeron en tus manos y fuiste a escarbar donde decían. Así diste con el artefacto: hozando, como un cerdo que levanta una trufa y se cree que la ha plantado él.\n\nEra nuestro cuando no era más que tinta y lo sigue siendo ahora, y el día que vaya a por él te lo arrancaré con las manos que aún lo estén tocando.\n\nQuisquis ex meo sanguine hanc epistulam legit aut tenet, maledictus esto. Sanguis communis in venis eius venenum fiat, deficiant manus eius, et aurum eius in cinerem vertatur. Quamdiu haec verba manent, manet maledictio.',
       },
       'fausto-3-friend': {
         from: 'Fausto Cescru',

@@ -155,13 +155,11 @@ describe('the mail catalog', () => {
     expect(spelt.join('')).toBe('SAMEBLOOD');
   });
 
-  it('lays the same curse in both forms of his third letter', () => {
-    const curse = (id: string) =>
-      renderMail(got(id))
-        .body.split('\n\n')
-        .find((p) => p.startsWith('Qui hanc epistulam'));
-    expect(curse('fausto-3-foe')).toBeDefined();
-    expect(curse('fausto-3-foe')).toBe(curse('fausto-3-friend'));
+  it('tells how the curse is lifted in both forms of his third letter', () => {
+    for (const id of ['fausto-3-foe', 'fausto-3-friend'])
+      expect(renderMail(got(id)).body, id).toMatch(
+        /maledictus esto\..* Quamdiu haec verba manent, manet maledictio\./,
+      );
   });
 
   it('never has Reuben name the altar or the other one', () => {

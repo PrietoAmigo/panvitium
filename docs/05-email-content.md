@@ -609,15 +609,15 @@ could otherwise bring about.*
   > Como ya sabes, no se fue con las manos vacías. Se llevó unas notas, pringadas todavía de la
   > sangre de su padre, y echó a correr como la rata que era. Generaciones de hijos de puta se
   > habrán limpiado el culo con ellas sin entender una sola línea, hasta que cayeron en tus manos y
-  > fuiste a escarbar donde decían. Así diste con el artefacto que te deja bajar: hozando, como un
-  > cerdo que levanta una trufa y se cree que la ha plantado él. Nueve generaciones lleva mi casa
-  > pagando cada palmo de ese camino, y a ti te lo dejó en herencia un malnacido de cuadra. Seguro
-  > que ni sabes qué cojones es eso que guardas en tu casa. No te lo volveré a preguntar. Era
-  > nuestro cuando no era más que tinta y lo sigue siendo ahora, y el día que vaya a por él te lo
-  > arrancaré con las manos que aún lo estén tocando.
+  > fuiste a escarbar donde decían. Así diste con el artefacto: hozando, como un cerdo que levanta
+  > una trufa y se cree que la ha plantado él.
   >
-  > Qui hanc epistulam legit aut tenet, maledictus esto. Marcescat sanguis eius, deficiant manus
-  > eius, et aurum eius in cinerem vertatur. Quamdiu haec verba manent, manet maledictio.
+  > Era nuestro cuando no era más que tinta y lo sigue siendo ahora, y el día que vaya a por él te
+  > lo arrancaré con las manos que aún lo estén tocando.
+  >
+  > Quisquis ex meo sanguine hanc epistulam legit aut tenet, maledictus esto. Sanguis communis in
+  > venis eius venenum fiat, deficiant manus eius, et aurum eius in cinerem vertatur. Quamdiu haec
+  > verba manent, manet maledictio.
 - **Answers:** none.
 - **Trigger:** 4 minutes after `totalSinLevel >= 23`.
 - **Gates:** `flagFCThreatSent = 1`; `fausto-3-friend` not received.
@@ -627,7 +627,10 @@ could otherwise bring about.*
 - *Author note: the threat answers his second letter in Spanish, and so does he. A bastard of his house
   killed his own father and ran off with some notes; the player's line is his, and the notes led to the
   thing that lets the player descend. Fausto calls it an artifact because he does not know that it is
-  an altar, which the letter lets slip and never admits. The pig leads to the knock.*
+  an altar. The pig leads to the knock. The curse, worded for the blood they share and with the same
+  effect as the friendly one: "Whoever of my blood reads or holds this letter, be cursed. Let the blood
+  we share turn to poison in his veins, let his hands fail, and let his gold turn to ash. As long as
+  these words remain, the curse remains."*
 
 ### `fausto-3-friend`
 - **From:** Fausto Cescru, `fausto.cescru@cescru.es`
@@ -652,9 +655,9 @@ could otherwise bring about.*
 - **Effect:** lays the debuff **Reverse crucified** (`flagFaustoCurse`): reprobate generation,
   influence gain and gold gain are each multiplied by 0.33 (a 67% reduction), shown in the HUD.
   **Deleting this email** lifts it.
-- *Author note: the curse, in both forms: "Whoever reads or holds this letter, be cursed. Let his blood
-  wither, let his hands fail, and let his gold turn to ash. As long as these words remain, the curse
-  remains." The last line is the tell that deleting the email lifts it.*
+- *Author note: the curse: "Whoever reads or holds this letter, be cursed. Let his blood wither, let
+  his hands fail, and let his gold turn to ash. As long as these words remain, the curse remains." The
+  last line is the tell that deleting the email lifts it.*
 
 ### `fausto-5`
 - **From:** Fausto Cescru, `fausto.cescru@cescru.es`
