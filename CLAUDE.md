@@ -12,7 +12,8 @@ React SPA, a Fastify backend, and two framework-free internal packages that hold
 
 When numbers/behaviour conflict with docs, the precedence is explicit:
 
-- A **number** disagreement → `docs/Panvitium_Economy_Template.xlsx` wins.
+- A **number** disagreement → the code wins: the sim's data tables (`packages/sim/src/*.data.ts`,
+  `constants.ts`). Comments citing "the sheet" are history (the economy spreadsheet is retired).
 - A **behaviour** disagreement → the relevant ADR (`docs/04-architecture-decisions.md`) wins.
 
 Design docs live in `docs/` (`00`–`07`, plus `frontend/` design handoffs). `README.md` tracks only
@@ -95,8 +96,8 @@ resource; souls come only from living reprobates, through `mintSouls`.
 **Editable economy data is separated from logic** (see `DEVELOPMENT.md` "Tuning the economy"): the
 `*.data.ts` files (`actions.data.ts`, `invocations.data.ts`, `maleficia.data.ts`,
 `sigils.data.ts`, `constants.ts`) are pure typed tables; the sibling `*.ts`
-holds the behaviour. Tune numbers in the data file; the spreadsheet is the source of truth and inline
-comments record each reconciliation.
+holds the behaviour. Tune numbers in the data file: it is the source of truth, and inline comments
+record where each number came from.
 
 ### `packages/shared` — wire format & save evolution
 
@@ -108,7 +109,7 @@ letters in `strings.mail.ts` (same rules) and superseded wording in `strings.mai
 **Save migrations (ADR-023, `save/migrations/`).** When the persisted shape changes, bump
 `CURRENT_SCHEMA_VERSION` and add a `vN-to-vN+1.ts` migration — never break old saves. Additive,
 optional fields (`additive-optional`) do not require a bump; structural changes do. Current version
-is **18** (`v1-to-v2`: subtype removal; `v2-to-v3`: Mercatus rework; `v3-to-v4`: Decimatio rite id
+is **19** (`v1-to-v2`: subtype removal; `v2-to-v3`: Mercatus rework; `v3-to-v4`: Decimatio rite id
 `caedis` → `caedes` rewritten in persisted action references; `v4-to-v5`: Mercatus → the
 Faeneratio loop — divest-value gold credit, `mercatusDepths` drop; `v5-to-v6`: invocation roster
 rework — clear active invocations, `pendingMorpheus` → `pendingAstiwihad`, drop `morpheusLockedOut`,
@@ -130,7 +131,7 @@ pin it to its old words, `variant: 'v15'`; `v16-to-v17`: the inbox cut down (ADR
 emails and their arm timers, pin the rewritten ones already delivered to their old words, `variant:
 'v16'` / `'v16-<copy>'`; `v17-to-v18`: the inbox rewritten again (ADR-047), pin the delivered wording as
 `'v17'` / `'v17-<copy>'`, move the crisis copy of `almanac-fair` to `almanac-fairground`, seed `playSeconds`
-from the calendar).
+from the calendar; `v18-to-v19`: Imperium no longer delegable, return an acolyte left on it to idle).
 
 ### `apps/web` — the React SPA (the game)
 

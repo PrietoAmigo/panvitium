@@ -14,6 +14,7 @@ import { migrateV14ToV15 } from './migrations/v14-to-v15.js';
 import { migrateV15ToV16 } from './migrations/v15-to-v16.js';
 import { migrateV16ToV17 } from './migrations/v16-to-v17.js';
 import { migrateV17ToV18 } from './migrations/v17-to-v18.js';
+import { migrateV18ToV19 } from './migrations/v18-to-v19.js';
 
 function currentBlob(): SaveBlob {
   const state = createInitialState('seed', 1000);
@@ -1097,5 +1098,50 @@ describe('v17 → v18 migration (the inbox rewritten again, ADR-047)', () => {
       state: { calendar: 'never', lifetime: { inbox: [null, 4, { id: 7 }] } },
     });
     expect(odd.state).toEqual({ calendar: 'never', lifetime: { inbox: [null, 4, { id: 7 }] } });
+  });
+});
+
+describe('v18 → v19 migration (Imperium no longer delegable)', () => {
+  const v18Blob = (lifetime: Record<string, unknown>): Record<string, unknown> => {
+    const base = currentBlob();
+    return {
+      ...base,
+      schemaVersion: 18,
+      state: { ...base.state, lifetime: { ...base.state.lifetime, ...lifetime } },
+    };
+  };
+
+  it('returns acolytes on Imperium to idle and leaves the others at work', () => {
+    const migrated = migrateSave(
+      v18Blob({
+        acolytes: [
+          { id: 1, assignedAction: 'imperium', remainingSeconds: 4 },
+          { id: 2, assignedAction: 'logismoi', remainingSeconds: 3 },
+          { id: 3, assignedAction: null },
+        ],
+      }),
+    );
+    expect(migrated.schemaVersion).toBe(CURRENT_SCHEMA_VERSION);
+    expect(deserializeGameState(migrated.state).lifetime.acolytes).toEqual([
+      { id: 1, assignedAction: null, remainingSeconds: null },
+      { id: 2, assignedAction: 'logismoi', remainingSeconds: 3 },
+      { id: 3, assignedAction: null, remainingSeconds: null },
+    ]);
+  });
+
+  it("keeps the player's own Imperium, in flight and repeating", () => {
+    const own = {
+      actionQueue: [{ actionId: 'imperium', remainingSeconds: 5 }],
+      autoRepeat: ['imperium'],
+    };
+    const { lifetime } = deserializeGameState(migrateSave(v18Blob(own)).state);
+    expect(lifetime.actionQueue).toEqual(own.actionQueue);
+    expect(lifetime.autoRepeat).toEqual(own.autoRepeat);
+  });
+
+  it('survives malformed shapes', () => {
+    expect(migrateV18ToV19.migrate({ schemaVersion: 18 })).toEqual({ schemaVersion: 19 });
+    const odd = { lifetime: { acolytes: [null, 4, {}] } };
+    expect(migrateV18ToV19.migrate({ schemaVersion: 18, state: odd }).state).toEqual(odd);
   });
 });

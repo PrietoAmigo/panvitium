@@ -8,7 +8,7 @@
 // Active-play only, never offline, dark during Katabasis (06-smartphone-content.md §2): the caller's
 // `enabled` gate (computed in App from the room/panel/title/Katabasis state) is the single switch —
 // when it drops, a pending arrival is cancelled and any live ring is let go. The firing cadence here
-// is a UI-level placeholder (the spreadsheet-pinned weights and the deterministic-in-tick CALL_TRIGGERS
+// is a UI-level placeholder (settled weights and the deterministic-in-tick CALL_TRIGGERS
 // scheduler remain future work); answering, however, now applies the option's effects to game state
 // (App's `onChoose` -> the store's `answerCall` -> the sim's `applyCallEffects`).
 import { useCallback, useEffect, useRef, useState } from 'react';

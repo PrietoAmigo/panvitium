@@ -21,7 +21,7 @@ import { type GameState } from './state.js';
 import { type Modifiers } from './modifiers.js';
 import { reinvestFraction, surrenderBarred, vestingFractionPerSecond } from './syngraphae.js';
 
-// ── Constants (placeholders pending the sheet's Faeneratio block; a settled sheet value wins) ──
+// ── Constants (tunable) ──
 
 /**
  * Fenus: interest paid into liquid gold, as a fraction of the reserve per second (0.05%/s; the

@@ -1,9 +1,9 @@
 /**
  * Opera action TUNING DATA (02 §3, 03 §2) — the per-action numbers and tier-weight distributions,
  * separated from the engine in `actions.ts` so the economy knobs live in one editable place. Pure
- * data: types and behaviour stay in `actions.ts`. Numbers are from the economy spreadsheet (Logos /
- * Indagatio / Emptio); the inline notes record each sheet reconciliation. (The Decimatio culling
- * rites, Caedes / Pogrom / Purgatio, are retired: ADR-038.)
+ * data: types and behaviour stay in `actions.ts`. These numbers are the source of truth; the inline
+ * notes record where each came from ("the sheet" is the retired economy spreadsheet). (The Decimatio
+ * culling rites, Caedes / Pogrom / Purgatio, are retired: ADR-038.)
  */
 import { type TierWeights } from './probability.js';
 import { type ActionDef } from './actions.js';
@@ -47,6 +47,18 @@ const IMPERIUM_WEIGHTS: TierWeights = {
   apocalyptic: 0.05,
 };
 
+// Reprobates granted by the top Logos tiers (player tuning, rev 2027-01-01), each × the capped
+// effective efficiency, then floored. Fixed amounts: they used to be a share of the living flock
+// (Logismoi Stellar 5%, Imperium Stellar 25% / Excellent 7%), which compounded with every cast.
+
+/** Logismoi Stellar: this base, plus `LOGISMOI_STELLAR_PER_SIN` per Sin at the rank below. */
+export const LOGISMOI_STELLAR_BASE = 100;
+export const LOGISMOI_STELLAR_PER_SIN = 1500;
+/** The Sin rank from which a Sin counts toward Logismoi's Stellar. */
+export const LOGISMOI_STELLAR_SIN_RANK = 2;
+export const IMPERIUM_EXCELLENT_REPROBATES = 50_000;
+export const IMPERIUM_STELLAR_REPROBATES = 200_000;
+
 /** Indagatio (03 §2.5): mostly Good/Neutral; Stellar surfaces a profane+, Excellent a rare. */
 const INDAGATIO_WEIGHTS: TierWeights = {
   stellar: 0.001,
@@ -71,8 +83,7 @@ const EMPTIO_WEIGHTS: TierWeights = {
 };
 
 /**
- * The actions implemented so far. Numbers are from the economy spreadsheet (Logos / Indagatio /
- * Emptio). Indagatio is 150 s baseline (player tuning: half the sheet's 300 s, rev
+ * The actions implemented so far. Indagatio is 150 s baseline (player tuning: half the sheet's 300 s, rev
  * 2026-06-12) and Emptio is 120 s (player tuning: double the former 60 s); both efficiency-mode
  * `time`, so player efficiency divides the duration.
  */
@@ -100,8 +111,8 @@ export const ACTIONS: Record<string, ActionDef> = {
   },
   imperium: {
     id: 'imperium',
-    // Action time decided at 10s (the Logos sheet left it "Fill Time"); cost/effect/gating are
-    // from the sheet. A full-distribution late rite (Stellar pays +3% souls, the tails shed the
+    // Action time decided at 10s (the Logos sheet left it "Fill Time"); gating is from the sheet.
+    // A full-distribution late rite (the top tiers pay fixed hosts of reprobates, the tails shed the
     // flock) — a short cast for its big influence price.
     baseTimeSeconds: 10,
     category: 'logos',
@@ -109,7 +120,8 @@ export const ACTIONS: Record<string, ActionDef> = {
     weights: IMPERIUM_WEIGHTS,
     efficiencyMode: 'cost-outcome',
     unlock: 3, // opens at max Sin level III
-    delegateUnlock: 4, // auto/delegate at max Sin level IV
+    delegateUnlock: 4, // auto-repeat at max Sin level IV
+    playerOnly: true, // never delegated to acolytes (player tuning, rev 2027-01-01)
   },
   indagatio: {
     id: 'indagatio',

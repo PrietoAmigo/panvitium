@@ -22,7 +22,12 @@ import {
   addFlatTierChance,
   resolveTier,
 } from './probability.js';
-import { categoryEfficiency, categoryTierModifiers, computeModifiers } from './modifiers.js';
+import {
+  capEfficiency,
+  categoryEfficiency,
+  categoryTierModifiers,
+  computeModifiers,
+} from './modifiers.js';
 import { indagatioInvestmentGold } from './indagatio.js';
 import {
   addReprobates,
@@ -50,7 +55,14 @@ import {
 // The action catalog + tier-weight distributions live in `actions.data.ts` (the editable economy
 // knobs); imported for the engine here and re-exported so `import { ACTIONS } from './actions.js'`
 // keeps working.
-import { ACTIONS } from './actions.data.js';
+import {
+  ACTIONS,
+  IMPERIUM_EXCELLENT_REPROBATES,
+  IMPERIUM_STELLAR_REPROBATES,
+  LOGISMOI_STELLAR_BASE,
+  LOGISMOI_STELLAR_PER_SIN,
+  LOGISMOI_STELLAR_SIN_RANK,
+} from './actions.data.js';
 export { ACTIONS };
 
 export interface ActionCost {
@@ -87,6 +99,11 @@ export interface ActionDef {
    * Indagatio/Emptio (handled separately). Suggestion toggles at 1; the higher rites at 2 and 4.
    */
   readonly delegateUnlock?: number;
+  /**
+   * The rite is the player's alone: acolytes can never be assigned to it, whatever the Sin levels,
+   * and the scroll shows no acolyte controls for it. `delegateUnlock` then gates auto-repeat only.
+   */
+  readonly playerOnly?: true;
 }
 
 /**
@@ -101,6 +118,11 @@ export function maxSinLevel(state: GameState): number {
     if (level > max) max = level;
   }
   return max;
+}
+
+/** How many of the eight Cardinal Sins stand at `rank` or higher. */
+function sinsAtRank(state: GameState, rank: number): number {
+  return SINS.filter((sin) => sinLevel(state.devotion[sin]) >= rank).length;
 }
 
 /** Whether `def` is available to start: no gate, or the highest Sin level has reached `unlock`. */
@@ -165,7 +187,10 @@ export function plannedActionCost(
 ): { gold: number; influence: number } {
   const def = ACTIONS[actionId];
   if (!def) return { gold: 0, influence: 0 };
-  const eff = options.efficiency ?? categoryEfficiency(state, def.category);
+  const eff = capEfficiency(
+    def.category,
+    options.efficiency ?? categoryEfficiency(state, def.category),
+  );
   const costRed = sigilCostReductionByChannel(state, sigilStrengthMul(state));
   let goldCost = def.cost.gold ?? 0;
   let influenceCost = def.cost.influence ?? 0;
@@ -297,9 +322,10 @@ export function startAction(
 /**
  * Whether `actionId` may be set to AUTO-REPEAT: it carries a toggle-level gate (`delegateUnlock` —
  * the Logos sheet's "toggle" level) and the player's HIGHEST Sin level has reached it.
- * This is the same gate that opens acolyte delegation; the player's own one-shot rite gains its
- * auto-repeat toggle at the same level (02 §3). Actions without a `delegateUnlock` (Indagatio/Emptio) are never
- * player-auto-repeatable. Every action's toggle level sits at or above its availability gate
+ * This is the same gate that opens acolyte delegation (except for a `playerOnly` rite); the
+ * player's own one-shot rite gains its auto-repeat toggle at the same level (02 §3). Actions
+ * without a `delegateUnlock` (Indagatio/Emptio) are never player-auto-repeatable. Every action's
+ * toggle level sits at or above its availability gate
  * (`unlock`), so a reached toggle level implies the rite is also castable — `ensureAutoRepeatStarted`
  * still routes through `startAction`, which re-checks availability, so a future inversion would
  * simply leave the toggle inert rather than misbehave.
@@ -564,10 +590,12 @@ function indagatioTierDelta(state: GameState, tier: Tier, gold: number, loss: nu
 export function actionOutcomeForecast(
   state: GameState,
   actionId: string,
-  efficiency = 1,
+  rawEfficiency = 1,
   forcedTier?: Tier,
 ): OutcomeForecast {
-  if (!ACTIONS[actionId]) return ZERO_FORECAST;
+  const def = ACTIONS[actionId];
+  if (!def) return ZERO_FORECAST;
+  const efficiency = capEfficiency(def.category, rawEfficiency); // as `resolveAction` caps it
   const units = Math.max(1, Math.floor(efficiency));
   const loss = lossScale(efficiency); // negative-outcome scale, matching the resolvers
   const pop = totalReprobates(state);
@@ -620,11 +648,14 @@ export function resolveAction(
   const def = ACTIONS[actionId];
   if (!def) return { state, event: null };
   const mods = computeModifiers(state);
-  // Efficiency for the cost-outcome category (Logos) combines player × category mul; time-mode
-  // actions (Indagatio/Emptio) don't use eff in resolution — duration was scaled at start.
-  const eff =
+  // Efficiency for the cost-outcome category (Logos) combines player × category mul, capped after
+  // all modifiers; time-mode actions (Indagatio/Emptio) don't use eff in resolution — duration was
+  // scaled at start.
+  const eff = capEfficiency(
+    def.category,
     options.efficiency ??
-    mods.playerEfficiencyMul * (def.category === 'logos' ? mods.logosEfficiencyMul : 1);
+      mods.playerEfficiencyMul * (def.category === 'logos' ? mods.logosEfficiencyMul : 1),
+  );
   // A background runner may force a fixed outcome tier — a passive entity must not randomly trigger
   // an Apocalyptic that wipes the player unprompted. Otherwise: global tier multipliers (Sin skills,
   // sigils, maleficia) THEN the per-category success shift (Resignation and the per-category tier
@@ -772,10 +803,14 @@ export function resolveLogismoi(state: GameState, tier: Tier, rng: Rng, efficien
   const loss = lossScale(efficiency);
   switch (tier) {
     case 'stellar':
-      // the word catches fire → +5% of the current population (player tuning); efficiency scales.
+      // the word catches fire → floor((100 + 1500 × Sins at rank II+) × efficiency) (player tuning).
       return addReprobates(
         state,
-        Math.floor(totalReprobates(state) * 0.05 * Math.max(0, efficiency)),
+        Math.floor(
+          (LOGISMOI_STELLAR_BASE +
+            LOGISMOI_STELLAR_PER_SIN * sinsAtRank(state, LOGISMOI_STELLAR_SIN_RANK)) *
+            Math.max(0, efficiency),
+        ),
       );
     case 'excellent':
       return addReprobates(state, randint(rng, 41, 74) * units); // player tuning
@@ -795,8 +830,8 @@ export function resolveLogismoi(state: GameState, tier: Tier, rng: Rng, efficien
 
 /**
  * Imperium outcomes (Logos sheet, retuned by player request): a full distribution, all in
- * reprobates now (Stellar no longer mints souls). Stellar +25% of the population; Excellent +7%;
- * Good +randint(100,1000) reprobates; the tails shed the flock.
+ * reprobates now (Stellar no longer mints souls). Stellar +200,000 and Excellent +50,000, each ×
+ * efficiency; Good +randint(100,1000) reprobates; the tails shed the flock.
  */
 export function resolveImperium(state: GameState, tier: Tier, rng: Rng, efficiency = 1): GameState {
   const units = Math.max(1, Math.floor(efficiency));
@@ -805,12 +840,12 @@ export function resolveImperium(state: GameState, tier: Tier, rng: Rng, efficien
     case 'stellar':
       return addReprobates(
         state,
-        Math.floor(totalReprobates(state) * 0.25 * Math.max(0, efficiency)),
+        Math.floor(IMPERIUM_STELLAR_REPROBATES * Math.max(0, efficiency)),
       );
     case 'excellent':
       return addReprobates(
         state,
-        Math.floor(totalReprobates(state) * 0.07 * Math.max(0, efficiency)),
+        Math.floor(IMPERIUM_EXCELLENT_REPROBATES * Math.max(0, efficiency)),
       );
     case 'good':
       return addReprobates(state, randint(rng, 100, 1000) * units);

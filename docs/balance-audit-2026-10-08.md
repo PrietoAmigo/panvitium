@@ -49,14 +49,18 @@ Ranked by how much they bend the game. Suggested directions are options, not dec
    (×1,024 after ten), permanently. The Logos price grows only `1 + ln(eff)` (the log curve was
    introduced precisely because "a few Erinyes descents bricked even the 1-influence Suggestion").
    Once stacking starts, Erinyes is the right apex every lifetime and the other apexes stop
-   competing. *Options:* additive stacks (×(1 + k)); a cap; or decay.
+   competing. *Options:* additive stacks (×(1 + k)); a cap; or decay. **Eased (2027-01-01, player
+   tuning):** the effective *Logos* efficiency is capped at ×64, so stacks past it no longer feed the
+   rites; *Indagatio* and *Emptio* still read the whole figure.
 4. **Imperium / Logismoi grow the flock by a percentage × efficiency, so it compounds.** Imperium
    Stellar adds 25% × eff of the population, Excellent 7% × eff; Logismoi Stellar 5% × eff. At
    efficiency 21 (Luxuria III, an early Gula skill, the Familiar) the expected log-growth per
    Imperium cast is ≈ +0.22 (×1.24 per cast, doubling every ~3 casts), limited only by the influence
    price. Aurevora sells efficiency at a flat rate (reaching ×E costs ≈ 2,050 × E gold) and Erinyes
    doubles it, so both feed this loop. *Options:* cap the % tiers; or make them scale with
-   `1 + ln(eff)` like the cost.
+   `1 + ln(eff)` like the cost. **Closed (2027-01-01, player tuning):** the % tiers are fixed grants
+   (Logismoi Stellar (100 + 1500 per Sin at II+) × eff, Imperium Excellent 50,000 × eff, Stellar
+   200,000 × eff) and efficiency is capped at ×64.
 5. **The Church takes ~84% of the early flock.** In the baseline hour, Suggestion's Terrible (−5% of
    the WHOLE flock, 4.9%) and Apocalyptic (−25%, 0.1%) remove ~0.27% of the population per cast
    against natural deaths of 0.03%/s, so the flock caps near ~300 and only about one corrupted reprobate
@@ -71,7 +75,8 @@ Ranked by how much they bend the game. Suggested directions are options, not dec
    losses scale ×0.33 (Bad removes `floor(0.33) = 0`). Per Suggestion cast: acolyte ≈ +1.06 −
    0.0009 × flock; player ≈ +0.86 − 0.0027 × flock, and the player pays 1 influence. An acolyte on
    Imperium (Good: 100–1,000 reprobates per 10 s) is a free engine. *Options:* stochastic rounding
-   of `units` (an RNG draw; gate it per ADR-011), or scale delegated gains by efficiency.
+   of `units` (an RNG draw; gate it per ADR-011), or scale delegated gains by efficiency. **Eased
+   (2027-01-01, player tuning):** Imperium can no longer be delegated.
 7. **Efficiency below ×2 does nothing for Suggestion's yield.** Whole units only: the Familiar's
    +33%, up to +20% from ten Wendigos, The Dadu's +5% and the first Gula skill tier add nothing until
    the total reaches 2. F2 stops them costing extra; they are still dead weight for Suggestion (they

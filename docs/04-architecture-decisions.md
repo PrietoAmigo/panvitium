@@ -10,6 +10,11 @@ This document captures the architectural decisions taken during the project's li
 
 If any of the records below should be downgraded from `Accepted` to `Proposed`, change the status line; do not delete the record.
 
+**On "the sheet".** Many records cite the economy spreadsheet (`Panvitium_Economy_Template.xlsx`) as
+authoritative for numbers. It was retired and removed from the repository on 2027-01-01: the numbers now
+live only in the sim's data tables (`packages/sim/src/*.data.ts`, `constants.ts`), which win over any
+doc. Read those mentions as history; its last version is in the git history.
+
 ---
 
 ## ADR-001: Frontend framework — React + TypeScript + Vite
@@ -1703,7 +1708,7 @@ inside the first hours. Two letters now cost the player something for as long as
 These are deliberate non-decisions, dated for revisit.
 
 - **Living-only economy** [2026-12-30]: the compulsory offerings (16,796,160,000 souls) exceed the living
-  population of 2015. Proposal and measurements in `07-world-and-calendar.md`; needs a sheet decision.
+  population of 2015. Proposal and measurements in `07-world-and-calendar.md`; needs a design decision.
 - **Visual / art direction recipe constants** [2026-05-14; updated 2026-05-22] — direction and pipeline now resolved by ADR-021. Still open: the exact recipe constants (Pixelize block size, Indexed palette size, grade curve), animation count per layer, and whether UI / grimoire-page surfaces take the same block size as the rooms or a finer one. Will firm up as the first room is built.
 - **Audio direction** [2026-05-14] — see ADR-014. The slot is reserved; the content is open.
 - **Account-recovery flow** [2026-05-14] — see ADR-009. Magic-link auth leaves users locked out if their email is lost; resolve before launching accounts publicly.
@@ -1717,5 +1722,5 @@ These are deliberate non-decisions, dated for revisit.
   (#1 Bael, #15 Eligos, #25 Glasya-Labolas, #27 Ronove, #33 Gaap, #37 Phenex, #39 Malphas,
   #41 Focalor, #43 Sabnock, #47 Vual, #53 Camio, #56 Gremory, #57 Ose, #59 Orias, #62 Volac,
   #64 Haures) onto the new Mercatus / Foedera surfaces (depths, penetration, invest costs, Foedus
-  tiers) — needs sheet decisions per sigil.
+  tiers) — needs a design decision per sigil.
 - **Indagatio pre-acolyte UX** [2026-05-27] — Indagatio's baseline duration (1800 s, per spreadsheet) collides with the one-player-action-at-a-time rule before acolytes exist, so a solo player effectively locks their action queue for 30 minutes per search. The unblocking system is **acolyte delegation** — until that lands, the design tolerates the friction. Pinned here so we don't lower the baseline number reflexively when the real fix is the delegation system.

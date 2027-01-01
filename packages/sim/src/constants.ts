@@ -1,7 +1,8 @@
 /**
- * Cross-cutting economy constants. These mirror the `Globals` sheet of the economy spreadsheet,
- * which is the source of truth for numbers. Where a design-doc prose value disagreed with the
- * spreadsheet, the spreadsheet wins — noted inline.
+ * Cross-cutting economy constants. This file and the `*.data.ts` tables are the source of
+ * truth for numbers: they win over any doc. Comments here and across the sim that cite "the sheet" or
+ * one of its tabs (`Globals`, `Logos`, ...) record where a number first came from, the economy
+ * spreadsheet, retired on 2027-01-01.
  *
  * This file holds the cross-cutting SCALARS; the per-system tables (the other editable economy
  * knobs) live alongside their engines as pure data: `actions.data.ts`, `invocations.data.ts`,
@@ -78,8 +79,7 @@ export const REMAINING_MALEFICIA_PER_SUPERBIA_LEVEL = 0.125;
 export const ETERNAL_SIN_THRESHOLD = 8398080000;
 
 // ── Apex invocation per-tick effects (03 §2.4) ───────────────────────────────
-// Placeholders, spreadsheet-overridable (the `Invocations` sheet wins on numbers); the SHAPE of
-// each effect is authoritative. (Astiwihad's old per-second mass-suicide chance retired with its
+// Tunable magnitudes; the SHAPE of each effect is authoritative. (Astiwihad's old per-second mass-suicide chance retired with its
 // re-homing as the world-still apex; see apex.ts.)
 
 /**
@@ -107,6 +107,14 @@ export const AUREVORA_EFFICIENCY_GROWTH_PER_SECOND = 1.05;
  */
 export const GULA_NEGATIVE_TIER_REDUCTION_PER_LEVEL = 0.2;
 export const LUXURIA_LOGOS_EFF_PER_LEVEL = 2;
+
+/**
+ * Ceiling on the EFFECTIVE efficiency of a Logos rite (player tuning, rev 2027-01-01): player ×
+ * Logos efficiency is capped here after every modifier, and both the influence cost and the outcomes
+ * read the capped figure (`capEfficiency` in `modifiers.ts`). The uncapped multipliers stay as they
+ * are in the bundle, so Indagatio and Emptio still feel the whole player efficiency.
+ */
+export const LOGOS_EFFICIENCY_CAP = 64;
 
 /**
  * Maleficia enhancer magnitudes (03 §4 / Maleficia sheet). Each is an Opera-efficiency multiplier

@@ -2,8 +2,8 @@
  * The seven-tier probability outcome system (02 §2). Tiers run best→worst for the player. An action
  * declares base weights; Sin levels, sigils, and invocations contribute MULTIPLICATIVE modifiers per
  * tier; the weighted distribution is renormalized to sum 1.0 (never negative, never >1), then a tier
- * is drawn from the seeded RNG (ADR-011). This is the engine — the per-action base weights and which
- * modifiers apply live in the economy spreadsheet and arrive with each Opera action.
+ * is drawn from the seeded RNG (ADR-011). This is the engine — the per-action base weights live in
+ * `actions.data.ts` and arrive with each Opera action.
  */
 import { type Rng } from './rng.js';
 

@@ -250,7 +250,7 @@ export const SIGILS: Readonly<Record<number, SigilDef>> = {
   31: {
     id: 31,
     name: 'Foras',
-    coefficient: 1,
+    coefficient: 1 / 3, // player tuning (rev 2027-01-01): a third of the standard 1
     // ADR-034: +Desidia time acceleration (composes with Acedia's Procrastination on desidiaSpeedMul).
     effect: { kind: 'modifier', field: 'desidiaSpeedMul', direction: 'increase' },
   },
@@ -531,7 +531,7 @@ export const SIGILS: Readonly<Record<number, SigilDef>> = {
   65: {
     id: 65,
     name: 'Andrealphus',
-    coefficient: 1,
+    coefficient: 1 / 3, // player tuning (rev 2027-01-01): a third of the standard 1, on both legs
     // ADR-035: a dual seal on the default pct curve (its old sqrt invoking-power role stays with
     // Forneus #30). Softens ALL invocation costs (the `invocation` channel, composing with Zepar #16
     // and Orobas #55) AND quickens Desidia (composes with Foras #31 on desidiaSpeedMul).

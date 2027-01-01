@@ -1,6 +1,6 @@
 # PANVITIUM: OUTGOING CALLS CATALOG (calls-out)
 
-Canonical, single-source list of every call you can PLACE and the event it opens. One entry per dialable number, fixed format. Engine: each is a `CONTACTS` row `{ id, number, interactionId, callCost?, cooldownSeconds?, reusable, hidden? }` resolving to an `INTERACTIONS` entry; copy lives in `strings` (`calls.<id>.caller|opening|choice.<choiceId>`). Outgoing calls are player-driven, with no pacing pressure, gated only by cooldown / maximum times. Numbers sheet-pinned.
+Canonical, single-source list of every call you can PLACE and the event it opens. One entry per dialable number, fixed format. Engine: each is a `CONTACTS` row `{ id, number, interactionId, callCost?, cooldownSeconds?, reusable, hidden? }` resolving to an `INTERACTIONS` entry; copy lives in `strings` (`calls.<id>.caller|opening|choice.<choiceId>`). Outgoing calls are player-driven, with no pacing pressure, gated only by cooldown / maximum times.
 
 **How a number enters your phone.** Two ways, all owned by `06-smartphone-content.md`:
 

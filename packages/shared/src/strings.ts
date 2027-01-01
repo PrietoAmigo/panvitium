@@ -10,7 +10,7 @@
  *    does (invocation effects, Syngraphae node effects, Sin skill/level effects, sigil boons,
  *    reply effects, …) must surface the numerical value of the effect. Fixed magnitudes are
  *    baked into the string itself ("+33%", "×2", "0.01% chance", "+12.5% per level"), taken
- *    from the sim's data/constants (the economy spreadsheet is the source of truth). Magnitudes
+ *    from the sim's data/constants (the source of truth). Magnitudes
  *    that scale live (sigil boons scale with souls bound; Sin skills with Devotion) keep the
  *    quantity channel the UI composes: sigil descriptions end in their ↑/↓ terminal, beside
  *    which the ledger shows the live number, and Sin skill lines state the exact coupling
@@ -1061,8 +1061,7 @@ export const strings = {
       60: 'Vapula',
       71: 'Dantalion',
     } as Record<number, string>,
-    // Concise effect per seal, authoritative against the economy spreadsheet's "In-game effect"
-    // column (Sigils sheet). '\u2191' = raise, '\u2193' = soften. The sim (sigils.ts) implements
+    // Concise effect per seal, matching the sim's catalog (`sigils.data.ts`). '\u2191' = raise, '\u2193' = soften. The sim (sigils.ts) implements
     // these exact effects; this is the single source for the Katabasis ledger display.
     // Hard copy rule 1 note: a sigil's magnitude scales with the souls bound to it, so no static
     // number can live in these strings. The number channel is the UI: the ledger renders the LIVE
