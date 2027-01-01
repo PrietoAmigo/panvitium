@@ -14,6 +14,7 @@
    bottom-right corner. */
 
 import { Fragment, useState } from 'react';
+import { MenuClose } from '../ui/MenuClose.js';
 import type { MagnaGoetiaBookProps } from './magna-goetia.types.js';
 import { Tip } from '../ui/Tip.js';
 
@@ -45,14 +46,7 @@ export function MagnaGoetiaBook({
       aria-modal="true"
       onClick={onClose}
     >
-      <button
-        type="button"
-        className="goetia-close"
-        onClick={onClose}
-        aria-label="Close the Magna Goetia"
-      >
-        ✕
-      </button>
+      <MenuClose className="goetia-close" onClose={onClose} label="Close the Magna Goetia" />
       <div className="goetia-spread" onClick={(e) => e.stopPropagation()}>
         {!entry && (
           <div className="gb-page gb-page--index">

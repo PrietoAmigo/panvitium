@@ -6,6 +6,7 @@ import {
   type CSSProperties,
   type ReactElement,
 } from 'react';
+import { MenuClose } from './MenuClose.js';
 import { strings } from '@panvitium/shared';
 import { useGameStore } from '../store/gameStore.js';
 import { buildVitreae, type VitreaView } from '../game/vitreae.js';
@@ -136,9 +137,7 @@ export function Vitreae({ onClose }: { onClose: () => void }): ReactElement {
         <header className="vitreae-header">
           <h1 className="vitreae-title">{v.title}</h1>
           <span className="vitreae-count">{count(seen)}</span>
-          <button type="button" className="settings-btn" onClick={onClose}>
-            {strings.menu.back}
-          </button>
+          <MenuClose onClose={onClose} label={strings.menu.back} />
         </header>
         <button
           type="button"
@@ -171,9 +170,7 @@ export function Vitreae({ onClose }: { onClose: () => void }): ReactElement {
           <img src={open.src} alt={open.alt} onClick={closePlate} />
           <div className="vitrea-plate-bar">
             <h2 className="vitrea-plate-name">{open.name}</h2>
-            <button type="button" className="settings-btn" autoFocus onClick={closePlate}>
-              {strings.menu.back}
-            </button>
+            <MenuClose onClose={closePlate} label={strings.menu.back} autoFocus />
           </div>
         </div>
       )}
