@@ -112,7 +112,7 @@ function almanac(id: (typeof ALMANAC)[number], souls: number): EmailDef {
   return {
     id,
     eligible: (s) => soulsAtLeast(s, souls) && !later.some((l) => received(s, l)),
-    variant: () => 'ordinary',
+    variant: () => 'retitled',
   };
 }
 

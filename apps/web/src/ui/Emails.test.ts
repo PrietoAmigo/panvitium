@@ -136,7 +136,7 @@ describe('EmailsGroup (two-pane client)', () => {
 
     it('dates rows against its own today, and the open letter in full, the same date', () => {
       seed([
-        mail('newsletter-local', at(2017, 12, 30, 9), { variant: 'ordinary' }),
+        mail('newsletter-local', at(2017, 12, 30, 9), { variant: 'retitled' }),
         mail('gideon-1', at(2017, 12, 31, 23)),
         mail('gideon-2', at(2018, 1, 1, 8)),
       ]);
@@ -147,7 +147,7 @@ describe('EmailsGroup (two-pane client)', () => {
       expect(text).toContain('Yesterday');
       expect(text).toContain('30 Dec 2017');
       expect(text).toContain('Mon 1 Jan 2018, 08:05'); // the pane: the newest is open
-      clickButtonWith('The footbridge, a squash, and a missing dog');
+      clickButtonWith('Forty-one pounds of squash!');
       expect(container!.textContent).toContain('Sat 30 Dec 2017, 09:05');
       // Never the host's year.
       expect(container!.textContent).not.toContain(String(new Date().getFullYear()));
@@ -157,7 +157,7 @@ describe('EmailsGroup (two-pane client)', () => {
       seed([
         mail('gideon-1', at(2016, 1, 1, 9)),
         mail('gideon-2', at(2016, 1, 1, 9)),
-        mail('newsletter-local', at(2015, 1, 1, 9), { variant: 'ordinary' }),
+        mail('newsletter-local', at(2015, 1, 1, 9), { variant: 'retitled' }),
       ]);
       render();
       const text = container!.textContent ?? '';
@@ -165,7 +165,7 @@ describe('EmailsGroup (two-pane client)', () => {
         text.indexOf(strings.emails.catalog[id as 'gideon-1'].subject),
       );
       expect(order[0]).toBeLessThan(order[1] as number);
-      expect(text.indexOf('A squash'.slice(2))).toBeGreaterThan(order[1] as number);
+      expect(text.indexOf('of squash')).toBeGreaterThan(order[1] as number);
     });
 
     it('shows mail from before the calendar to the month only, in the words it came with', () => {
