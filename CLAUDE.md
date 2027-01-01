@@ -12,7 +12,8 @@ React SPA, a Fastify backend, and two framework-free internal packages that hold
 
 When numbers/behaviour conflict with docs, the precedence is explicit:
 
-- A **number** disagreement → `docs/Panvitium_Economy_Template.xlsx` wins.
+- A **number** disagreement → the code wins: the sim's data tables (`packages/sim/src/*.data.ts`,
+  `constants.ts`). Comments citing "the sheet" are history (the economy spreadsheet is retired).
 - A **behaviour** disagreement → the relevant ADR (`docs/04-architecture-decisions.md`) wins.
 
 Design docs live in `docs/` (`00`–`07`, plus `frontend/` design handoffs). `README.md` tracks only
@@ -95,8 +96,8 @@ resource; souls come only from living reprobates, through `mintSouls`.
 **Editable economy data is separated from logic** (see `DEVELOPMENT.md` "Tuning the economy"): the
 `*.data.ts` files (`actions.data.ts`, `invocations.data.ts`, `maleficia.data.ts`,
 `sigils.data.ts`, `constants.ts`) are pure typed tables; the sibling `*.ts`
-holds the behaviour. Tune numbers in the data file; the spreadsheet is the source of truth and inline
-comments record each reconciliation.
+holds the behaviour. Tune numbers in the data file: it is the source of truth, and inline comments
+record where each number came from.
 
 ### `packages/shared` — wire format & save evolution
 

@@ -5,8 +5,8 @@ human souls to climb Hell's hierarchy across many descents (_Katabasis_).
 
 Design documents and architecture decisions live in `docs/` (`00`–`06`, plus the `frontend/` design
 handoffs). This repository is the implementation, structured per **ADR-015** (pnpm monorepo). When
-a number and a doc disagree, `Panvitium_Economy_Template.xlsx` wins; when a behaviour and a doc
-disagree, the relevant ADR wins.
+code and a doc disagree on a number, the code wins (the sim's data tables, see `DEVELOPMENT.md`
+"Tuning the economy"); when they disagree on a behaviour, the relevant ADR wins.
 
 ## Repository layout
 
@@ -111,7 +111,7 @@ the merged pull requests; this README lists only what is still open.
 
 ### Design and balance decisions
 
-Each needs a design or spreadsheet decision before it becomes a coding slice.
+Each needs a design decision before it becomes a coding slice.
 
 **Living-only economy.** The compulsory offerings (16.8 billion souls) exceed the living population of
 2015, and the flock is uncapped. The proposal, its measured pacing and its effect on saves are in
@@ -163,8 +163,7 @@ ADR-042, and its flock-compounding finding with the fixed Logismoi / Imperium gr
   reserve.
 - **Early gold pacing.** Without the population-coupled loan income, passive gold before a reserve is
   the base rate plus Haagenti #48, Kobold and maleficia; the gold prices (Emptio, the 100-gold
-  Tier I deposit) and the Indagatio investment curve (now a share of gold held) need re-checking on
-  the sheet.
+  Tier I deposit) and the Indagatio investment curve (now a share of gold held) need re-checking.
 - **Culling has no economic cost** any more (every reprobate used to be a debtor, 03 §1), and no
   death mints gold.
 - **Katabasis gold carry-over** is only the 5% base, the Avaritia level (+12.5% each) and Purson #20

@@ -1,9 +1,9 @@
 /**
  * Opera action TUNING DATA (02 §3, 03 §2) — the per-action numbers and tier-weight distributions,
  * separated from the engine in `actions.ts` so the economy knobs live in one editable place. Pure
- * data: types and behaviour stay in `actions.ts`. Numbers are from the economy spreadsheet (Logos /
- * Indagatio / Emptio); the inline notes record each sheet reconciliation. (The Decimatio culling
- * rites, Caedes / Pogrom / Purgatio, are retired: ADR-038.)
+ * data: types and behaviour stay in `actions.ts`. These numbers are the source of truth; the inline
+ * notes record where each came from ("the sheet" is the retired economy spreadsheet). (The Decimatio
+ * culling rites, Caedes / Pogrom / Purgatio, are retired: ADR-038.)
  */
 import { type TierWeights } from './probability.js';
 import { type ActionDef } from './actions.js';
@@ -83,8 +83,7 @@ const EMPTIO_WEIGHTS: TierWeights = {
 };
 
 /**
- * The actions implemented so far. Numbers are from the economy spreadsheet (Logos / Indagatio /
- * Emptio). Indagatio is 150 s baseline (player tuning: half the sheet's 300 s, rev
+ * The actions implemented so far. Indagatio is 150 s baseline (player tuning: half the sheet's 300 s, rev
  * 2026-06-12) and Emptio is 120 s (player tuning: double the former 60 s); both efficiency-mode
  * `time`, so player efficiency divides the duration.
  */

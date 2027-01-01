@@ -49,9 +49,8 @@
  * `resolveAction` at resolution time, since it targets a single category's distribution.
  *
  * Skill→effect coupling for now: a skill that "increases X" multiplies X by (1 + intensity); a
- * skill that "decreases X" divides by the same (asymptotic to 0, never negative). The
- * spreadsheet's `SKILL_INTENSITY_DIVISOR` already sets the intensity curve; per-Sin coefficients on
- * top of this are a future tuning surface.
+ * skill that "decreases X" divides by the same (asymptotic to 0, never negative).
+ * `SKILL_INTENSITY_DIVISOR` already sets the intensity curve; per-Sin coefficients on top of this are a future tuning surface.
  */
 import { SINS, totalReprobates, type GameState, type Sin } from './state.js';
 import { sinLevel, skillIntensity } from './progression.js';

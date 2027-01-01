@@ -51,8 +51,9 @@ the logic that consumes them so a quick tweak never means reading through engine
 - `sigils.data.ts` — the 72-sigil catalog (`SIGILS`).
 
 Each `*.data.ts` is pure, typed, commented data (the type and behaviour stay in the sibling
-`*.ts`), so edits are type-checked and Vite hot-reloads them in dev. The spreadsheet remains the
-source of truth; the inline comments record each reconciliation.
+`*.ts`), so edits are type-checked and Vite hot-reloads them in dev. These files are the
+source of truth for every number; the inline comments record where each one came from ("the sheet" in
+them is the retired economy spreadsheet).
 
 ## Baking the invocation plates
 

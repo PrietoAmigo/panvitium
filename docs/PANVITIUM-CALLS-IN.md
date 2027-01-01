@@ -1,8 +1,8 @@
 # PANVITIUM: INCOMING CALLS CATALOG (calls-in)
 
-Canonical, single-source list of every call you can RECEIVE and the event it opens when answered. One entry per incoming call, fixed format. A call RINGS for a 15 s window during active play only (never offline; the phone is dark during Katabasis, see `06-smartphone-content.md`). Weights and magnitudes are sheet-pinned placeholders.
+Canonical, single-source list of every call you can RECEIVE and the event it opens when answered. One entry per incoming call, fixed format. A call RINGS for a 15 s window during active play only (never offline; the phone is dark during Katabasis, see `06-smartphone-content.md`). Weights and magnitudes are placeholders.
 
-**Implementation status.** The calls-in *front-end* is built: the catalogue lives in `apps/web/src/menus/calls-in.data.ts`, the copy in `strings.phone.callIn.<id>`, selection/eligibility in `apps/web/src/game/callIn.ts`, the arrival scheduler in `useIncomingCall`, and answering raises the "voice in the room" overlay (`SmartphoneCallIn`). The **buff / cost / cull effects are now applied**: answering routes App's `onChoose` to the store's `answerCall`, which hands the chosen option's `-> effects` to the sim's `applyCallEffects` (framework-free, ADR-022, `packages/sim/src/callBuffs.ts`). Timed buffs join `lifetime.callBuffs` and fold into the modifier bundle via `callBuffMultipliers` (decayed each tick like Hand of Glory); one-shot effects (gold cost, reprobate cull/loss, permanent maxInfluence) apply at once. A gold cost (`resource(gold, -N%)`) takes the same N% of liquid gold **and** of the Thesaurus reserve (`lifetime.hoard`), with no surrender charge. **Still pending:** the spreadsheet-pinned weights, and moving the trigger/draw into the tick (deterministic + offline-correct). The story-flag `setFlag` is built (for the Imperium answer to `the-ward`), as are multi-beat calls and unskippable calls. See "Implementation notes" at the foot of this file for the flags, the cadence/recency settings, and the determinism caveat.
+**Implementation status.** The calls-in *front-end* is built: the catalogue lives in `apps/web/src/menus/calls-in.data.ts`, the copy in `strings.phone.callIn.<id>`, selection/eligibility in `apps/web/src/game/callIn.ts`, the arrival scheduler in `useIncomingCall`, and answering raises the "voice in the room" overlay (`SmartphoneCallIn`). The **buff / cost / cull effects are now applied**: answering routes App's `onChoose` to the store's `answerCall`, which hands the chosen option's `-> effects` to the sim's `applyCallEffects` (framework-free, ADR-022, `packages/sim/src/callBuffs.ts`). Timed buffs join `lifetime.callBuffs` and fold into the modifier bundle via `callBuffMultipliers` (decayed each tick like Hand of Glory); one-shot effects (gold cost, reprobate cull/loss, permanent maxInfluence) apply at once. A gold cost (`resource(gold, -N%)`) takes the same N% of liquid gold **and** of the Thesaurus reserve (`lifetime.hoard`), with no surrender charge. **Still pending:** settling the weights, and moving the trigger/draw into the tick (deterministic + offline-correct). The story-flag `setFlag` is built (for the Imperium answer to `the-ward`), as are multi-beat calls and unskippable calls. See "Implementation notes" at the foot of this file for the flags, the cadence/recency settings, and the determinism caveat.
 
 **Out of scope: sigils and Princes.** Sigils and the Princes are never interacted with from earth. They belong to the altar and the descent, not to a phone on a desk. So no call here frames a reward as binding a soul to a sigil, feeding a seal, or giving Devotion to a Prince. The phone speaks only of the mundane vice lines, the invocations, the household and its culling, the search, money, and standing.
 
@@ -28,7 +28,7 @@ Every incoming call is an opportunity. You may always take it or let it go, and 
 
 A call may also hand you reprobates or money directly. The only place a call grants a soul is by culling a reprobate you already hold, one for one (see `dying-soul`).
 
-**Composition.** Buffs are temporary modifiers and compose multiplicatively with one another and with everything else through the modifier system (ADR-022). All multipliers, durations, costs, ring windows, and thresholds are placeholders pending `Panvitium_Economy_Template.xlsx`; the sheet wins on every number.
+**Composition.** Buffs are temporary modifiers and compose multiplicatively with one another and with everything else through the modifier system (ADR-022). All multipliers, durations, costs, ring windows, and thresholds are placeholders; where this file and the code disagree on a number, the code wins.
 
 **Ring window** is always 15 seconds, after which the call is missed (opportunity-only). Walking out of the Studio mid-ring also misses it.
 
@@ -240,7 +240,7 @@ The quoted text after a take-option (— "…") is the **player-facing sub-label
 
 ## Implementation notes (flags, settings, peculiarities)
 
-How the built calls-in front-end reconciles with this catalogue. The numbers are placeholders pending `Panvitium_Economy_Template.xlsx`; the behaviour is what currently ships.
+How the built calls-in front-end reconciles with this catalogue. The numbers are placeholders; the behaviour is what currently ships.
 
 **Catalogue parity.** All 18 entries above are wired, each a **recording** — `apps/web/public/assets/panvitium/music/<id>.mp3` (e.g. `the-cycle-turns.mp3`, `succubus.mp3`, `ISP-change.mp3`). There are **no typed calls** in the catalogue: the design prototype's typed lines (`dying-soul`, `fausto-feeler`) are not canonical and were dropped, though the overlay retains a typewriter mode for any future fileless call.
 

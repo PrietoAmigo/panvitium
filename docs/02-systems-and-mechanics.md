@@ -2,9 +2,9 @@
 
 This document describes *how* the game works, system by system. Specific content — every action,
 every sigil, every maleficium — lives in `03-content-catalog.md`. Specific numbers — base rates,
-per-tier weights, per-level coefficients — live in the economy spreadsheet
-(`Panvitium_Economy_Template.xlsx`), which always takes priority over this document when the two
-disagree. The fiction underneath everything is `00-lore-bible.md`; build decisions are
+per-tier weights, per-level coefficients — live in the sim's data tables (`packages/sim/src/*.data.ts`
+and `constants.ts`), which always take priority over this document when the two disagree.
+The fiction underneath everything is `00-lore-bible.md`; build decisions are
 `04-architecture-decisions.md` (ADRs).
 
 This revision incorporates **ADR-024** (reprobates are a single pool; subtypes and the conversion
@@ -53,7 +53,7 @@ would lose meaningful progress.
 - **Source:** generated passively over time, plus the dominant in-lifetime source: the
   **Faeneratio loop** — the *Mutuum* loan book, earning per head of the living reprobate
   population, and the *Thesaurus* hoard, paying Fenus interest on the locked principal (§3,
-  `03 §2.3`). Base passive gain per second is in the spreadsheet (`Globals`).
+  `03 §2.3`). Base passive gain per second is in `constants.ts`.
 - **Role:** the operating budget. Most everyday Opera actions consume gold; the Thesaurus locks
   it in lumps and the Syngraphae burn it in lumps.
 - **Spending:** Thesaurus deposits (locked, punitive to reclaim), Syngrapha
@@ -61,13 +61,13 @@ would lose meaningful progress.
   invocations.
 - **Reset on Katabasis:** yes. The hoard is liquidated into gold in full first (§6), then a
   percentage of the resulting gold remains when coming back; the base remaining percentage is in
-  the spreadsheet and is modified by Avaritia level, sigils (Purson #20), and the Peculium
+  `constants.ts` and is modified by Avaritia level, sigils (Purson #20), and the Peculium
   contract's floor (`03 §2.3`).
 
 ### Influence
 
 - **Source:** generated passively as a *proportion of maximum influence*, capped at maximum
-  influence. Base rate and base maximum are in the spreadsheet (`Globals`).
+  influence. Base rate and base maximum are in `constants.ts`.
 - **Role:** the social budget. Consumed by *Logos*, the *Panvitium* toggle, and several
   invocations.
 - **Maximum influence** is itself a modifiable value (Vanagloria's Acclaim skill, Spear of
@@ -79,8 +79,7 @@ would lose meaningful progress.
 ## 2. The probability-tier outcome system
 
 Most non-deterministic Opera actions resolve on a **seven-tier outcome ladder**. Every tiered
-action declares a base probability distribution over the seven tiers, summing to exactly 1.0
-(the spreadsheet enforces a SUM check per distribution).
+action declares a base probability distribution over the seven tiers, summing to exactly 1.0.
 
 | Tier | Colour (lore) | Typical manifestation |
 |---|---|---|
@@ -98,8 +97,8 @@ game (`01`, "The world does not know it's you"); they are weather, not a faction
 ### Modifying a distribution
 
 Tier modifiers from any source (Sin skills, sigils, maleficia, invocations) are **multiplicative
-weights on each tier's base probability, then the whole distribution is renormalised to 1.0**
-(`Prob Tiers` sheet). This avoids negative or > 1 probabilities and keeps the tier shape sensible
+weights on each tier's base probability, then the whole distribution is renormalised to 1.0**.
+This avoids negative or > 1 probabilities and keeps the tier shape sensible
 under stacking.
 
 Two kinds of deviation from plain multiplication are allowed, and both are explicit:
@@ -107,8 +106,7 @@ Two kinds of deviation from plain multiplication are allowed, and both are expli
 - **Locks.** *Mark of Cain* zeroes the Apocalyptic tier outright; a lock overrides any further
   multiplier and is applied last.
 - **Additive reductions.** Gula's per-level effect removes a flat share of the negative tiers
-  per level (additive; at the level cap the negative-outcome chance reaches 0% — see `03 §1` and
-  the `Sins & Devotion` sheet).
+  per level (additive; at the level cap the negative-outcome chance reaches 0% — see `03 §1`).
 
 Per-category tier shifts (e.g. a sigil raising only Logos's Stellar chance) attach at
 action-resolution time rather than as global tier multipliers, since they target a specific
@@ -129,7 +127,7 @@ so replays and offline catch-up are reproducible.
 ### Authoring checklist for any new tiered action
 
 1. List all relevant tiers.
-2. Assign baseline probabilities summing to 1.0 (with the spreadsheet SUM check).
+2. Assign baseline probabilities summing to 1.0.
 3. Specify the effect of each tier in concrete game terms.
 4. Specify which Cardinal Sins / sigils / invocations modify the distribution and how.
 5. Specify the cost and the time to perform.
@@ -146,7 +144,7 @@ The Opera is the action surface of a lifetime: everything the player does betwee
 - **One-shot** actions with a duration (e.g. *Suggestion*, *Logismoi*, *Indagatio*).
 - **Toggles** that consume resources per second while active (*Panvitium* — since ADR-031 the
   only ceremony toggle). A one-shot action also gains an **auto-repeat** toggle once its Sin
-  reaches the spreadsheet's toggle level (the same gate that opens delegation): flip it on and the
+  reaches the action's toggle level (`delegateUnlock`, the same gate that opens delegation): flip it on and the
   rite re-casts itself in the player's slot — paying each cycle, retrying after a stall — until the
   player flips it off or can no longer afford it. Because only one player-driven rite holds the slot
   (§3 below), enabling auto-repeat on one rite turns it off on any other. It is an *online* loop:
@@ -158,21 +156,20 @@ The Opera is the action surface of a lifetime: everything the player does betwee
 
 Unlocked actions can be **delegated**: acolytes or invocations run them in parallel with their
 own efficiency. By default the player's own efficiency is 100% (modified by Sin levels and
-skills); an acolyte runs at a flat fraction of the player's (spreadsheet `Globals` /
-`Acolytes`); an invocation runs at a per-invocation rate (`Invocatio` sheet) — some are faster
+skills); an acolyte runs at a flat fraction of the player's; an
+invocation runs at a per-invocation rate — some are faster
 than acolytes.
 
 **Delegated channels carry out their actions for free.** Only the player's own cast pays an
 action's gold/influence cost; acolytes and invocation runners consume no resources to perform a
 delegated action, so a delegated channel never stalls on an empty treasury. (Invocations still pay
-their per-second *summon upkeep* — `Invocatio` sheet — which is the price of staying active, not of
+their per-second *summon upkeep*, which is the price of staying active, not of
 carrying out an action.)
 
 ### Efficiency modes
 
 Every action declares an **efficiency mode** describing how its effective efficiency feeds the
-resolution. The spreadsheet states each category's mode at the top of its sheet; the sheet wins
-over any older prose.
+resolution. The mode is the action's `efficiencyMode` in `actions.data.ts`.
 
 - **`cost-outcome`** (*Logos*): efficiency scales both the *cost paid* and the
   *positive outcome units delivered* by the same percentage. Duration is not affected. The
@@ -241,14 +238,14 @@ cost outruns the treasury, *Panvitium* ends.
 | **Emptio** | "Purchase" | Buy maleficia from the discovered market. |
 | **Invocatio** | "Summoning" | Summon and maintain invocations. |
 
-Content, gates, and numbers per category are in `03 §2` and the spreadsheet.
+Content, gates, and numbers per category are in `03 §2` and the sim's data tables.
 
 ---
 
 ## 4. The modifier engine
 
 Many independent sources affect many independent targets: Sin levels, Sin skills (intensity
-∝ ln(devotion)², divisor in the spreadsheet), sigil bindings, equipped maleficia, active
+∝ ln(devotion)², divisor in `constants.ts`), sigil bindings, equipped maleficia, active
 ceremonies, invocations, acolytes. Per **ADR-022**, all of it converges in a **single
 composition point**: `computeModifiers(state)` assembles an immutable bundle of derived
 multipliers each tick, and every consumer (tick loop, action engine, probability resolver) reads
@@ -258,7 +255,7 @@ only the bundle.
   demands otherwise; deviations (locks, additive reductions — §2) are explicit.
 - **Skill→effect coupling:** a skill that "increases X" multiplies X by `1 + intensity`; a skill
   that "decreases X" multiplies X by `1 / (1 + intensity)` (asymptotic to 0, never negative).
-  Fixed convention project-wide; per-skill coefficients are tunable in the spreadsheet.
+  Fixed convention project-wide; per-skill coefficients are tunable in the sim.
 - **The bundle is derived, never persisted.** The save stores sources; the bundle is rebuilt on
   load and each tick.
 - Some couplings are inherently local and compute at their call site instead of the global
@@ -278,7 +275,7 @@ follows the sigil's **curve** over the bound souls:
 - **linear** — reserved; applies as a flat increase rather than a percentage.
 
 Effect at N bound souls = `base coefficient × curve(N)`; per-sigil curve and coefficient live in
-the spreadsheet (`Sigils` sheet). Percentage-type yields fold into the modifier bundle (§4);
+`sigils.data.ts`. Percentage-type yields fold into the modifier bundle (§4);
 flat-type yields (gold/s, influence/s, carry-over points) add at their target site.
 
 Binding is a **re-allocation, not a sacrifice**: bound souls return to the pool at the next
@@ -299,7 +296,7 @@ A Prince at level 4 is mastered and takes no more: an offering stops exactly at 
 Each Cardinal Sin grants:
 
 - a **continuous skill** whose intensity rises with total Devotion along the fixed curve
-  (`intensity = ln(devotion)² / divisor`, divisor in the spreadsheet), coupled to its target per
+  (`intensity = ln(devotion)² / divisor`, divisor in `constants.ts`), coupled to its target per
   §4; and
 - a **discrete per-level effect** at each level threshold (unlocks, carry-over bonuses, category
   efficiency multipliers — the table is `03 §1`).
@@ -348,7 +345,7 @@ Summoned entities, maintained from the Invocation Room (`§12`). Mechanics:
   runner** (runs a named action in its own channel at its listed efficiency), a **static
   modifier contribution** (a line in the §4 bundle while active), or a **per-tick apex effect**
   (mass events, ramps, next-Katabasis overrides). The catalog and per-invocation numbers are
-  `03 §2.4` and the `Invocatio` sheet.
+  `03 §2.4` and `invocations.data.ts`.
 
 ---
 
@@ -368,8 +365,8 @@ repeat their effect per copy up to their stack cap; the rest cap at one copy.
 - **Carry-over.** Each owned maleficium survives Katabasis with the remaining-maleficia chance
   (§6). The Morpheus apex guarantees the whole inventory and the Emptio list across one descent.
 
-The maleficia catalog, the *Indagatio*/*Emptio* distributions, and prices are `03 §4` and the
-spreadsheet.
+The maleficia catalog, the *Indagatio*/*Emptio* distributions, and prices are `03 §4`,
+`maleficia.data.ts` and `actions.data.ts`.
 
 ---
 
@@ -391,7 +388,7 @@ alongside the integer population:
 
 - `generationPool` — fractional births (*Logos*-adjacent toggles, sigils Ose #57 / Aamon #7,
   Adder Stone, Hand of Glory; the Mercatus `genPerDepth` channel retired with the
-  trades and nothing replaces it by default — a sheet decision).
+  trades and nothing replaces it by default — a design decision).
 - `suicidePool` — fractional removals from despair.
 - `murderPool` — fractional removals from violence.
 
@@ -506,7 +503,7 @@ invocation circle on the other.
   player holds at least half its required invoking power (§7).
 - **Maleficia shelf.** Opens the inventory: icons in a list; clicking one shows the full
   picture, name, rarity, and effect. Counts shown for stackables.
-- Active invocations render as silhouettes per the `Invocatio` sheet's display rules.
+- Active invocations render as silhouettes.
 
 ### Altar Room
 

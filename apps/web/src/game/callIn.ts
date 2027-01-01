@@ -315,7 +315,7 @@ export function eligibleCallIds(ctx: CallEligibilityContext): Set<string> {
 /**
  * Per-class draw weight (docs/PANVITIUM-CALLS-IN.md "Selection model"): 49% buff (25 clean upside /
  * 24 tradeoff), 50% lore, 1% easter egg. Within a class every eligible call is equally likely. These
- * are placeholders pending the economy spreadsheet; the buckets and the renormalisation are the
+ * are placeholders; the buckets and the renormalisation are the
  * load-bearing part, the exact split is tunable here in one place.
  */
 export const CLASS_WEIGHT: Record<CallInClass, number> = {

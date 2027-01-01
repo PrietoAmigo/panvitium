@@ -2,9 +2,9 @@
 
 This document is the catalog of *what exists*: every Sin, action, ceremony, maleficium, sigil,
 invocation, and achievement. *How* the systems work is `02-systems-and-mechanics.md`. **Numbers
-live in the economy spreadsheet** (`Panvitium_Economy_Template.xlsx`), which wins over this
-document wherever the two disagree; formulas that define a system's shape are stated here, and
-their constants live in the sheet.
+live in the sim's data tables** (`packages/sim/src/*.data.ts` and `constants.ts`), which win over
+this document wherever the two disagree; formulas that define a system's shape are stated here, and
+their constants live in the code.
 
 This revision incorporates **ADR-024** (single reprobate pool; subtypes and conversion removed)
 the **Vitium Mercatura / Vitium Compositum redesign** (`vm-vc-redesign-spec.md`), the
@@ -20,8 +20,8 @@ code comments stay valid.
 Each Prince is a school of vice with its own temper, pacing, and economy
 (`00-lore-bible.md` §6). Devotion offered to a Prince raises that Cardinal Sin: a continuous
 **skill** intensity plus a discrete **per-level effect** at each threshold (`02 §6`). Levels run
-0–4; the threshold base and the skill-intensity curve live in the spreadsheet
-(`Sins & Devotion`, `Globals`).
+0–4; the threshold base and the skill-intensity curve live in
+`constants.ts`.
 
 | Prince | Sin (Latin) | English | Skill | Skill effect (continuous) | Per-level effect |
 |---|---|---|---|---|---|
@@ -30,13 +30,13 @@ Each Prince is a school of vice with its own temper, pacing, and economy
 | **Mammon** | *Avaritia* | Greed | Golden Hand | Increases the gold gain rate. | Increases the Katabasis remaining-gold percentage per level. |
 | **Leviathan** | *Tristitia* | Sorrow | Resignation | Increases acolyte efficiency. | Increases the Katabasis remaining-reprobate percentage per level. |
 | **Satan** | *Ira* | Wrath | Retribution | Increases invocation efficiency. | Grants one acolyte per level (ADR-042; the slot was empty since ADR-038 retired *Decimatio*, whose efficiency it multiplied). Its levels also count toward the max-Sin-level gates. |
-| **Belphegor** | *Acedia* | Sloth | Procrastination | Increases offline player efficiency. | Each level applies a compounding multiplier to offline gains, growing with both the offline stretch and the level (curve in the spreadsheet; its time input saturates per ADR-004's amendment). |
+| **Belphegor** | *Acedia* | Sloth | Procrastination | Increases offline player efficiency. | Each level applies a compounding multiplier to offline gains, growing with both the offline stretch and the level (its time input saturates per ADR-004's amendment). |
 | **Rosier** | *Vanagloria* | Vainglory | Acclaim | Increases maximum influence. | Multiplies the influence gain rate per level. |
 | **Lucifer** | *Superbia* | Pride | Morning Star | Increases overall Stellar outcome probability. | Increases the Katabasis remaining-maleficia chance per level. |
 
 **Skills** couple to their target via `1 + intensity` ("increase") or `1 / (1 + intensity)`
 ("decrease") through the modifier engine (`02 §4`); intensity rises with total Devotion along
-the fixed curve in the spreadsheet.
+the fixed curve (`skillIntensity` in `progression.ts`).
 
 ---
 
@@ -57,9 +57,9 @@ positive outcomes by the same percentage and does not affect action time. The ef
 - **Imperium** — the late-game source; the player in control. Excellent grants `floor(50000 × E)`
   reprobates and Stellar `floor(200000 × E)`. It cannot be delegated to acolytes.
 
-Per-action probabilities, outcomes, costs, and durations are in the `Logos` sheet; the availability
-and toggle gates are keyed to the player's highest Sin level (player tuning), not the sheet's
-*Luxuria* levels.
+Per-action probabilities, outcomes, costs, and durations are in `actions.data.ts` and the
+resolvers in `actions.ts`; the availability and toggle gates are keyed to the player's highest Sin
+level (player tuning).
 
 ### 2.2 *Decimatio* — Culling *(retired, ADR-038)*
 
@@ -67,7 +67,7 @@ and toggle gates are keyed to the player's highest Sin level (player tuning), no
 cull; *Purgatio*, soul farming at scale) are gone, along with the PC's *Decimatio* program, the
 `decimatioEfficiencyMul` lever, Ira's per-level effect and the Decimatio half of Retribution. The
 seals that served only *Decimatio* are dormant (§5). Souls now come only from deaths by suicide
-and murder (`02 §9`). The `Decimatio` sheet is no longer read by the game.
+and murder (`02 §9`).
 
 ### 2.3 *Depraedatio* — Exploiting
 
@@ -101,8 +101,7 @@ every Faeneratio gate one level down, so the old Avaritia-I unlock became no gat
   both are part of the percentage-ceremony base (ADR-027).
 
 Constants (`MUTUUM_PER_CAPITA`, `FENUS_RATE`, the recovery constant and cap, the Foedus `T0`,
-the node costs and magnitudes below) belong to the `Vitium Mercatura` sheet's Faeneratio block;
-the code carries the approved spec's placeholders until the sheet settles them.
+the node costs and magnitudes below) live in `faeneratio.ts` and `syngraphae.data.ts`.
 
 ##### *Syngraphae* — the Avaritia contract tree
 
@@ -150,13 +149,13 @@ pact between the vault and the rituals — a fat vault greases the ceremony.
 ##### *Panvitium*
 
 The action that gives the game its name. Unlocked when every Cardinal Sin reaches the required
-level (sheet).
+level.
 
 - **Type:** toggle; cannot be manually deactivated; auto-deactivates the moment its per-second
   cost cannot be paid (`02 §3`).
 - **Cost:** gold and influence per second, both growing **exponentially** with active duration.
 - **Effect:** the Cardinal Sins take the streets — souls are minted each second, scaled to the
-  current reprobate population (sheet).
+  current reprobate population.
 - **Role:** ultra-burst, late-game, deliberately unsustainable: flipped on for a glorious,
   expensive minute or two, then off (resource-driven). The exponential cost ensures it can never
   become a steady state; a deep all-eight Foedus stretches the burn without removing the wall.
@@ -169,7 +168,7 @@ level (sheet).
 Deterministic. Each invocation has an invoking-power requirement, a Sin-level gate, and costs
 (one-time and/or per-second); mechanics, concurrency limits (one Apex, one Familiar, any number
 of Normal), visibility at half power, and the three effect shapes are `02 §7`. All are dispelled
-on Katabasis. Numbers live in the `Invocatio` sheet; the catalog:
+on Katabasis. Numbers live in `invocations.data.ts`; the catalog:
 
 | Invocation | Sin | Type | Effect (summary) |
 |---|---|---|---|
@@ -220,7 +219,7 @@ Owned items are always in effect; stackables repeat per copy to their cap. Power
 invoking power (`02 §7`); oraculars reveal outcome distributions (`02 §2`). Each owned item
 rolls the remaining-maleficia chance at Katabasis.
 
-The catalog (invoking power, stack caps, prices, and exact magnitudes in the `Maleficia` sheet):
+The catalog (invoking power, stack caps, prices, and exact magnitudes in `maleficia.data.ts`):
 
 | Maleficium | Type | Rarity | Effect (summary) |
 |---|---|---|---|
@@ -256,7 +255,7 @@ The catalog (invoking power, stack caps, prices, and exact magnitudes in the `Ma
 
 *Indagatio* resolves rarity by tier (Neutral finds Common, the top tiers find Profane and
 Anathema); *Emptio* resolves price by tier against the rarity's price band. Both distributions,
-durations, and the price bands are in the `Indagatio & Emptio` and `Maleficia` sheets.
+durations, and the price bands are in `actions.data.ts` and `maleficia.data.ts`.
 
 ---
 
@@ -264,12 +263,12 @@ durations, and the price bands are in the `Indagatio & Emptio` and `Maleficia` s
 
 Seventy-two sigils in canonical *Lesser Key of Solomon* numbering, with Asmoday (#32)
 substituted by **Semet**. Semet is not initially visible — it unlocks once every Cardinal Sin
-reaches the required level (sheet), long before the Eternal Sin reveal (§8); a player binding
+reaches the required level, long before the Eternal Sin reveal (§8); a player binding
 souls to Semet at that point is unknowingly worshipping themselves.
 
 Binding mechanics and curves are `02 §5`. The default curve is **√**; sigils marked **[log]**
 below use the logarithmic curve (these are the flat-generator and carry-over seals). Per-sigil
-coefficients are in the `Sigils` sheet.
+coefficients are in `sigils.data.ts`.
 
 | # | Sigil | Demonological role | In-game effect |
 |---|---|---|---|
@@ -346,9 +345,6 @@ coefficients are in the `Sigils` sheet.
 | 71 | **Dantalion** | All human thoughts | Increases *Logos* efficiency. (Its *Decimatio* penalty, the tradeoff's cost, went with ADR-038; pending a rebalance.) |
 | 72 | **Andromalius** | Returns stolen; reveals plots | Increases *Emptio* positive outcome chance. |
 
-Sigil #58 (*Amy*) is authored in the sheet with a sign worth confirming at implementation time
-(the sheet reads "−Indagatio & Emptio action efficiency"); flag it in the next tuning pass.
-
 ---
 
 ## 6. Acolytes
@@ -368,7 +364,7 @@ pass could introduce named acolytes with per-Sin affinity; not in scope for laun
 ## 7. Achievements
 
 Roughly fifteen, spanning early pacing markers, mid-game milestones, late capstones, and one
-terminal achievement. Thresholds in the spreadsheet; icons and flavour text are open items.
+terminal achievement. Thresholds in `achievements.ts`; icons and flavour text are open items.
 
 | Achievement | Trigger |
 |---|---|
@@ -379,7 +375,7 @@ terminal achievement. Thresholds in the spreadsheet; icons and flavour text are 
 | **The Council Convenes** | Reach the first Cardinal-Sin level in every Sin. |
 | **Profane Possession** | Own at least one profane maleficium. |
 | **Anathema** | Own at least one anathema maleficium. |
-| **Court of Spires** | Reach a high maximum influence (threshold in the spreadsheet). |
+| **Court of Spires** | Reach a high maximum influence. |
 | **The Goetia, Recited** | Bind at least one soul to each of the 72 sigils across one or more lifetimes. |
 | **Single-Minded** | Reach the maximum Cardinal-Sin level in any one Sin. |
 | **Eight at the Table** | Reach the Cardinal-Sin level that unlocks *Panvitium* in every Sin. |
@@ -425,9 +421,8 @@ None of these block the current build; all should be tracked.
   is the full Goetia 1..72, every seal named.
 - **Decimatio gaps** (opened by ADR-038): six seals are dormant (Beleth #13, Marax #21, Ipos #22,
   Raum #40, Focalor #41, Haures #64), Dantalion #71 lost its cost, Retribution lost its success
-  half, and the early soul economy has no player-driven cull. Each needs a design or sheet
+  half, and the early soul economy has no player-driven cull. Each needs a design
   decision; the README's Remaining list tracks them.
-- **Sigil sign check** — confirm the intended sign of Amy #58 (see §5 note).
 - **Email / phone content set** — the sender-voiced content system (`00-lore-bible.md` §10–11)
   has its channels in the Studio (`02 §12`) but its message catalog is unwritten; the Katabasis
   liquidation and the Panvitium burn are natural trigger beats.

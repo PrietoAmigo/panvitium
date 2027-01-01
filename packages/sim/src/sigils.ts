@@ -15,8 +15,7 @@
  * with a demon name and a real effect. Each channel function below takes an `effectMul`: callers
  * ALWAYS pass `sigilStrengthMul(state)` (the sigil-effect relics, Gaap-boosted, × Semet #32; see
  * `sigilEffectStack`, ADR-036), so every enhancer reaches every seal.
- * The spreadsheet `Sigils` sheet stays authoritative for the effect magnitudes (the per-sigil
- * coefficients and curves in `sigils.data.ts`).
+ * The per-sigil coefficients and curves in `sigils.data.ts` are authoritative for the magnitudes.
  */
 import { type BigNum, add, floor, lte, ZERO } from './bignum.js';
 import { MAX_SIN_LEVEL } from './constants.js';
