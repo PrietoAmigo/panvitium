@@ -147,7 +147,7 @@ describe('EmailsGroup (two-pane client)', () => {
       expect(text).toContain('Yesterday');
       expect(text).toContain('30 Dec 2017');
       expect(text).toContain('Mon 1 Jan 2018, 08:05'); // the pane: the newest is open
-      clickButtonWith('Forty-one pounds of squash!');
+      clickButtonWith('Big Squash!');
       expect(container!.textContent).toContain('Sat 30 Dec 2017, 09:05');
       // Never the host's year.
       expect(container!.textContent).not.toContain(String(new Date().getFullYear()));
@@ -165,7 +165,7 @@ describe('EmailsGroup (two-pane client)', () => {
         text.indexOf(strings.emails.catalog[id as 'gideon-1'].subject),
       );
       expect(order[0]).toBeLessThan(order[1] as number);
-      expect(text.indexOf('of squash')).toBeGreaterThan(order[1] as number);
+      expect(text.indexOf('Big Squash!')).toBeGreaterThan(order[1] as number);
     });
 
     it('shows mail from before the calendar to the month only, in the words it came with', () => {

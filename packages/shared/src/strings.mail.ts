@@ -47,7 +47,7 @@ export const worldMail = {
     ...ALMANAC,
     copies: {
       retitled: {
-        subject: 'Forty-one pounds of squash!',
+        subject: 'Big Squash!',
         body: letter(
           'Good morning from Riverside, and what a morning!',
           'The footbridge by the mill is shut, and hooray for that, because it is getting eleven brand new planks! Until it opens, do go round by the lock. It is ten minutes longer but there are ducks!',
@@ -63,7 +63,7 @@ export const worldMail = {
     ...ALMANAC,
     copies: {
       retitled: {
-        subject: 'A smaller squash, and eleven fine planks',
+        subject: 'Eleven fine planks',
         body: letter(
           'Good morning from Riverside, and a beautiful one!',
           'The results of the {fairYear} county fair are still pinned up outside the mill and I go that way on purpose so as to read them again.',
@@ -79,7 +79,7 @@ export const worldMail = {
     ...ALMANAC,
     copies: {
       retitled: {
-        subject: 'The mill at midnight, and our postmen',
+        subject: 'The mill at midnight and our postmen',
         body: letter(
           'Good morning from Riverside.',
           'It has come to my attention that the mill is busier at midnight than it ever was when it ground flour. I ask only that you be sensible and wear something, by which I do not mean a coat. Mr. Dunmore keeps a basket by the till at the chemist\u2019s, you may help yourselves without a word to anyone.',
@@ -94,7 +94,7 @@ export const worldMail = {
     ...ALMANAC,
     copies: {
       retitled: {
-        subject: 'No fair this year, and keep the lane clear',
+        subject: 'KEEP THE LANE CLEAR',
         body: letter(
           'Good morning from Riverside. Some of you tell me that you still like to see it written down.',
           'The fairground has been given over to the county hospital until further notice.',
@@ -110,7 +110,7 @@ export const worldMail = {
     ...ALMANAC,
     copies: {
       retitled: {
-        subject: 'Seen from the footbridge, once more',
+        subject: 'The footbridge',
         body: letter(
           'Good mourning from Riverside.',
           'I always told you what I had seen from the footbridge, so I had to do it once more. I stood at the middle from eight o\u2019clock and looked down. I saw no fish, but an escape.',

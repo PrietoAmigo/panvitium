@@ -13,7 +13,7 @@ One level bought at each descent, 32 descents in about nineteen hours of play. T
 | **Fri 1 May 2015, 18:40** | | | _Return 1. Foremost Sin: tristitia_ | | |
 | Fri 1 May 2015, 19:56 | local | Fr. Tom Brennan | It has been an age, my friend | `fr-tom-1` |  |
 | Fri 1 May 2015, 21:32 | local | Gideon Reyes | Welcome home, and a frank word about the float | `gideon-1` |  |
-| Fri 1 May 2015, 21:32 | local | The Riverside Almanac | Forty-one pounds of squash! | `newsletter-local` | retitled |
+| Fri 1 May 2015, 21:32 | local | The Riverside Almanac | Big Squash! | `newsletter-local` | retitled |
 | **Wed 2 Sep 2015, 01:52** | | | _Return 2. Foremost Sin: tristitia_ | | |
 | Wed 2 Sep 2015, 02:44 | local | Reuben Marsh | about your bottom room what i built | `reuben-1` |  |
 | Wed 2 Sep 2015, 03:08 | local | Fr. Tom Brennan | Bless you, and pay the whispers no mind | `fr-tom-2` |  |
@@ -27,15 +27,15 @@ One level bought at each descent, 32 descents in about nineteen hours of play. T
 | **Mon 2 Jan 2017, 22:16** | | | _Return 6. Foremost Sin: tristitia_ | | |
 | **Wed 3 May 2017, 05:28** | | | _Return 7. Foremost Sin: tristitia_ | | |
 | **Sun 3 Sep 2017, 09:04** | | | _Return 8. Foremost Sin: tristitia_ | | |
-| Sun 3 Sep 2017, 12:00 | local | The Riverside Almanac | A smaller squash, and eleven fine planks | `almanac-fair` | retitled |
+| Sun 3 Sep 2017, 12:00 | local | The Riverside Almanac | Eleven fine planks | `almanac-fair` | retitled |
 | Sun 3 Sep 2017, 16:12 | local | Sacred Heart Parish | Hard months | `parish-1` |  |
-| Mon 4 Sep 2017, 03:08 | local | The Riverside Almanac | The mill at midnight, and our postmen | `almanac-fairground` | retitled |
+| Mon 4 Sep 2017, 03:08 | local | The Riverside Almanac | The mill at midnight and our postmen | `almanac-fairground` | retitled |
 | Mon 4 Sep 2017, 18:24 | local | Gideon Reyes | Insurer questionnaire | `gideon-insurer` | ordinary |
 | **Sat 6 Jan 2018, 06:40** | | | _Return 9. Foremost Sin: tristitia_ | | |
-| Sun 7 Jan 2018, 10:00 | regional | The Riverside Almanac | No fair this year, and keep the lane clear | `almanac-bridge` | retitled |
+| Sun 7 Jan 2018, 10:00 | regional | The Riverside Almanac | KEEP THE LANE CLEAR | `almanac-bridge` | retitled |
 | **Tue 8 May 2018, 06:40** | | | _Return 10. Foremost Sin: tristitia_ | | |
 | Tue 8 May 2018, 21:56 | regional | Gideon Reyes | Warehouses & men | `gideon-renewal` | ordinary |
-| Wed 9 May 2018, 10:20 | regional | The Riverside Almanac | Seen from the footbridge, once more | `almanac-last` | retitled |
+| Wed 9 May 2018, 10:20 | regional | The Riverside Almanac | The footbridge | `almanac-last` | retitled |
 | **Sun 9 Sep 2018, 13:52** | | | _Return 11. Foremost Sin: tristitia_ | | |
 | **Thu 10 Jan 2019, 21:04** | | | _Return 12. Foremost Sin: tristitia_ | | |
 | **Sat 11 May 2019, 17:28** | | | _Return 13. Foremost Sin: tristitia_ | | |
@@ -74,7 +74,7 @@ Three levels bought at each descent, 11 descents in about nine hours of play. Th
 
 | Sent | World | Sender | Subject | Id | Copy |
 |---|---|---|---|---|---|
-| Thu 1 Jan 2015, 17:52 | local | The Riverside Almanac | Forty-one pounds of squash! | `newsletter-local` | retitled |
+| Thu 1 Jan 2015, 17:52 | local | The Riverside Almanac | Big Squash! | `newsletter-local` | retitled |
 | **Fri 1 May 2015, 21:04** | | | _Return 1. Foremost Sin: ira_ | | |
 | Fri 1 May 2015, 21:56 | local | Reuben Marsh | about your bottom room what i built | `reuben-1` |  |
 | Fri 1 May 2015, 22:20 | local | Fr. Tom Brennan | It has been an age, my friend | `fr-tom-1` |  |
@@ -82,17 +82,17 @@ Three levels bought at each descent, 11 descents in about nine hours of play. Th
 | **Wed 2 Sep 2015, 07:52** | | | _Return 2. Foremost Sin: ira_ | | |
 | Wed 2 Sep 2015, 09:08 | local | Fr. Tom Brennan | Bless you, and pay the whispers no mind | `fr-tom-2` |  |
 | Wed 2 Sep 2015, 10:44 | local | Gideon Reyes | A delicate matter about the house | `gideon-2` |  |
-| Wed 2 Sep 2015, 18:24 | local | The Riverside Almanac | A smaller squash, and eleven fine planks | `almanac-fair` | retitled |
+| Wed 2 Sep 2015, 18:24 | local | The Riverside Almanac | Eleven fine planks | `almanac-fair` | retitled |
 | Wed 2 Sep 2015, 21:00 | local | Sacred Heart Parish | Hard months | `parish-1` |  |
-| Thu 3 Sep 2015, 04:00 | local | The Riverside Almanac | The mill at midnight, and our postmen | `almanac-fairground` | retitled |
+| Thu 3 Sep 2015, 04:00 | local | The Riverside Almanac | The mill at midnight and our postmen | `almanac-fairground` | retitled |
 | Thu 3 Sep 2015, 13:44 | local | Gideon Reyes | Insurer questionnaire | `gideon-insurer` | ordinary |
 | **Mon 4 Jan 2016, 07:52** | | | _Return 3. Foremost Sin: ira_ | | |
 | Mon 4 Jan 2016, 09:08 | regional | Bishop Adelard Crane | Red line and advice. | `bishop-crane` |  |
 | Mon 4 Jan 2016, 10:00 | regional | Fr. Emil Stahl | This is not an inquiry | `fr-stahl-1` |  |
 | Mon 4 Jan 2016, 11:40 | regional | Fausto Cescru | Fellow traveler | `fausto-1` |  |
-| Tue 5 Jan 2016, 03:00 | regional | The Riverside Almanac | No fair this year, and keep the lane clear | `almanac-bridge` | retitled |
+| Tue 5 Jan 2016, 03:00 | regional | The Riverside Almanac | KEEP THE LANE CLEAR | `almanac-bridge` | retitled |
 | Wed 6 Jan 2016, 00:00 | regional | Gideon Reyes | Warehouses & men | `gideon-renewal` | ordinary |
-| Wed 6 Jan 2016, 07:20 | regional | The Riverside Almanac | Seen from the footbridge, once more | `almanac-last` | retitled |
+| Wed 6 Jan 2016, 07:20 | regional | The Riverside Almanac | The footbridge | `almanac-last` | retitled |
 | **Fri 6 May 2016, 12:12** | | | _Return 4. Foremost Sin: ira_ | | |
 | **Wed 7 Sep 2016, 23:28** | | | _Return 5. Foremost Sin: ira_ | | |
 | Thu 8 Sep 2016, 01:56 | national | Reuben Marsh | i touched it and im sorry i had to tell someone | `reuben-2` |  |
@@ -115,7 +115,7 @@ Three levels bought at each descent, 11 descents in about nine hours of play. Th
 
 From the slow run: the county paper from its first number to its last, and Gideon on the state of things.
 
-### Forty-one pounds of squash!
+### Big Squash!
 
 The Riverside Almanac <editor@riverside-almanac.com>, Fri 1 May 2015, 21:32 (`newsletter-local`, retitled)
 
@@ -132,7 +132,7 @@ The Riverside Almanac <editor@riverside-almanac.com>, Fri 1 May 2015, 21:32 (`ne
 > Be kind to one another.
 > Winifred Oakes, editor
 
-### A smaller squash, and eleven fine planks
+### Eleven fine planks
 
 The Riverside Almanac <editor@riverside-almanac.com>, Sun 3 Sep 2017, 12:00 (`almanac-fair`, retitled)
 
@@ -149,7 +149,7 @@ The Riverside Almanac <editor@riverside-almanac.com>, Sun 3 Sep 2017, 12:00 (`al
 > Be kind to one another.
 > Winifred Oakes, editor
 
-### The mill at midnight, and our postmen
+### The mill at midnight and our postmen
 
 The Riverside Almanac <editor@riverside-almanac.com>, Mon 4 Sep 2017, 03:08 (`almanac-fairground`, retitled)
 
@@ -164,7 +164,7 @@ The Riverside Almanac <editor@riverside-almanac.com>, Mon 4 Sep 2017, 03:08 (`al
 > Be kind to one another.
 > Winifred Oakes, editor
 
-### No fair this year, and keep the lane clear
+### KEEP THE LANE CLEAR
 
 The Riverside Almanac <editor@riverside-almanac.com>, Sun 7 Jan 2018, 10:00 (`almanac-bridge`, retitled)
 
@@ -181,7 +181,7 @@ The Riverside Almanac <editor@riverside-almanac.com>, Sun 7 Jan 2018, 10:00 (`al
 > Be kind to one another.
 > Winifred Oakes, editor
 
-### Seen from the footbridge, once more
+### The footbridge
 
 The Riverside Almanac <editor@riverside-almanac.com>, Wed 9 May 2018, 10:20 (`almanac-last`, retitled)
 
