@@ -47,6 +47,18 @@ const IMPERIUM_WEIGHTS: TierWeights = {
   apocalyptic: 0.05,
 };
 
+// Reprobates granted by the top Logos tiers (player tuning, rev 2027-01-01), each × the capped
+// effective efficiency, then floored. Fixed amounts: they used to be a share of the living flock
+// (Logismoi Stellar 5%, Imperium Stellar 25% / Excellent 7%), which compounded with every cast.
+
+/** Logismoi Stellar: this base, plus `LOGISMOI_STELLAR_PER_SIN` per Sin at the rank below. */
+export const LOGISMOI_STELLAR_BASE = 100;
+export const LOGISMOI_STELLAR_PER_SIN = 1500;
+/** The Sin rank from which a Sin counts toward Logismoi's Stellar. */
+export const LOGISMOI_STELLAR_SIN_RANK = 2;
+export const IMPERIUM_EXCELLENT_REPROBATES = 50_000;
+export const IMPERIUM_STELLAR_REPROBATES = 200_000;
+
 /** Indagatio (03 §2.5): mostly Good/Neutral; Stellar surfaces a profane+, Excellent a rare. */
 const INDAGATIO_WEIGHTS: TierWeights = {
   stellar: 0.001,
@@ -100,8 +112,8 @@ export const ACTIONS: Record<string, ActionDef> = {
   },
   imperium: {
     id: 'imperium',
-    // Action time decided at 10s (the Logos sheet left it "Fill Time"); cost/effect/gating are
-    // from the sheet. A full-distribution late rite (Stellar pays +3% souls, the tails shed the
+    // Action time decided at 10s (the Logos sheet left it "Fill Time"); gating is from the sheet.
+    // A full-distribution late rite (the top tiers pay fixed hosts of reprobates, the tails shed the
     // flock) — a short cast for its big influence price.
     baseTimeSeconds: 10,
     category: 'logos',
@@ -109,7 +121,8 @@ export const ACTIONS: Record<string, ActionDef> = {
     weights: IMPERIUM_WEIGHTS,
     efficiencyMode: 'cost-outcome',
     unlock: 3, // opens at max Sin level III
-    delegateUnlock: 4, // auto/delegate at max Sin level IV
+    delegateUnlock: 4, // auto-repeat at max Sin level IV
+    playerOnly: true, // never delegated to acolytes (player tuning, rev 2027-01-01)
   },
   indagatio: {
     id: 'indagatio',

@@ -244,4 +244,15 @@ describe('ChthonicLogos: acolyte controls', () => {
     expect(logismoi.getAttribute('aria-label')).toBe(idleLabel(1));
     expect(addButton(logismoi).disabled).toBe(false);
   });
+
+  it('shows none on Imperium, which keeps only its repeat toggle', () => {
+    const s = store().state!;
+    useGameStore.setState({
+      state: autoRecruitAcolytes({ ...s, devotion: { ...s.devotion, ira: bn(180 ** 4) } }),
+    });
+    render();
+    const rows = Array.from(container!.querySelectorAll<HTMLElement>('.logos-row'));
+    expect(rows.map((r) => r.querySelectorAll('.acolyte-controls').length)).toEqual([1, 1, 0]);
+    expect(rows[2]!.querySelector<HTMLButtonElement>('.auto-repeat-btn')!.disabled).toBe(false);
+  });
 });

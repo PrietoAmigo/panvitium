@@ -108,7 +108,7 @@ letters in `strings.mail.ts` (same rules) and superseded wording in `strings.mai
 **Save migrations (ADR-023, `save/migrations/`).** When the persisted shape changes, bump
 `CURRENT_SCHEMA_VERSION` and add a `vN-to-vN+1.ts` migration — never break old saves. Additive,
 optional fields (`additive-optional`) do not require a bump; structural changes do. Current version
-is **18** (`v1-to-v2`: subtype removal; `v2-to-v3`: Mercatus rework; `v3-to-v4`: Decimatio rite id
+is **19** (`v1-to-v2`: subtype removal; `v2-to-v3`: Mercatus rework; `v3-to-v4`: Decimatio rite id
 `caedis` → `caedes` rewritten in persisted action references; `v4-to-v5`: Mercatus → the
 Faeneratio loop — divest-value gold credit, `mercatusDepths` drop; `v5-to-v6`: invocation roster
 rework — clear active invocations, `pendingMorpheus` → `pendingAstiwihad`, drop `morpheusLockedOut`,
@@ -130,7 +130,7 @@ pin it to its old words, `variant: 'v15'`; `v16-to-v17`: the inbox cut down (ADR
 emails and their arm timers, pin the rewritten ones already delivered to their old words, `variant:
 'v16'` / `'v16-<copy>'`; `v17-to-v18`: the inbox rewritten again (ADR-047), pin the delivered wording as
 `'v17'` / `'v17-<copy>'`, move the crisis copy of `almanac-fair` to `almanac-fairground`, seed `playSeconds`
-from the calendar).
+from the calendar; `v18-to-v19`: Imperium no longer delegable, return an acolyte left on it to idle).
 
 ### `apps/web` — the React SPA (the game)
 

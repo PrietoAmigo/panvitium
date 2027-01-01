@@ -12,7 +12,7 @@
  *   - a non-toggle delegated task runs ONCE, then the acolyte retires to idle (no looping)
  *   - acolyte work does NOT occupy the player's actionQueue
  *   - Indagatio at 33% takes ~3× the player duration (1800/0.33 ≈ 5454 s)
- *   - Logos is delegatable; Emptio is not (nor the retired Decimatio rites). Delegated cycles are
+ *   - Logos is delegatable except Imperium; Emptio is not (nor the retired Decimatio rites). Delegated cycles are
  *     FREE (no resource cost)
  *   - Acolytes reset to empty on Katabasis
  *   - acolyteEfficiencyMul defaults to 0.33
@@ -28,6 +28,7 @@ import {
   commitKatabasis,
   computeModifiers,
   createInitialState,
+  isAutoRepeatable,
   isDelegatable,
   makeRng,
   maxAcolytes,
@@ -163,11 +164,16 @@ describe('isDelegatable (toggle Sin-level gate)', () => {
     // Suggestion via Tristitia I, Logismoi via Gula II.
     expect(isDelegatable(setSin(fresh(), 'tristitia', 1), 'suggestion')).toBe(true);
     expect(isDelegatable(setSin(fresh(), 'gula', 2), 'logismoi')).toBe(true);
-    // Logismoi toggles at Luxuria 2 (player tuning; was 3); Imperium at 4.
+    // Logismoi toggles at Luxuria 2 (player tuning; was 3).
     expect(isDelegatable(setSin(fresh(), 'luxuria', 1), 'logismoi')).toBe(false);
     expect(isDelegatable(setSin(fresh(), 'luxuria', 2), 'logismoi')).toBe(true);
-    expect(isDelegatable(setSin(fresh(), 'luxuria', 3), 'imperium')).toBe(false);
-    expect(isDelegatable(setSin(fresh(), 'luxuria', 4), 'imperium')).toBe(true);
+  });
+
+  it('Imperium is never delegatable, though the player may still repeat it', () => {
+    const s = setSin(recruited(), 'luxuria', 4);
+    expect(isDelegatable(s, 'imperium')).toBe(false);
+    expect(assignAcolyteToAction(s, 'imperium').ok).toBe(false);
+    expect(isAutoRepeatable(s, 'imperium')).toBe(true);
   });
 
   it('the retired Decimatio rites are never delegatable (ADR-038)', () => {
@@ -428,8 +434,8 @@ function withReprobates(s: GameState, n: number): GameState {
 describe('cost-outcome delegation (Logos)', () => {
   it('refuses to delegate a rite below its toggle Sin level', () => {
     // recruited() raises only Ira; at Ira I the max Sin level already reaches Suggestion's toggle
-    // level (1), so Imperium (toggle level 4) is the rite still out of reach.
-    const r = assignAcolyteToAction(withInfluence(recruited(), 100), 'imperium');
+    // level (1), so Logismoi (toggle level 2) is the rite still out of reach.
+    const r = assignAcolyteToAction(withInfluence(recruited(), 100), 'logismoi');
     expect(r.ok).toBe(false);
   });
 

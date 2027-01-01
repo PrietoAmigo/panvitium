@@ -175,7 +175,9 @@ resolution. The spreadsheet states each category's mode at the top of its sheet;
 over any older prose.
 
 - **`cost-outcome`** (*Logos*): efficiency scales both the *cost paid* and the
-  *positive outcome units delivered* by the same percentage. Duration is not affected.
+  *positive outcome units delivered* by the same percentage. Duration is not affected. The
+  effective efficiency is capped at ×64 after all modifiers, for cost and outcome alike (player
+  tuning, 2027-01-01).
 - **`time`** (*Indagatio*, *Emptio*): efficiency divides the *action's duration*. Costs and the
   tier distribution are not affected. (*Emptio* additionally pays the targeted maleficium's gold
   price, unaffected by efficiency.)
@@ -435,7 +437,8 @@ Lesser practitioners who do the work's lower offices (`00-lore-bible.md` §9). M
   and stays assigned until the player recalls it (or Katabasis clears the retinue). Because a
   delegated cycle costs nothing, it never stalls on an empty treasury. It is set-and-forget
   automation, not a single errand.
-- **Limits.** Acolytes cannot run actions that require specific maleficia. There are at most
+- **Limits.** Acolytes cannot run actions that require specific maleficia, nor *Imperium*, which is
+  the player's alone (player tuning, 2027-01-01; the player may still auto-repeat it). There are at most
   four (Ira's level cap), each shown in the Altar room by its per-count background plate.
 - **Desertion** is a Katabasis-time fiction beat (the unfaithful loot what is portable) — it is
   *expressed* through the carry-over rolls (§6), not simulated per-acolyte.
@@ -478,7 +481,9 @@ retired *Decimatio* rite ids are stripped from the auto-repeat list, the action 
 in-flight rite's base gold price refunded, and acolyte delegations); v11 → v12 (the Black Robe
 maleficium renamed the Red Robe: `black_robe` → `red_robe` wherever a save carries the id); v12 →
 v13 (the *Indagatio* investment becomes a default percentage of gold poured into every Search:
-the old gold stake `indagatioInvestment` is dropped and refunded into gold).
+the old gold stake `indagatioInvestment` is dropped and refunded into gold); v13 → v18 (see
+`migrate.ts`); v18 → v19 (*Imperium* can no longer be delegated: an acolyte left on it returns to
+idle).
 
 ---
 

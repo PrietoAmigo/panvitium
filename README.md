@@ -97,7 +97,7 @@ becomes unbearably noisy, loosen one of those two flags rather than `strict` as 
 
 ## Status
 
-**Current test count: 1761** (sim 703 · shared 141 · api 20 · web 897). Save schema: **v18**.
+**Current test count: 1768** (sim 706 · shared 144 · api 20 · web 898). Save schema: **v19**.
 
 The game is mechanically complete and playable end-to-end. Phases 2 (infrastructure), 3 (gameplay)
 and 4 (content depth), the economy-parity pass, and the Phase 5 tracks that surfaced the sim, rebuilt
@@ -117,15 +117,14 @@ Each needs a design or spreadsheet decision before it becomes a coding slice.
 2015, and the flock is uncapped. The proposal, its measured pacing and its effect on saves are in
 `docs/07-world-and-calendar.md` §4.
 
-**Balance audit 2026-10-08.** Fourteen open findings, ranked and quantified in
+**Balance audit 2026-10-08.** Thirteen open findings, ranked and quantified in
 `docs/balance-audit-2026-10-08.md` (its numbers predate the 2026-10-20 Suggestion retune; its
-Panvitium finding closed with the rite, ADR-039, and its Ira finding with the acolyte grant,
-ADR-042):
+Panvitium finding closed with the rite, ADR-039, its Ira finding with the acolyte grant,
+ADR-042, and its flock-compounding finding with the fixed Logismoi / Imperium grants):
 
 - _High:_ reserve interest multiplied by `goldRateMul` and compounded by hand (free deposits;
   Midas ×10 doubles the reserve every ~2.3 min); Erinyes's uncapped ×2 player efficiency per
-  descent; the Imperium / Logismoi %-of-flock × efficiency tiers compounding the flock (fed by
-  Aurevora's gold-for-efficiency and Erinyes); the Church culls (Suggestion's Terrible −5% / Apocalyptic −25% of
+  descent (Logos alone is capped, at ×64); the Church culls (Suggestion's Terrible −5% / Apocalyptic −25% of
   the whole flock) capping the early flock. The audit measured them taking ~84% of it; since the
   retune a one-hour Suggestion-only run loses ~30% to them (Good's suicides are now the main exit)
   with the flock near ~130, so this one wants re-ranking.
@@ -153,7 +152,7 @@ ADR-042):
 - **Dormant seals** (`inert`, souls still bindable and recoverable) awaiting a re-home: Beleth #13,
   Marax #21, Ipos #22, Raum #40, Focalor #41, Haures #64.
 - **Dantalion #71** lost its −Decimatio cost: a free +Logos efficiency boon duplicating Zagan #61.
-- **Acolytes** delegate only Suggestion / Logismoi / Imperium and Indagatio; no gold-cost rite remains.
+- **Acolytes** delegate only Suggestion / Logismoi and Indagatio; no gold-cost rite remains.
 - **Gold-loss tails.** Only Indagatio and Emptio still bite gold.
 - **Title About copy** (`strings.menu.aboutBody`) still says "cull them for their souls", which now
   describes an indirect cull (deaths), not a rite.

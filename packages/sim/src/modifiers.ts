@@ -78,6 +78,7 @@ import {
 import {
   ARS_SERPENS_LOGOS_BONUS,
   GULA_NEGATIVE_TIER_REDUCTION_PER_LEVEL,
+  LOGOS_EFFICIENCY_CAP,
   LUXURIA_LOGOS_EFF_PER_LEVEL,
 } from './constants.js';
 
@@ -671,9 +672,22 @@ export function categoryTierModifiers(
 }
 
 /**
- * Player × category efficiency for an action category (03 §2.1). Logos scales the outcome of
- * cost-outcome actions; Indagatio/Emptio are time-mode, so their mul scales speed (shorter
- * duration) via `startAction`. Each per-category mul currently carries Sin skills + sigils.
+ * The effective efficiency an action category may act on: Logos is capped at `LOGOS_EFFICIENCY_CAP`,
+ * the time-mode categories are not. Applied last, after every modifier, wherever an efficiency turns
+ * into a cost or an outcome, so an acolyte's or a caller-supplied efficiency is capped alike.
+ */
+export function capEfficiency(
+  category: 'logos' | 'indagatio' | 'emptio',
+  efficiency: number,
+): number {
+  return category === 'logos' ? Math.min(LOGOS_EFFICIENCY_CAP, efficiency) : efficiency;
+}
+
+/**
+ * Player × category efficiency for an action category (03 §2.1), capped for Logos
+ * (`capEfficiency`). Logos scales the outcome of cost-outcome actions; Indagatio/Emptio are
+ * time-mode, so their mul scales speed (shorter duration) via `startAction`. Each per-category mul
+ * currently carries Sin skills + sigils.
  */
 export function categoryEfficiency(
   state: GameState,
@@ -684,5 +698,5 @@ export function categoryEfficiency(
   if (category === 'logos') categoryMul = m.logosEfficiencyMul;
   else if (category === 'indagatio') categoryMul = m.indagatioEfficiencyMul;
   else if (category === 'emptio') categoryMul = m.emptioEfficiencyMul;
-  return m.playerEfficiencyMul * categoryMul;
+  return capEfficiency(category, m.playerEfficiencyMul * categoryMul);
 }

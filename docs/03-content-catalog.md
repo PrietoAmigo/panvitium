@@ -47,13 +47,15 @@ the fixed curve in the spreadsheet.
 Three actions: *Suggestion*, *Logismoi*, and *Imperium*, gated and toggle-gated by the player's
 highest Sin level across all Sins (player tuning: the gate is the max Sin level, not *Luxuria*
 specifically). Efficiency mode is **`cost-outcome`** (`02 §3`): it modifies *Logos* costs and
-positive outcomes by the same percentage and does not affect action time.
+positive outcomes by the same percentage and does not affect action time. The effective efficiency
+`E` is capped at ×64 after all modifiers (player tuning, 2027-01-01).
 
 - **Suggestion** — the early-game reprobate source. Short, cheap, modest yield; its Good tier
   drives a few reprobates to suicide, an early trickle of souls.
-- **Logismoi** — the mid-game source; bulk corruption with a wider variance.
-- **Imperium** — the late-game source; the player in control, with soul-minting and
-  percentage-of-population outcomes at the top tiers.
+- **Logismoi** — the mid-game source; bulk corruption with a wider variance. Stellar grants
+  `floor((100 + 1500 × N) × E)` reprobates, `N` being the number of Sins at rank II or higher.
+- **Imperium** — the late-game source; the player in control. Excellent grants `floor(50000 × E)`
+  reprobates and Stellar `floor(200000 × E)`. It cannot be delegated to acolytes.
 
 Per-action probabilities, outcomes, costs, and durations are in the `Logos` sheet; the availability
 and toggle gates are keyed to the player's highest Sin level (player tuning), not the sheet's
@@ -301,7 +303,7 @@ coefficients are in the `Sigils` sheet.
 | 28 | **Berith** | Covenant | Increases *Superbia* invocation effectiveness. |
 | 29 | **Astaroth** | Secrets, all times | Increases *Indagatio* Stellar chance. |
 | 30 | **Forneus** | Rhetoric | Increases invoking power (flat). [log] |
-| 31 | **Foras** | Logic, invisibility | Increases the Desidia time acceleration (composes with Procrastination). |
+| 31 | **Foras** | Logic, invisibility | Increases the Desidia time acceleration (composes with Procrastination). Coefficient 1/3. |
 | 32 | **Semet** | Final destiny | Increases all sigil effects. Gated (see above). [log] |
 | 33 | **Gaap** | Makes men stupid | Increases maleficia effects. [log] |
 | 34 | **Furfur** | Love; storms | Increases *Luxuria* invocation effectiveness. |
@@ -335,7 +337,7 @@ coefficients are in the `Sigils` sheet.
 | 62 | **Volac** | Treasures; serpents | Reduces *Indagatio* negative outcome chance. |
 | 63 | **Andras** | Sows discord | Increases *Emptio* Stellar chance. |
 | 64 | **Haures** | Destroys enemies | **Dormant** (ADR-038; was: increases *Decimatio* Stellar chance). |
-| 65 | **Andrealphus** | Mensuration | Reduces all invocation costs and quickens Desidia (a dual seal). |
+| 65 | **Andrealphus** | Mensuration | Reduces all invocation costs and quickens Desidia (a dual seal). Coefficient 1/3, on both effects. |
 | 66 | **Cimejes** | Lost things; treasures | Increases the Katabasis remaining-maleficia chance. [log] |
 | 67 | **Amdusias** | Harsh music | Increases positive outcome chance across the Opera. |
 | 68 | **Belial** | Favour; preferments | Increases the influence gain rate. |

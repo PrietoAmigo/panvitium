@@ -121,7 +121,7 @@ some saves and level IV would stay. An unfinished game above the new Eternal Sin
 Semet already named. A save whose reach already exceeds the living would need the pool to
 start from a stated floor. No schema change for 1; an optional field for 2.
 
-## 5. Save notes (schema v18)
+## 5. Save notes (up to schema v18)
 
 - `state.calendar` (`at`, `carry`), required. `state.world` (`stageAt`, `mailGap`, `departureSin`) and
   `state.wardAt`, omitted when empty.

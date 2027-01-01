@@ -646,6 +646,8 @@ describe('ADR-034: the ten reactivated seals (names + effects)', () => {
 
   it('Foras #31 accelerates Desidia time (composes with Acedia Procrastination)', () => {
     const strength = sigilStrength(sigilById(31)!, bn(100_000_000));
+    // A third of the standard coefficient (player tuning).
+    expect(strength).toBeCloseTo(bindingMagnitude('pct', bn(100_000_000)) / 3, 10);
     const { scalar } = sigilModifierContributions(bound(31, 100_000_000));
     expect(scalar.desidiaSpeedMul).toBeCloseTo(1 + strength, 6);
     // On a fresh state (Acedia intensity 0) the bundle's desidiaSpeedMul is exactly the sigil lift.
@@ -683,6 +685,8 @@ describe('Composite (multi-effect) seals (S17 — ADR-035)', () => {
   it('Andrealphus #65 is a dual seal: softens invocation costs AND quickens Desidia', () => {
     expect(sigilById(65)!.effect.kind).toBe('composite');
     const strength = sigilStrength(sigilById(65)!, bn(100_000_000));
+    // A third of the standard coefficient, shared by both legs (player tuning).
+    expect(strength).toBeCloseTo(bindingMagnitude('pct', bn(100_000_000)) / 3, 10);
     // Cost-reduction leg -> the invocation channel.
     expect(sigilCostReductionByChannel(bound(65, 100_000_000)).invocation).toBeCloseTo(
       1 + strength,

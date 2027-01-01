@@ -10,7 +10,7 @@
  * lost only at Katabasis, where the retinue is dismissed and recruited anew (see `katabasis.ts`),
  * and a save from before ADR-042 sheds any surplus above its Ira level on its first tick.
  *
- * Delegation covers Indagatio (time-mode) plus Logos (cost-outcome). Acolytes carry
+ * Delegation covers Indagatio (time-mode) plus Logos (cost-outcome) except Imperium. Acolytes carry
  * out their delegated actions WITHOUT spending resources — a delegated cycle pays no gold/influence
  * cost and so never stalls on an empty treasury. The per-channel cycle logic lives in `runner.ts`
  * (`advanceRunnerCycles`); the `isDelegatable` predicate gates which actions may be assigned.
@@ -73,13 +73,15 @@ export function autoRecruitAcolytes(state: GameState): GameState {
  * Which actions can currently be delegated to acolytes. Indagatio (time-mode) is always available;
  * Emptio never (it needs a per-target maleficium). The Logos rites become delegatable only once the
  * player's HIGHEST Sin level reaches the sheet's "toggle" level (`def.delegateUnlock`), e.g.
- * Suggestion at level 1, Imperium at level 4 — automating a rite is gated above merely being
- * able to cast it (player tuning: the gate is the max Sin level, not the rite's thematic Sin).
+ * Suggestion at level 1, Logismoi at level 2 — automating a rite is gated above merely being
+ * able to cast it (player tuning: the gate is the max Sin level, not the rite's thematic Sin). A
+ * `playerOnly` rite (Imperium) is never delegatable.
  */
 export function isDelegatable(state: GameState, actionId: string): boolean {
   // Indagatio is always delegatable; every other action shares the auto-repeat "toggle" gate
   // (`isAutoRepeatable` — the sheet's delegateUnlock level), so the two unlock in lockstep.
   if (actionId === 'indagatio') return true;
+  if (ACTIONS[actionId]?.playerOnly) return false;
   return isAutoRepeatable(state, actionId);
 }
 

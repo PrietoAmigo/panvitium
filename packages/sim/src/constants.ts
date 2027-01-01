@@ -109,6 +109,14 @@ export const GULA_NEGATIVE_TIER_REDUCTION_PER_LEVEL = 0.2;
 export const LUXURIA_LOGOS_EFF_PER_LEVEL = 2;
 
 /**
+ * Ceiling on the EFFECTIVE efficiency of a Logos rite (player tuning, rev 2027-01-01): player ×
+ * Logos efficiency is capped here after every modifier, and both the influence cost and the outcomes
+ * read the capped figure (`capEfficiency` in `modifiers.ts`). The uncapped multipliers stay as they
+ * are in the bundle, so Indagatio and Emptio still feel the whole player efficiency.
+ */
+export const LOGOS_EFFICIENCY_CAP = 64;
+
+/**
  * Maleficia enhancer magnitudes (03 §4 / Maleficia sheet). Each is an Opera-efficiency multiplier
  * applied as a separate `(1 + bonus)` factor (multiplicative composition, ADR-022). Items are
  * non-stackable, so the count is 0 or 1.

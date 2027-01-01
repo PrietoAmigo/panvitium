@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import { bn, floor } from './bignum.js';
 import { hashSeed, makeRng } from './rng.js';
-import { createInitialState, totalReprobates, type GameState, type Sin } from './state.js';
+import { createInitialState, SINS, totalReprobates, type GameState, type Sin } from './state.js';
 import { addReprobates } from './population.js';
 import {
   startAction,
@@ -21,7 +21,8 @@ import {
   plannedActionCost,
   ACTIONS,
 } from './actions.js';
-import { categoryEfficiency } from './modifiers.js';
+import { LOGOS_EFFICIENCY_CAP } from './constants.js';
+import { categoryEfficiency, computeModifiers } from './modifiers.js';
 import { MALEFICIA, MALEFICIUM_PRICE_RANGE } from './maleficia.js';
 import { tick } from './tick.js';
 
@@ -136,10 +137,18 @@ describe('resolveLogismoi', () => {
     expect(e).toBeGreaterThanOrEqual(41);
     expect(e).toBeLessThanOrEqual(74);
   });
-  it('stellar adds +5% of the current population (player tuning)', () => {
-    const seeded = withReprobates(fresh(), 1000);
-    const after = resolveLogismoi(seeded, 'stellar', rng());
-    expect(totalReprobates(after) - 1000).toBe(50); // floor(1000 × 0.05)
+  it('stellar adds floor((100 + 1500 × Sins at rank II+) × efficiency), whatever the flock', () => {
+    const gain = (s: GameState, eff?: number): number =>
+      totalReprobates(resolveLogismoi(s, 'stellar', rng(), eff)) - totalReprobates(s);
+    expect(gain(fresh())).toBe(100);
+    expect(gain(withReprobates(fresh(), 1_000_000))).toBe(100); // no longer a share of the flock
+    expect(gain(withSin(fresh(), 'ira', 1))).toBe(100); // rank I does not count
+    const two = withSin(withSin(fresh(), 'ira', 2), 'gula', 4);
+    expect(gain(two)).toBe(3100); // a Sin counts once, at rank II or above
+    expect(gain(two, 2.5)).toBe(7750); // the fraction counts: efficiency is not floored to units
+    expect(gain(fresh(), 0.333)).toBe(33);
+    const all = SINS.reduce((s, sin) => withSin(s, sin, 2), fresh());
+    expect(gain(all)).toBe(12_100); // all eight
   });
   it('apocalyptic sheds 5% of the flock (player tuning)', () => {
     const seeded = withReprobates(fresh(), 1000);
@@ -167,12 +176,18 @@ describe('resolveImperium', () => {
     expect(n).toBeLessThanOrEqual(1000);
   });
 
-  it('stellar adds +25% and excellent +7% of the population; neither mints souls (player tuning)', () => {
-    const seeded = withSouls(withReprobates(fresh(), 1000), 200);
-    const stellar = resolveImperium(seeded, 'stellar', rng());
-    expect(totalReprobates(stellar)).toBe(1250); // +floor(1000 × 0.25)
-    expect(soulsOf(stellar)).toBe(200); // Stellar no longer mints souls
-    expect(totalReprobates(resolveImperium(seeded, 'excellent', rng()))).toBe(1070); // +floor(1000 × 0.07)
+  it('stellar adds floor(200000 × efficiency) and excellent floor(50000 × efficiency), no souls', () => {
+    for (const flock of [0, 1000]) {
+      const seeded = withSouls(withReprobates(fresh(), flock), 200);
+      const stellar = resolveImperium(seeded, 'stellar', rng());
+      expect(totalReprobates(stellar)).toBe(flock + 200_000);
+      expect(soulsOf(stellar)).toBe(200);
+      const excellent = resolveImperium(seeded, 'excellent', rng());
+      expect(totalReprobates(excellent)).toBe(flock + 50_000);
+      expect(soulsOf(excellent)).toBe(200);
+    }
+    expect(totalReprobates(resolveImperium(fresh(), 'stellar', rng(), 2.5))).toBe(500_000);
+    expect(totalReprobates(resolveImperium(fresh(), 'excellent', rng(), 2.5))).toBe(125_000);
   });
 
   it('terrible sheds 2.5% and apocalyptic 10% of the flock (player tuning)', () => {
@@ -351,6 +366,42 @@ describe('modifier integration — per-category efficiency', () => {
     // Whole units still cost more: ×2 efficiency (two units per cast) is ceil(1 + ln 2) = 2.
     expect(plannedActionCost(base, 'suggestion', { efficiency: 2 }).influence).toBe(2);
     expect(plannedActionCost(base, 'suggestion', { efficiency: 1.99 }).influence).toBe(1);
+  });
+
+  it('caps the effective Logos efficiency at ×64 after all modifiers, in cost and outcome', () => {
+    // Luxuria IV (×16) × ten Erinyes stacks (×1024): far past the cap.
+    const s: GameState = {
+      ...withInfluence(withLuxuria(fresh(), 4), 1000),
+      erinyesEfficiencyStacks: 10,
+    };
+    const mods = computeModifiers(s);
+    expect(mods.playerEfficiencyMul * mods.logosEfficiencyMul).toBe(16_384);
+    expect(categoryEfficiency(s, 'logos')).toBe(LOGOS_EFFICIENCY_CAP);
+    expect(LOGOS_EFFICIENCY_CAP).toBe(64);
+    // The time-mode channels keep the whole player efficiency.
+    expect(categoryEfficiency(s, 'emptio')).toBe(1024);
+
+    // Cost: 40 × (1 + ln 64), and a caller's own figure is capped alike.
+    const price = Math.ceil(40 * (1 + Math.log(64)));
+    expect(plannedActionCost(s, 'imperium').influence).toBe(price);
+    expect(plannedActionCost(s, 'imperium', { efficiency: 16_384 }).influence).toBe(price);
+    const started = startAction(s, 'imperium');
+    if (!started.ok) throw new Error(started.reason);
+    expect(floor(started.state.lifetime.influence).toNumber()).toBe(1000 - price);
+
+    // Outcome: computed from the state, and through an efficiency override (the acolytes' path).
+    for (const efficiency of [undefined, 16_384]) {
+      const opts = { forcedTier: 'stellar' as const, ...(efficiency ? { efficiency } : {}) };
+      const r = resolveAction(s, 'imperium', rng(), opts);
+      expect(r.event?.reprobateDelta).toBe(200_000 * 64);
+    }
+    const neutral = { forcedTier: 'neutral' as const };
+    expect(resolveAction(s, 'suggestion', rng(), neutral).event?.reprobateDelta).toBe(64);
+    expect(actionOutcomeForecast(s, 'suggestion', 16_384, 'neutral').reprobates.mean).toBe(64);
+  });
+
+  it('leaves a Logos efficiency under the cap as it is', () => {
+    expect(categoryEfficiency(withLuxuria(fresh(), 4), 'logos')).toBe(16);
   });
 
   it('Ira levels scale no action cost now that Decimatio is retired (ADR-038)', () => {

@@ -211,13 +211,14 @@ function AutoRepeatToggle({ actionId }: { actionId: string }): ReactElement | nu
 /**
  * The per-rite control cluster shown beneath an unlocked Opera action: the player's own auto-repeat
  * toggle plus the acolyte delegation `+/−`. Both are always rendered (each shows its own locked state
- * when not yet available), so the automation systems are visible from the first castable rite.
+ * when not yet available), so the automation systems are visible from the first castable rite. A
+ * `playerOnly` rite (Imperium) can never be delegated, so it carries the toggle alone.
  */
 function RiteControls({ actionId }: { actionId: string }): ReactElement {
   return (
     <div className="rite-controls">
       <AutoRepeatToggle actionId={actionId} />
-      <AcolyteControls actionId={actionId} />
+      {!ACTIONS[actionId]?.playerOnly && <AcolyteControls actionId={actionId} />}
     </div>
   );
 }
