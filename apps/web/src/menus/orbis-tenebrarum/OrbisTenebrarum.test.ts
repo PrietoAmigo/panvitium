@@ -103,12 +103,7 @@ describe('OrbisTenebrarum — globe Search + Emptio ledger', () => {
 
     // The two old menus are now one surface.
     expect(container!.querySelector('.orbis-surface')).not.toBeNull();
-    expect((container!.querySelector('.orbis-eyebrow')?.textContent ?? '').trim()).toBe(
-      'Indagatio',
-    );
-    expect((container!.querySelector('.orbis-title')?.textContent ?? '').trim()).toBe(
-      'Search the world',
-    );
+    expect((container!.querySelector('.orbis-title')?.textContent ?? '').trim()).toBe('Indagatio');
     expect((container!.querySelector('.orbis-ledger-title')?.textContent ?? '').trim()).toBe(
       'Emptio',
     );
@@ -500,9 +495,7 @@ describe('IndagatioEmptioProgram — live wiring', () => {
     mount(createElement(IndagatioEmptioProgram));
     // The merge replaced the two old menus: one surface, Indagatio stage + Emptio ledger.
     expect(container!.querySelector('.orbis-surface')).not.toBeNull();
-    expect((container!.querySelector('.orbis-eyebrow')?.textContent ?? '').trim()).toBe(
-      'Indagatio',
-    );
+    expect((container!.querySelector('.orbis-title')?.textContent ?? '').trim()).toBe('Indagatio');
     expect((container!.querySelector('.orbis-ledger-title')?.textContent ?? '').trim()).toBe(
       'Emptio',
     );
