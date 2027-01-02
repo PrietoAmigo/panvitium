@@ -591,7 +591,7 @@ describe('Katabasis flow — orchestrator', () => {
   it('lists the eight Princes on the Ledger (fresh = none seated)', () => {
     act(() => store().openKatabasis());
     render();
-    // Every Cardinal Sin gets a card; a fresh game seats none and binds no seals.
+    // Every Cardinal Sin gets an entry; a fresh game seats none and binds no seals.
     expect(container!.querySelectorAll('.ledger-sin').length).toBe(8);
     expect(container!.querySelectorAll('.ledger-sin.is-dormant').length).toBe(8);
     const stats = Array.from(container!.querySelectorAll('.ls-stat')).map(
@@ -620,12 +620,19 @@ describe('Katabasis flow — orchestrator', () => {
     patch({ devotion: { ...s.devotion, gula: bn(50) } });
     act(() => store().openKatabasis());
     render();
-    const gulaCard = container!.querySelectorAll('.ledger-sin')[0]!; // SINS order → Gula first
+    const gula = container!.querySelectorAll('.ledger-sin')[0]!; // SINS order → Gula first
     // "Rank" was renamed to "Level" on the Status Quo page.
-    expect(gulaCard.querySelector('.ls-tag.is-lvl')?.textContent).toContain('Level 0');
+    expect(gula.querySelector('.ls-tag.is-lvl')?.textContent).toContain('Level 0');
     // The devoted count carries the souls still owed to the next level beside it.
-    expect(gulaCard.querySelector('.ls-devoted')?.textContent).toContain('50 devoted souls');
-    expect(gulaCard.querySelector('.ls-tonext')?.textContent).toContain('130 to next level');
+    expect(gula.querySelector('.ls-devoted')?.textContent).toContain('50 devoted souls');
+    expect(gula.querySelector('.ls-tonext')?.textContent).toContain('130 to next level');
+    // His Prince stands beside the Latin name; the English name is not shown.
+    expect(gula.querySelector('.ls-latin')?.textContent).toBe('Gula');
+    expect(gula.querySelector('.ls-prince')?.textContent).toBe('Beelzebub');
+    expect(gula.textContent).not.toContain('Gluttony');
+    // Each effect's live value has its own column; Level 0 grants nothing, so its value is blank.
+    const values = Array.from(gula.querySelectorAll('.ls-now')).map((n) => n.textContent);
+    expect(values).toEqual(['+17.8%', '']);
     // Nothing on the page still reads "Rank".
     const lvlTags = Array.from(container!.querySelectorAll('.ls-tag.is-lvl')).map(
       (n) => n.textContent ?? '',

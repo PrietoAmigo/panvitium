@@ -2435,24 +2435,12 @@ body {
   justify-content: center;
   gap: 0;
   margin: 36px auto 52px;
-  border-top: 1px solid rgba(160, 30, 34, 0.22);
-  border-bottom: 1px solid rgba(160, 30, 34, 0.22);
   max-width: 760px;
 }
 .katabasis-flow .ls-stat {
   flex: 1;
   text-align: center;
   padding: 18px 12px;
-  position: relative;
-}
-.katabasis-flow .ls-stat + .ls-stat::before {
-  content: '';
-  position: absolute;
-  left: 0;
-  top: 22%;
-  bottom: 22%;
-  width: 1px;
-  background: rgba(160, 30, 34, 0.22);
 }
 .katabasis-flow .ls-num {
   font-family: var(--font-display);
@@ -2473,7 +2461,6 @@ body {
    "what a descent would keep right now" preview. */
 .katabasis-flow .ledger-summary--carryover {
   margin: -34px auto 52px;
-  border-top: none;
 }
 .katabasis-flow .ledger-summary--carryover .ls-num.ember {
   color: #e0934a;
@@ -2500,111 +2487,101 @@ body {
   height: 1px;
   background: linear-gradient(90deg, rgba(160, 30, 34, 0.4), transparent);
 }
-.katabasis-flow .ledger-section-head .ls-count {
-  font-family: var(--font-inscribe);
-  letter-spacing: 0.12em;
-  font-size: 0.8rem;
-  color: var(--faint);
+/* A heading that follows a sigil list stands well clear of its last row. */
+.katabasis-flow .ledger-sigils + .ledger-section-head,
+.katabasis-flow .ledger-sigils-empty + .ledger-section-head {
+  margin-top: 60px;
 }
+/* The Cardinal Sins: text alone, in two wide-set columns, a hairline between one row and the next. */
 .katabasis-flow .ledger-sins {
   display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 14px;
-  margin-bottom: 60px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  column-gap: 72px;
+  margin: -22px 0 48px;
 }
 .katabasis-flow .ledger-sin {
-  position: relative;
-  padding: 18px 20px 18px 22px;
-  background: linear-gradient(rgba(28, 16, 18, 0.5), rgba(14, 8, 9, 0.55));
-  border: 1px solid rgba(120, 40, 40, 0.26);
-  border-radius: 6px;
-  overflow: hidden;
+  padding: 26px 0 28px;
+  border-bottom: 1px solid rgba(120, 40, 40, 0.28);
 }
-.katabasis-flow .ledger-sin::before {
-  content: '';
-  position: absolute;
-  left: 0;
-  top: 0;
-  bottom: 0;
-  width: 3px;
-  background: linear-gradient(180deg, var(--ember), var(--blood));
-  opacity: 0.55;
-}
-.katabasis-flow .ledger-sin.is-dormant::before {
-  opacity: 0.18;
-  background: var(--faint);
+.katabasis-flow .ledger-sin:nth-last-child(-n + 2) {
+  border-bottom: 0;
 }
 .katabasis-flow .ledger-sin-top {
   display: flex;
   align-items: baseline;
-  justify-content: space-between;
   gap: 12px;
 }
-.katabasis-flow .ledger-sin-name {
-  display: flex;
-  align-items: baseline;
-  gap: 10px;
-}
 .katabasis-flow .ls-latin {
+  margin: 0;
   font-family: var(--font-display);
   font-weight: 600;
-  font-size: 1.25rem;
+  font-size: 1.5rem;
+  line-height: 1.15;
   color: #f0e4d8;
-  letter-spacing: 0.04em;
+  letter-spacing: 0.05em;
 }
-.katabasis-flow .ls-eng {
+.katabasis-flow .ledger-sin.is-dormant .ls-latin {
+  color: #b3a89d;
+}
+.katabasis-flow .ls-prince {
+  flex: 1;
   font-family: var(--font-inscribe);
   font-style: italic;
-  font-size: 0.92rem;
+  font-size: 1rem;
   color: var(--dim);
 }
-.katabasis-flow .ledger-sin-prince {
-  margin-top: 3px;
+.katabasis-flow .ledger-sin-top .pips {
+  margin-right: -0.28em; /* the last pip's own tracking, so the row ends on the column's edge */
+  font-size: 0.875rem;
+  line-height: 1;
+}
+.katabasis-flow .ledger-sin-top .pips .off {
+  color: #7a3a33;
+}
+.katabasis-flow .ledger-sin-souls {
+  margin-top: 5px;
   font-family: var(--font-inscribe);
-  font-size: 0.82rem;
-  color: var(--faint);
-  letter-spacing: 0.04em;
+  font-size: 0.9rem;
+  line-height: 1.4;
+  color: var(--dim);
 }
 .katabasis-flow .ls-devoted {
   color: var(--ember-soft);
 }
-/* Souls still owed to reach the next Level: a muted note beside the (ember) devoted-souls count. */
-.katabasis-flow .ls-tonext {
-  color: var(--faint);
-}
+/* Label, effect, live value: the values share the right edge, so they read down the page. */
 .katabasis-flow .ledger-sin-effects {
-  margin-top: 13px;
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-}
-.katabasis-flow .ledger-eff {
+  margin-top: 14px;
   display: grid;
-  grid-template-columns: 92px 1fr;
-  gap: 12px;
-  align-items: baseline;
+  grid-template-columns: 62px minmax(0, 1fr) minmax(68px, auto);
+  gap: 8px 14px;
+  line-height: 22px;
 }
 .katabasis-flow .ls-tag {
   font-family: var(--font-inscribe);
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-  font-size: 0.64rem;
+  letter-spacing: 0.06em;
+  font-size: 0.875rem;
   color: var(--ember-soft);
-  padding-top: 2px;
+  white-space: nowrap;
 }
 .katabasis-flow .ls-tag.is-lvl {
   color: var(--gold);
 }
 .katabasis-flow .ls-txt {
-  font-size: 0.95rem;
+  font-size: 1rem;
   color: var(--ash);
-  line-height: 1.4;
+  text-wrap: pretty;
 }
+.katabasis-flow .ledger-sin .ls-now {
+  font-size: 1.06rem;
+  letter-spacing: 0;
+  text-align: right;
+}
+.katabasis-flow .ledger-sin .ls-now.is-nil,
 .katabasis-flow .ledger-sin.is-dormant .ls-tag.is-lvl {
-  color: var(--faint);
+  color: var(--dim);
 }
-.katabasis-flow .ledger-sin.is-dormant .ledger-eff.is-lvl .ls-txt {
-  color: var(--faint);
+.katabasis-flow .ledger-sin.is-dormant .ls-txt.is-lvl {
+  color: var(--dim);
   font-style: italic;
 }
 .katabasis-flow .ls-skill {
