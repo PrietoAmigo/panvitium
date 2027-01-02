@@ -240,7 +240,7 @@ describe('tick decay', () => {
   });
 });
 
-describe('offline Desidia (re-homed doing-nothing buff, ADR-034)', () => {
+describe('Desidia generation (re-homed doing-nothing buff, ADR-034)', () => {
   it('a desidiaGainMul buff multiplies the offline Desidia grant', () => {
     const plain = grantDesidiaForOffline(stateWith(), 600);
     const buffed = grantDesidiaForOffline(
@@ -249,6 +249,20 @@ describe('offline Desidia (re-homed doing-nothing buff, ADR-034)', () => {
     );
     expect(plain.desidia).toBeCloseTo(DESIDIA_PER_SECOND * 600, 9);
     expect(buffed.desidia).toBeCloseTo(DESIDIA_PER_SECOND * 600 * 3, 9);
+  });
+
+  it.each(['blob', 'morpheus'])('multiplies the Desidia %s generates in play', (id) => {
+    const over = { invocations: { [id]: 1 }, reprobates: 1000 };
+    const buff = { field: 'desidiaGainMul', factor: 3, remainingSeconds: 100 } as const;
+    const gained = (s: GameState): number => tick(s, 1).state.desidia - s.desidia;
+    const plain = gained(stateWith(over));
+    expect(plain).toBeGreaterThan(0);
+    expect(gained(stateWith({ ...over, callBuffs: [buff] }))).toBeCloseTo(plain * 3, 9);
+  });
+
+  it('generates nothing in play without an invocation to lift', () => {
+    const buff = { field: 'desidiaGainMul', factor: 3, remainingSeconds: 100 } as const;
+    expect(tick(stateWith({ callBuffs: [buff] }), 1).state.desidia).toBe(0);
   });
 });
 

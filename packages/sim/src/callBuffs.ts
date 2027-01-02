@@ -31,11 +31,10 @@ import { type GameState } from './state.js';
  * (the game has a single proportional influence/s), so both map to `influenceRateMul`. The nouns the
  * UI shows come from `strings.phone.callIn.fields`; the fold-target is `CALL_BUFF_TARGET` below.
  *
- * `desidiaGainMul` is the offline Desidia-generation rate (ADR-034) — where the retired
- * offline-progress buff (`doing-nothing`) now lands: a buff to how fast Desidia is banked while
- * away. It only bites offline (the sole time Desidia is generated); the timer, like every buff,
- * decays only while the game ticks (i.e. online), so a buff obtained then held through an absence
- * boosts that absence's accrual.
+ * `desidiaGainMul` is every Desidia-generation rate — where the retired offline-progress buff
+ * (`doing-nothing`) now lands: the Desidia banked while away (ADR-034) and the Desidia invocations
+ * generate in play (Blob, Morpheus). The timer, like every buff, decays only while the game ticks
+ * (i.e. online), so a buff held through an absence boosts that whole absence's accrual.
  */
 export type CallBuffField =
   | 'goldGainMul'

@@ -213,9 +213,9 @@ export const CALLS_IN: readonly CallInData[] = [
     choices: [
       // "I will join them" was an offline-progress boost (buff(offlineRate, x3, 8h)); offline
       // progression was retired (ADR-032), so it is re-homed onto the resource that now stands in for
-      // time away, Desidia (ADR-034): it triples the rate Desidia is banked while away. The
-      // buff only bites offline (the sole time Desidia is generated), but its timer, like every
-      // call buff, ticks down only while the game runs, so holding it through an absence spends it.
+      // time away, Desidia (ADR-034): it triples both the Desidia banked while away and the Desidia
+      // invocations generate in play (Blob, Morpheus). Its timer, like every call buff, ticks down
+      // only while the game runs, so a buff held through an absence lifts that whole absence.
       {
         effects: [{ kind: 'timedMul', field: 'desidiaGainMul', factor: 3, durationSec: 75 }],
       },
