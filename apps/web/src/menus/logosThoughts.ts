@@ -192,7 +192,7 @@ export function logosPathKeyframes(steps: number = LOGOS_PATH_STEPS): string {
   }).join('\n');
 }
 
-/** The 1280×720 design stage the scroll is laid out on (scaled to fit the screen). */
+/** The 1280×720 design the scroll is laid out on (scaled to fit, then spread over the screen). */
 export const LOGOS_STAGE_W = 1280;
 export const LOGOS_STAGE_H = 720;
 
@@ -200,7 +200,7 @@ export const LOGOS_STAGE_H = 720;
 export interface LogosThought {
   text: string;
   /** The point its path is centred on: always on the stage, so the only one of each word is seen
-   *  (the path itself runs on past the edges, into any letterboxing). */
+   *  (the path itself runs on past the edges). */
   x: number;
   y: number;
   /** Heading of its path, in degrees (never past ±75°, so the words stay readable). */

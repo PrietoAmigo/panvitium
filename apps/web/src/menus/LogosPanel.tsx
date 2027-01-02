@@ -66,13 +66,18 @@ interface LogosPanelProps {
   onClose: () => void;
 }
 
-/** Where each rite sits on the 1280×720 stage (design px), and its slant. Scroll order. The left
- *  margin stays clear of the HUD (the influence orb top-left, Desidia bottom-left). */
+/** Where each rite sits on the 1280×720 design (spread over the whole stage by `across` / `down`),
+ *  and its slant. Scroll order. The left margin stays clear of the HUD (the influence orb top-left,
+ *  Desidia bottom-left). */
 const RITE_PLACES: readonly { x: number; y: number; rotate: number }[] = [
   { x: 300, y: 140, rotate: -4 },
   { x: 690, y: 280, rotate: 3 },
   { x: 330, y: 486, rotate: -2 },
 ];
+
+/** A design x or y as a share of the stage, so the layout spreads over whatever shape the screen is. */
+const across = (x: number): string => `${(x / LOGOS_STAGE_W) * 100}%`;
+const down = (y: number): string => `${(y / LOGOS_STAGE_H) * 100}%`;
 
 /** The field, built once: it is layout, not state, and identical on every open. */
 const THOUGHTS: readonly LogosThought[] = buildLogosThoughts();
@@ -122,7 +127,7 @@ const LogosThoughts = memo(function LogosThoughts(): ReactElement {
         <div
           key={i}
           className="logos-thought"
-          style={{ left: t.x, top: t.y, transform: `rotate(${t.rotate}deg)` }}
+          style={{ left: across(t.x), top: down(t.y), transform: `rotate(${t.rotate}deg)` }}
         >
           <div
             className="logos-presence"
@@ -165,20 +170,33 @@ const LogosThoughts = memo(function LogosThoughts(): ReactElement {
   );
 });
 
+/** The stage's size in design px, and the scale that draws it over the whole overlay. */
+interface StageFit {
+  width: number;
+  height: number;
+  scale: number;
+}
+
 /**
- * Fit the 1280×720 design stage inside the overlay (letterboxed, never cropped). Without a layout
- * (tests) the stage stays at 1:1.
+ * Fill the overlay with the stage: lengths scale as the 1280×720 design fits the screen, and the
+ * stage then grows along whichever axis has room to spare, so it reaches every edge (never
+ * letterboxed, never cropped). Without a layout (tests) the stage stays at 1:1.
  */
-function useStageScale(): [RefObject<HTMLDivElement>, number] {
+function useStageFit(): [RefObject<HTMLDivElement>, StageFit] {
   const ref = useRef<HTMLDivElement>(null);
-  const [scale, setScale] = useState(1);
+  const [stage, setStage] = useState<StageFit>({
+    width: LOGOS_STAGE_W,
+    height: LOGOS_STAGE_H,
+    scale: 1,
+  });
   useLayoutEffect(() => {
     const el = ref.current;
     if (!el) return;
     const fit = (): void => {
       const { width, height } = el.getBoundingClientRect();
       if (width > 0 && height > 0) {
-        setScale(Math.min(width / LOGOS_STAGE_W, height / LOGOS_STAGE_H));
+        const scale = Math.min(width / LOGOS_STAGE_W, height / LOGOS_STAGE_H);
+        setStage({ width: width / scale, height: height / scale, scale });
       }
     };
     fit();
@@ -187,7 +205,7 @@ function useStageScale(): [RefObject<HTMLDivElement>, number] {
     observer.observe(el);
     return () => observer.disconnect();
   }, []);
-  return [ref, scale];
+  return [ref, stage];
 }
 
 /**
@@ -205,8 +223,10 @@ function useStageScale(): [RefObject<HTMLDivElement>, number] {
  * last few resolved temptations replay low on the right.
  *
  * A self-framed, full-surface overlay (mounted by App like Magna Goetia / the PC; it does NOT use
- * PanelShell), laid out on a 1280×720 stage scaled to fit. Purely presentational: the wrapper in
- * ui/panels.tsx feeds the real action, cost, progress and delegation controls. Esc or ✕ closes.
+ * PanelShell), laid out on a 1280×720 design scaled to fit and spread over the whole screen. The ✕ is
+ * off the stage, unscaled, in the corner every full-screen menu keeps it in. Purely presentational:
+ * the wrapper in ui/panels.tsx feeds the real action, cost, progress and delegation controls. Esc or
+ * ✕ closes.
  */
 export function LogosPanel({
   title,
@@ -216,7 +236,7 @@ export function LogosPanel({
   onClose,
 }: LogosPanelProps): ReactElement {
   const [held, setHeld] = useState<string | null>(null);
-  const [overlayRef, scale] = useStageScale();
+  const [overlayRef, stage] = useStageFit();
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent): void => {
@@ -231,21 +251,15 @@ export function LogosPanel({
   const mood = activeId ? 'spoken' : focus ? 'held' : 'calm';
 
   const stageStyle: CSSProperties = {
-    width: LOGOS_STAGE_W,
-    height: LOGOS_STAGE_H,
-    transform: `translate(-50%, -50%) scale(${scale})`,
+    width: stage.width,
+    height: stage.height,
+    transform: `scale(${stage.scale})`,
   };
 
   return (
-    <div className="logos-overlay" ref={overlayRef} onClick={onClose} role="presentation">
+    <div className="logos-overlay" ref={overlayRef} role="dialog" aria-label={title}>
       <div className={`logos-press logos-press--${mood}`} aria-hidden="true" />
-      <div
-        className="logos-stage"
-        role="dialog"
-        aria-label={title}
-        style={stageStyle}
-        onClick={(e) => e.stopPropagation()}
-      >
+      <div className="logos-stage" style={stageStyle}>
         <style>{FIELD_KEYFRAMES}</style>
         <div className="logos-drift" aria-hidden="true">
           <LogosThoughts />
@@ -277,7 +291,11 @@ export function LogosPanel({
             <div
               key={a.id}
               className={rowClass}
-              style={{ left: place.x, top: place.y, transform: `rotate(${place.rotate}deg)` }}
+              style={{
+                left: across(place.x),
+                top: down(place.y),
+                transform: `rotate(${place.rotate}deg)`,
+              }}
               onMouseEnter={() => setHeld(a.id)}
               onMouseLeave={() => setHeld(null)}
               onFocus={() => setHeld(a.id)}
@@ -336,9 +354,9 @@ export function LogosPanel({
         })}
 
         {ledger && <section className="logos-index">{ledger}</section>}
-
-        <MenuClose className="logos-close" onClose={onClose} label={closeLabel} />
       </div>
+
+      <MenuClose className="logos-close" onClose={onClose} label={closeLabel} />
     </div>
   );
 }
