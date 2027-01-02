@@ -223,8 +223,7 @@ could otherwise bring about.*
   >
   > The Pelhams have brought in the photograph I begged them for and now it hangs over my desk,
   > where I can beam at it: forty-one pounds of squash, first prize at the 2013 fair, with young
-  > Owen Pelham standing behind it so that only his hat shows. Forty-one pounds! I have told the
-  > postman. I have told him twice.
+  > Owen Pelham standing behind it so that only his hat shows. Forty-one pounds!
   >
   > Lost: Biscuit, a grey terrier, last seen by the canal with somebody’s glove and, I am assured,
   > a spring in his step.

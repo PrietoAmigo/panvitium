@@ -136,7 +136,7 @@ describe('EmailsGroup (two-pane client)', () => {
 
     it('dates rows against its own today, and the open letter in full, the same date', () => {
       seed([
-        mail('newsletter-local', at(2017, 12, 30, 9), { variant: 'retitled' }),
+        mail('newsletter-local', at(2017, 12, 30, 9), { variant: 'trimmed' }),
         mail('gideon-1', at(2017, 12, 31, 23)),
         mail('gideon-2', at(2018, 1, 1, 8)),
       ]);
@@ -157,7 +157,7 @@ describe('EmailsGroup (two-pane client)', () => {
       seed([
         mail('gideon-1', at(2016, 1, 1, 9)),
         mail('gideon-2', at(2016, 1, 1, 9)),
-        mail('newsletter-local', at(2015, 1, 1, 9), { variant: 'retitled' }),
+        mail('newsletter-local', at(2015, 1, 1, 9), { variant: 'trimmed' }),
       ]);
       render();
       const text = container!.textContent ?? '';

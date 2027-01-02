@@ -13,7 +13,7 @@ One level bought at each descent, 32 descents in about nineteen hours of play. T
 | **Fri 1 May 2015, 18:40** | | | _Return 1. Foremost Sin: tristitia_ | | |
 | Fri 1 May 2015, 19:56 | local | Fr. Tom Brennan | It has been an age, my friend | `fr-tom-1` |  |
 | Fri 1 May 2015, 21:32 | local | Gideon Reyes | Welcome home, and a frank word about the float | `gideon-1` |  |
-| Fri 1 May 2015, 21:32 | local | The Riverside Almanac | Big Squash! | `newsletter-local` | retitled |
+| Fri 1 May 2015, 21:32 | local | The Riverside Almanac | Big Squash! | `newsletter-local` | trimmed |
 | **Wed 2 Sep 2015, 01:52** | | | _Return 2. Foremost Sin: tristitia_ | | |
 | Wed 2 Sep 2015, 02:44 | local | Reuben Marsh | about your bottom room what i built | `reuben-1` |  |
 | Wed 2 Sep 2015, 03:08 | local | Fr. Tom Brennan | Bless you, and pay the whispers no mind | `fr-tom-2` |  |
@@ -74,7 +74,7 @@ Three levels bought at each descent, 11 descents in about nine hours of play. Th
 
 | Sent | World | Sender | Subject | Id | Copy |
 |---|---|---|---|---|---|
-| Thu 1 Jan 2015, 17:52 | local | The Riverside Almanac | Big Squash! | `newsletter-local` | retitled |
+| Thu 1 Jan 2015, 17:52 | local | The Riverside Almanac | Big Squash! | `newsletter-local` | trimmed |
 | **Fri 1 May 2015, 21:04** | | | _Return 1. Foremost Sin: ira_ | | |
 | Fri 1 May 2015, 21:56 | local | Reuben Marsh | about your bottom room what i built | `reuben-1` |  |
 | Fri 1 May 2015, 22:20 | local | Fr. Tom Brennan | It has been an age, my friend | `fr-tom-1` |  |
@@ -117,13 +117,13 @@ From the slow run: the county paper from its first number to its last, and Gideo
 
 ### Big Squash!
 
-The Riverside Almanac <editor@riverside-almanac.com>, Fri 1 May 2015, 21:32 (`newsletter-local`, retitled)
+The Riverside Almanac <editor@riverside-almanac.com>, Fri 1 May 2015, 21:32 (`newsletter-local`, trimmed)
 
 > Good morning from Riverside, and what a morning!
 >
 > The footbridge by the mill is shut, and hooray for that, because it is getting eleven brand new planks! Until it opens, do go round by the lock. It is ten minutes longer but there are ducks!
 >
-> The Pelhams have brought in the photograph I begged them for and now it hangs over my desk, where I can beam at it: forty-one pounds of squash, first prize at the 2013 fair, with young Owen Pelham standing behind it so that only his hat shows. Forty-one pounds! I have told the postman. I have told him twice.
+> The Pelhams have brought in the photograph I begged them for and now it hangs over my desk, where I can beam at it: forty-one pounds of squash, first prize at the 2013 fair, with young Owen Pelham standing behind it so that only his hat shows. Forty-one pounds!
 >
 > Lost: Biscuit, a grey terrier, last seen by the canal with somebody’s glove and, I am assured, a spring in his step.
 >

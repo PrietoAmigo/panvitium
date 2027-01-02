@@ -11,6 +11,7 @@
  *   - `v19`, or `v19-` and the copy: delivered before the third (the v19 to v20 migration, ADR-048).
  *   - `ordinary`: the Almanac's numbers before they were given new subjects. The present ones are sent
  *     under a key of their own, so this needed no migration.
+ *   - `retitled`: the Almanac's first number before it was trimmed; now sent as `trimmed`, likewise.
  *
  * A copy carries `replies` when those offered with it have changed since: an answer already sent goes
  * on reading as it was sent. It carries its sender when that has changed. (What a reply does is keyed to its place in the list, and never moved.)
@@ -469,6 +470,12 @@ export const mailArchive: Readonly<
     'almanac-last': {
       subject: 'The last Almanac, for the present',
       body: 'Good mourning from Riverside.\n\nI always told you what I had seen from the footbridge, so I had to do it once more. I stood at the middle from eight o\u2019clock and looked down. I saw no fish, but an escape.\n\nWinifred Oakes',
+    },
+  },
+  retitled: {
+    'newsletter-local': {
+      subject: 'Big Squash!',
+      body: 'Good morning from Riverside, and what a morning!\n\nThe footbridge by the mill is shut, and hooray for that, because it is getting eleven brand new planks! Until it opens, do go round by the lock. It is ten minutes longer but there are ducks!\n\nThe Pelhams have brought in the photograph I begged them for and now it hangs over my desk, where I can beam at it: forty-one pounds of squash, first prize at the 2013 fair, with young Owen Pelham standing behind it so that only his hat shows. Forty-one pounds! I have told the postman. I have told him twice.\n\nLost: Biscuit, a grey terrier, last seen by the canal with somebody\u2019s glove and, I am assured, a spring in his step.\n\nSeen from the footbridge at eight, the morning before they shut it: one heron, two anglers, no fish, and everybody perfectly happy about it. I do not know what we have all done to be so lucky.\n\nBe kind to one another.\nWinifred Oakes, editor',
     },
   },
 };

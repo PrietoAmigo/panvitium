@@ -107,12 +107,12 @@ const ALMANAC = [
  * A number of the Almanac, sent the moment `souls` have been obtained. The paper only ever loses
  * heart, so none follows a later one: that can only come up in a save from before these thresholds.
  */
-function almanac(id: (typeof ALMANAC)[number], souls: number): EmailDef {
+function almanac(id: (typeof ALMANAC)[number], souls: number, copy = 'retitled'): EmailDef {
   const later = ALMANAC.slice(ALMANAC.indexOf(id) + 1);
   return {
     id,
     eligible: (s) => soulsAtLeast(s, souls) && !later.some((l) => received(s, l)),
-    variant: () => 'retitled',
+    variant: () => copy,
   };
 }
 
@@ -163,7 +163,7 @@ export const EMAIL_DEFS: readonly EmailDef[] = [
   },
 
   // ── The county's own paper, from delight to despair, by the souls obtained ──
-  almanac('newsletter-local', 24),
+  almanac('newsletter-local', 24, 'trimmed'),
   {
     ...almanac('almanac-fair', 689),
     vars: (s) => ({ fairYear: lastFairYear(s.calendar.at) }),
