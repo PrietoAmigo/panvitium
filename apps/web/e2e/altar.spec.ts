@@ -7,7 +7,7 @@ import { test, expect, type Page } from '@playwright/test';
  * light it casts is painted into the canvas, through the pass. Its first press arms it, the second
  * falls into the descent (empty-handed before the playthrough's first descent, the empty-handed
  * warning plays once instead; the first commit that does descend plays the first-descent cinematic
- * before the Exstinctio transit); STATUS QUO opens the Ledger, whose way back returns to the room; left
+ * before the Exstinctio transit); STATUS QUO opens the Ledger, whose cross returns to the room; left
  * alone for 4 s, the sigil fades away.
  */
 
@@ -131,12 +131,19 @@ test('arms on the first press; empty-handed, the first commit is stopped, the ne
   await expect(page.locator('.statue')).toHaveCount(8, { timeout: 10_000 });
 });
 
-test('STATUS QUO opens the Ledger, whose way back returns to the room', async ({ page }) => {
+test('STATUS QUO opens the Ledger, whose cross returns to the room', async ({ page }) => {
   await enterLair(page);
   await clickAltar(page);
   await page.getByRole('button', { name: 'Status Quo' }).click();
-  await expect(page.getByRole('heading', { name: 'The Ledger' })).toBeVisible();
-  await page.getByRole('button', { name: /Return to the altar/ }).click();
+  const ledger = page.getByRole('region', { name: 'Status Quo' });
+  await expect(ledger).toBeVisible();
+  // The cross holds its corner while the page scrolls under it.
+  const cross = page.getByRole('button', { name: 'Return to the altar' });
+  const corner = await cross.boundingBox();
+  await ledger.evaluate((el) => el.scrollTo(0, 600));
+  expect(await ledger.evaluate((el) => el.scrollTop)).toBe(600);
+  expect(await cross.boundingBox()).toEqual(corner);
+  await cross.click();
   await expect(page.locator('.katabasis-flow')).toHaveCount(0);
   await expect(page.getByRole('group', { name: 'The Altar Room', exact: true })).toBeVisible();
   await expect(page.locator('.altar-sigil')).toHaveCount(0);
