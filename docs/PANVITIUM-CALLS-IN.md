@@ -96,7 +96,7 @@ The quoted text after a take-option (— "…") is the **player-facing sub-label
 - Class: buff-positive
 - Caller: Mai
 - Requirements: none
-    - [I will join them] -> buff(desidiaGainMul, ×3.0, 75 seconds). — "Desidia generation triples for 75 seconds"   (offline progression was retired in ADR-032; this offline buff is re-homed onto the Desidia-generation rate of ADR-034, so it multiplies the Desidia banked while away)
+    - [I will join them] -> buff(desidiaGainMul, ×3.0, 75 seconds). — "Desidia generation triples for 75 seconds"   (offline progression was retired in ADR-032; this offline buff is re-homed onto the Desidia-generation rate of ADR-034, so it multiplies the Desidia banked while away, and the Desidia invocations generate in play: Blob and Morpheus)
     - [Kill them] -> Kills 10% current reprobates. — "Kills 10% of your reprobates"
     - [Let it go] -> nothing()
 

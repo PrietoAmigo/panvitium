@@ -128,8 +128,8 @@ export interface Modifiers {
   readonly flatSuicidesPerSecond: number;
   /**
    * Flat desidia generated per second by invocations (each Blob, plus Morpheus's per-consumed-
-   * reprobate yield), efficiency-scaled. Added to the top-level desidia pool in the tick (clamped
-   * to `desidiaMax`). Default 0.
+   * reprobate yield), efficiency-scaled and lifted by the `doing-nothing` call buff. Added to the
+   * top-level desidia pool in the tick (clamped to `desidiaMax`). Default 0.
    */
   readonly flatDesidiaPerSecond: number;
   /**
@@ -538,14 +538,16 @@ export function computeModifiers(state: GameState): Modifiers {
       flat('poppet', 0.075) +
       flat('mandrake_root', 0.05),
     // Desidia generated/s: each Blob (+0.00625/s) plus Morpheus's per-consumed-reprobate yield
-    // (0.05 × population × 0.001/s), both × invEff. Applied to the desidia pool in the tick.
+    // (0.05 × population × 0.001/s), both × invEff. Applied to the desidia pool in the tick. The
+    // `doing-nothing` call buff lifts it; Sitri and the Voynich Manuscript lift the offline rate only.
     flatDesidiaPerSecond:
       (BLOB_DESIDIA_PER_SECOND * blobCount +
         MORPHEUS_REPROBATE_FRACTION *
           totalReprobates(state) *
           MORPHEUS_DESIDIA_PER_REPROBATE *
           morpheusCount) *
-      invEffFor('acedia'),
+      invEffFor('acedia') *
+      cb.desidiaGainMul,
     // Leraie #14: chance each murder also triggers a suicide (rate-level coupling in dynamics).
     murderTriggersSuicideChance: sigilMurderTriggersSuicideChance(state, sigMul),
     // Behemoth (Superbia): each copy adds a flat Stellar-chance bump, invocation-efficiency-scaled;
@@ -627,7 +629,8 @@ export function computeModifiers(state: GameState): Modifiers {
       factor('pilates_basin', 0.5) * // Pilate's Basin: −50% Desidia drain rate (a cut, never inverts)
       sc('desidiaDrainMul'),
     // Desidia gain / cap (ADR-034): Sitri #12 lifts the offline accrual rate, Orias #59 the cap.
-    // The re-homed offline `doing-nothing` call buff also lifts the gain rate (cb.desidiaGainMul);
+    // The `doing-nothing` call buff also lifts the gain rate (cb.desidiaGainMul), as it does the
+    // invocations' `flatDesidiaPerSecond`;
     // the Voynich Manuscript maleficium lifts it +25%.
     desidiaGainMul: more('voynich_manuscript', 0.25) * sc('desidiaGainMul') * cb.desidiaGainMul,
     desidiaMaxMul: sc('desidiaMaxMul'),
