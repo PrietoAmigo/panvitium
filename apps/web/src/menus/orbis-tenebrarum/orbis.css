@@ -38,21 +38,8 @@
   display: flex;
   flex-direction: column;
   gap: 8px;
-  padding: 12px 26px 12px;
+  padding: 16px 26px 12px; /* the top matches the ledger head, so the two titles share a line */
   background: #090c0e;
-}
-.orbis-stage-head {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-}
-.orbis-eyebrow {
-  margin: 0;
-  font-family: 'Silkscreen', monospace;
-  font-size: 13px;
-  letter-spacing: 0.24em;
-  text-transform: uppercase;
-  color: #b39a5c;
 }
 .orbis-title {
   margin: 0;

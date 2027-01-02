@@ -588,9 +588,8 @@ export function OrbisTenebrarum({
   return (
     <div className="orbis-surface">
       <div className="orbis-stage">
-        <header className="orbis-stage-head">
-          <p className="orbis-eyebrow">Indagatio</p>
-          <h2 className="orbis-title">Search the world</h2>
+        <header>
+          <h2 className="orbis-title">{strings.opera.indagatio}</h2>
         </header>
 
         <div className="orbis-stage-body">
