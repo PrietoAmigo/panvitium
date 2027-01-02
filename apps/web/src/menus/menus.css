@@ -4394,8 +4394,8 @@ body {
    thoughts drift on curved paths at seeded headings, sizes, opacities, blurs
    and speeds (menus/logosThoughts.ts).
    A self-framed, full-surface overlay (mounted by App, not PanelShell), laid
-   out on a 1280×720 stage that <LogosPanel/> scales to fit, so every length
-   below is a design px. Class names map 1:1 to <LogosPanel/>; the echoes'
+   out on a 1280×720 design that <LogosPanel/> scales to fit and spreads over the
+   whole screen, so every length below (the cross aside) is a design px. Class names map 1:1 to <LogosPanel/>; the echoes'
    light is driven by the real action queue (see ChthonicLogos in
    ui/panels.tsx).
    ============================================================================ */
@@ -4411,13 +4411,12 @@ body {
   animation: fade-in 0.25s ease both;
 }
 
-/* The 1280×720 stage; its size and fit-to-screen transform are inline. It does not clip, so the
-   drifting thoughts spill into any letterboxing. */
+/* The stage, covering the whole overlay; its size in design px and its scale are inline. */
 .logos-stage {
   position: absolute;
-  left: 50%;
-  top: 50%;
-  transform-origin: 50% 50%;
+  left: 0;
+  top: 0;
+  transform-origin: 0 0;
 }
 
 /* ---- the red pressure at the edges: rises when a rite is dwelt on, throbs while one is spoken ---- */

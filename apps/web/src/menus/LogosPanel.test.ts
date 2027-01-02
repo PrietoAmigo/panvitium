@@ -4,10 +4,10 @@
  * no visible title, each rite is a thought-button with its echo trail, the active rite lights its
  * echoes with progress and speaks its status line, a sealed rite shows only echoes of its seal-name
  * plus its Sin gate and cannot be spoken, dwelling on a rite recedes the others and leaves the
- * drifting thoughts alone, and the overlay / close / Esc all dismiss. The store wiring and the
+ * drifting thoughts alone, the stage fills the screen, and the close / Esc dismiss. The store wiring and the
  * action/cost math live in their own suites; this component is purely presentational.
  */
-import { describe, it, expect, afterEach } from 'vitest';
+import { describe, it, expect, afterEach, vi } from 'vitest';
 import { act, createElement } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
 import { LogosPanel, type LogosActionView } from './LogosPanel.js';
@@ -275,7 +275,7 @@ describe('Chthonic Logos (Obsessio)', () => {
     expect(container!.querySelector('.logos-meta .logos-deleg .probe')).not.toBeNull();
   });
 
-  it('dismisses on the overlay, the close button and Esc, but not on the stage', () => {
+  it('dismisses on the close button and Esc, but not on the stage', () => {
     const close = spy();
     render({ actions: [baseAction({})], onClose: close.fn });
 
@@ -286,13 +286,30 @@ describe('Chthonic Logos (Obsessio)', () => {
     act(() => (container!.querySelector('.logos-close') as HTMLButtonElement).click());
     expect(close.calls).toBe(1);
 
-    act(() => (container!.querySelector('.logos-overlay') as HTMLElement).click());
-    expect(close.calls).toBe(2);
-
     act(() => {
       window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }));
     });
-    expect(close.calls).toBe(3);
+    expect(close.calls).toBe(2);
+  });
+
+  it('spreads the stage over the whole screen, with the cross off it in the screen corner', () => {
+    const measure = vi
+      .spyOn(HTMLElement.prototype, 'getBoundingClientRect')
+      .mockReturnValue(new DOMRect(0, 0, 2560, 1080));
+    try {
+      render({ actions: THREE, onClose: () => {} });
+    } finally {
+      measure.mockRestore();
+    }
+    // Wider than 16:9: the height sets the scale, and the stage takes the spare width.
+    const stage = container!.querySelector<HTMLElement>('.logos-stage')!;
+    expect(stage.style.transform).toBe('scale(1.5)');
+    expect(parseFloat(stage.style.width) * 1.5).toBeCloseTo(2560, 1);
+    expect(parseFloat(stage.style.height) * 1.5).toBeCloseTo(1080, 1);
+    // The cross is not scaled with the stage: it hangs from the overlay itself.
+    expect(container!.querySelector('.logos-close')!.parentElement!.className).toBe(
+      'logos-overlay',
+    );
   });
 
   it('draws the drifting thoughts behind the rites, hidden from assistive tech', () => {
