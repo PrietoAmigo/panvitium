@@ -44,6 +44,7 @@ import { formatBigNum, formatDuration } from '../game/format.js';
 import { AetherSigils, effectDisplay, toRoman } from './AetherSigils.js';
 import { boonLabel, useHoldPour } from './katabasisShared.js';
 import { RedCloud } from './RedCloud.js';
+import { MenuClose } from '../ui/MenuClose.js';
 import { ALTAR_SIGIL_SRC } from './AltarSigil.js';
 import { playExstinctio, prefersReducedMotion } from './exstinctio.js';
 import { snapshotRoom, type RoomSnapshot, type StageRect } from './roomSnapshot.js';
@@ -730,7 +731,7 @@ function SinLedgerCard({ sinKey, state }: { sinKey: Sin; state: GameState }): Re
  * eight Princes' lore from `strings.sins`, bound sigils from `state.sigilBindings` (visible + souls
  * bound), and a derived summary. Sealed sigils (Semet, until every Sin is Rank ≥ 2) never surface.
  */
-function Ledger({ state, onBack }: { state: GameState; onBack: () => void }): ReactElement {
+function Ledger({ state }: { state: GameState }): ReactElement {
   // Total Sin Level = the sum of every Cardinal Sin's rank.
   const totalSinLevel = useMemo(
     () => SINS.reduce((acc, key) => acc + sinLevel(state.devotion[key]), 0),
@@ -798,24 +799,9 @@ function Ledger({ state, onBack }: { state: GameState; onBack: () => void }): Re
   }, [state]);
 
   return (
-    <div className="scene ledger">
+    <div className="scene ledger" role="region" aria-label="Status Quo">
       <div className="ledger-wrap">
-        <button type="button" className="ledger-back" onClick={onBack}>
-          <span className="ls-arrow" aria-hidden="true">
-            {'\u2190'}
-          </span>{' '}
-          Return to the altar
-        </button>
-
-        <div className="ledger-masthead">
-          <div className="ledger-eyebrow">Status Quo</div>
-          <h1 className="ledger-title">The Ledger</h1>
-          <p className="ledger-dek">
-            The disgrace Cardinal Sins now exert, and the effects of every sigil by bound souls.
-          </p>
-        </div>
-
-        {/* The Souls total — the run's headline resource, given its own big red KPI above the six
+        {/* The Souls total — the run's headline resource, a big red KPI that heads the page above the six
             standing readouts (moved here from the PC's Analytics program). */}
         <div className="ledger-souls">
           <div className="ledger-souls-num">{formatBigNum(state.souls)}</div>
@@ -1118,7 +1104,13 @@ export function Katabasis(): ReactElement {
         </filter>
       </svg>
 
-      {screen === 'ledger' && <Ledger state={state} onBack={() => close()} />}
+      {/* The cross sits outside the Ledger, the flow's one scrolling scene, so it never scrolls off. */}
+      {screen === 'ledger' && (
+        <>
+          <MenuClose className="ledger-close" onClose={close} label="Return to the altar" />
+          <Ledger state={state} />
+        </>
+      )}
       {screen === 'descending' && <Transition kind="descending" onDone={arrive} />}
       {screen === 'ascending' && <Transition kind="ascending" onDone={() => land()} />}
 

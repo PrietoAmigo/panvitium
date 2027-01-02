@@ -584,14 +584,13 @@ describe('Katabasis flow — orchestrator', () => {
   it('the Ledger is silent', () => {
     act(() => store().openKatabasis());
     render();
-    expect(container!.querySelector('.ledger-title')).not.toBeNull();
+    expect(container!.querySelector('.ledger')).not.toBeNull();
     expect(container!.querySelector('audio')!.volume).toBe(0);
   });
 
   it('lists the eight Princes on the Ledger (fresh = none seated)', () => {
     act(() => store().openKatabasis());
     render();
-    expect(container!.querySelector('.ledger-title')?.textContent).toBe('The Ledger');
     // Every Cardinal Sin gets a card; a fresh game seats none and binds no seals.
     expect(container!.querySelectorAll('.ledger-sin').length).toBe(8);
     expect(container!.querySelectorAll('.ledger-sin.is-dormant').length).toBe(8);
@@ -667,13 +666,15 @@ describe('Katabasis flow — orchestrator', () => {
     expect(sig!.querySelector('.ls-bound')?.textContent).toContain('100');
   });
 
-  it('the Ledger’s way back closes the flow, back to the Altar Room (no teardown)', () => {
+  it('the Ledger’s cross closes the flow, back to the Altar Room (no teardown)', () => {
     act(() => store().openKatabasis());
     render();
     expect(container!.querySelector('.ledger')).not.toBeNull();
-    const back = container!.querySelector<HTMLButtonElement>('.ledger-back')!;
-    expect(back.textContent).toContain('Return to the altar');
-    act(() => back.click());
+    const cross = container!.querySelector<HTMLButtonElement>('.menu-close')!;
+    expect(cross.getAttribute('aria-label')).toBe('Return to the altar');
+    // Outside the scrolling page, so it stays in its corner however far down the player reads.
+    expect(cross.closest('.ledger')).toBeNull();
+    act(() => cross.click());
     expect(store().katabasisPhase).toBeNull();
     expect(container!.querySelector('.katabasis-flow')).toBeNull();
     expect((store().state as GameState).inKatabasis).not.toBe(true);
@@ -1185,11 +1186,11 @@ describe('The altar sigil (the Katabasis trigger in the Altar Room)', () => {
     }
   });
 
-  it('opens the Ledger from STATUS QUO, whose way back returns to the room', () => {
+  it('opens the Ledger from STATUS QUO, whose cross returns to the room', () => {
     render(App);
     click('The Altar');
     click('Status Quo');
-    expect(container!.querySelector('.ledger-title')?.textContent).toBe('The Ledger');
+    expect(container!.querySelector('.ledger')).not.toBeNull();
     expect(sigilLayer()).toBeNull();
     expect((store().state as GameState).inKatabasis).not.toBe(true); // pre-commit: no teardown
     click(/Return to the altar/);
