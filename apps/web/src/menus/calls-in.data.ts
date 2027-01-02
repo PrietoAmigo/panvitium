@@ -99,8 +99,8 @@ export function choiceAtPath(
   return found;
 }
 
-const HOUR = 3600;
-const MINUTE = 60;
+/** How long a call buff (and the debuff paired with it) lasts: 15 minutes of play. */
+const BUFF_SEC = 15 * 60;
 
 /** Structural shape of one incoming call. Text is joined from `strings` by `id`. */
 export interface CallInData {
@@ -143,9 +143,13 @@ export const CALLS_IN: readonly CallInData[] = [
     audio: true,
     class: 'buff-positive',
     choices: [
-      { effects: [{ kind: 'timedMul', field: 'goldGainMul', factor: 1.33, durationSec: HOUR }] },
       {
-        effects: [{ kind: 'timedMul', field: 'reprobateGenMul', factor: 1.33, durationSec: HOUR }],
+        effects: [{ kind: 'timedMul', field: 'goldGainMul', factor: 1.33, durationSec: BUFF_SEC }],
+      },
+      {
+        effects: [
+          { kind: 'timedMul', field: 'reprobateGenMul', factor: 1.33, durationSec: BUFF_SEC },
+        ],
       },
       { dim: true },
     ],
@@ -156,10 +160,14 @@ export const CALLS_IN: readonly CallInData[] = [
     class: 'buff-positive',
     choices: [
       {
-        effects: [{ kind: 'timedMul', field: 'reprobateGenMul', factor: 1.33, durationSec: HOUR }],
+        effects: [
+          { kind: 'timedMul', field: 'reprobateGenMul', factor: 1.33, durationSec: BUFF_SEC },
+        ],
       },
       {
-        effects: [{ kind: 'timedMul', field: 'influenceGainMul', factor: 1.33, durationSec: HOUR }],
+        effects: [
+          { kind: 'timedMul', field: 'influenceGainMul', factor: 1.33, durationSec: BUFF_SEC },
+        ],
       },
       { dim: true },
     ],
@@ -171,10 +179,12 @@ export const CALLS_IN: readonly CallInData[] = [
     choices: [
       {
         effects: [
-          { kind: 'timedMul', field: 'indagatioEfficiencyMul', factor: 2, durationSec: HOUR },
+          { kind: 'timedMul', field: 'indagatioEfficiencyMul', factor: 2, durationSec: BUFF_SEC },
         ],
       },
-      { effects: [{ kind: 'timedMul', field: 'goldGainMul', factor: 1.25, durationSec: HOUR }] },
+      {
+        effects: [{ kind: 'timedMul', field: 'goldGainMul', factor: 1.25, durationSec: BUFF_SEC }],
+      },
       { dim: true },
     ],
   },
@@ -185,12 +195,12 @@ export const CALLS_IN: readonly CallInData[] = [
     choices: [
       {
         effects: [
-          { kind: 'timedMul', field: 'playerEfficiencyMul', factor: 1.33, durationSec: HOUR },
+          { kind: 'timedMul', field: 'playerEfficiencyMul', factor: 1.33, durationSec: BUFF_SEC },
         ],
       },
       {
         effects: [
-          { kind: 'timedMul', field: 'acolyteEfficiencyMul', factor: 1.33, durationSec: HOUR },
+          { kind: 'timedMul', field: 'acolyteEfficiencyMul', factor: 1.33, durationSec: BUFF_SEC },
         ],
       },
       { dim: true },
@@ -207,9 +217,7 @@ export const CALLS_IN: readonly CallInData[] = [
       // buff only bites offline (the sole time Desidia is generated), but its timer, like every
       // call buff, ticks down only while the game runs, so holding it through an absence spends it.
       {
-        effects: [
-          { kind: 'timedMul', field: 'desidiaGainMul', factor: 3, durationSec: 5 * MINUTE },
-        ],
+        effects: [{ kind: 'timedMul', field: 'desidiaGainMul', factor: 3, durationSec: 75 }],
       },
       { effects: [{ kind: 'killReprobatesPct', pct: 10 }] },
       { dim: true },
@@ -225,8 +233,8 @@ export const CALLS_IN: readonly CallInData[] = [
     choices: [
       {
         effects: [
-          { kind: 'timedMul', field: 'acolyteEfficiencyMul', factor: 2, durationSec: HOUR },
-          { kind: 'timedMul', field: 'influenceRegenRate', factor: 1 / 1.5, durationSec: HOUR },
+          { kind: 'timedMul', field: 'acolyteEfficiencyMul', factor: 2, durationSec: BUFF_SEC },
+          { kind: 'timedMul', field: 'influenceRegenRate', factor: 1 / 1.5, durationSec: BUFF_SEC },
         ],
       },
       { dim: true },
@@ -239,7 +247,7 @@ export const CALLS_IN: readonly CallInData[] = [
     choices: [
       {
         effects: [
-          { kind: 'timedMul', field: 'goldGainMul', factor: 2, durationSec: HOUR },
+          { kind: 'timedMul', field: 'goldGainMul', factor: 2, durationSec: BUFF_SEC },
           { kind: 'loseReprobatesPct', pct: 10 },
         ],
       },
@@ -253,7 +261,7 @@ export const CALLS_IN: readonly CallInData[] = [
     choices: [
       {
         effects: [
-          { kind: 'timedMul', field: 'reprobateGenMul', factor: 2, durationSec: HOUR },
+          { kind: 'timedMul', field: 'reprobateGenMul', factor: 2, durationSec: BUFF_SEC },
           { kind: 'spendGoldPct', pct: 16.5 },
         ],
       },
@@ -282,13 +290,13 @@ export const CALLS_IN: readonly CallInData[] = [
     choices: [
       {
         effects: [
-          { kind: 'timedMul', field: 'reprobateGenMul', factor: 2, durationSec: HOUR },
-          { kind: 'timedMul', field: 'influenceRegenRate', factor: 0.5, durationSec: HOUR },
+          { kind: 'timedMul', field: 'reprobateGenMul', factor: 2, durationSec: BUFF_SEC },
+          { kind: 'timedMul', field: 'influenceRegenRate', factor: 0.5, durationSec: BUFF_SEC },
         ],
       },
       {
         effects: [
-          { kind: 'timedMul', field: 'reprobateGenMul', factor: 2, durationSec: HOUR },
+          { kind: 'timedMul', field: 'reprobateGenMul', factor: 2, durationSec: BUFF_SEC },
           { kind: 'spendGoldPct', pct: 25 },
         ],
       },
@@ -302,8 +310,8 @@ export const CALLS_IN: readonly CallInData[] = [
     choices: [
       {
         effects: [
-          { kind: 'timedMul', field: 'influenceRegenRate', factor: 2, durationSec: HOUR },
-          { kind: 'timedMul', field: 'reprobateGenMul', factor: 0.5, durationSec: HOUR },
+          { kind: 'timedMul', field: 'influenceRegenRate', factor: 2, durationSec: BUFF_SEC },
+          { kind: 'timedMul', field: 'reprobateGenMul', factor: 0.5, durationSec: BUFF_SEC },
         ],
       },
       { effects: [{ kind: 'killReprobatesPct', pct: 15 }] },
@@ -317,13 +325,13 @@ export const CALLS_IN: readonly CallInData[] = [
     choices: [
       {
         effects: [
-          { kind: 'timedMul', field: 'influenceRegenRate', factor: 2, durationSec: HOUR },
-          { kind: 'timedMul', field: 'reprobateGenMul', factor: 0.5, durationSec: HOUR },
+          { kind: 'timedMul', field: 'influenceRegenRate', factor: 2, durationSec: BUFF_SEC },
+          { kind: 'timedMul', field: 'reprobateGenMul', factor: 0.5, durationSec: BUFF_SEC },
         ],
       },
       {
         effects: [
-          { kind: 'timedMul', field: 'influenceRegenRate', factor: 2, durationSec: HOUR },
+          { kind: 'timedMul', field: 'influenceRegenRate', factor: 2, durationSec: BUFF_SEC },
           { kind: 'spendGoldPct', pct: 25 },
         ],
       },
