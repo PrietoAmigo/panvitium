@@ -46,12 +46,12 @@ export const worldMail = {
   'newsletter-local': {
     ...ALMANAC,
     copies: {
-      retitled: {
+      trimmed: {
         subject: 'Big Squash!',
         body: letter(
           'Good morning from Riverside, and what a morning!',
           'The footbridge by the mill is shut, and hooray for that, because it is getting eleven brand new planks! Until it opens, do go round by the lock. It is ten minutes longer but there are ducks!',
-          'The Pelhams have brought in the photograph I begged them for and now it hangs over my desk, where I can beam at it: forty-one pounds of squash, first prize at the 2013 fair, with young Owen Pelham standing behind it so that only his hat shows. Forty-one pounds! I have told the postman. I have told him twice.',
+          'The Pelhams have brought in the photograph I begged them for and now it hangs over my desk, where I can beam at it: forty-one pounds of squash, first prize at the 2013 fair, with young Owen Pelham standing behind it so that only his hat shows. Forty-one pounds!',
           'Lost: Biscuit, a grey terrier, last seen by the canal with somebody\u2019s glove and, I am assured, a spring in his step.',
           'Seen from the footbridge at eight, the morning before they shut it: one heron, two anglers, no fish, and everybody perfectly happy about it. I do not know what we have all done to be so lucky.',
           'Be kind to one another.\nWinifred Oakes, editor',
