@@ -131,15 +131,15 @@ describe('gameStore — answering an incoming call', () => {
       {
         field: 'influenceRegenRate',
         factor: 2,
-        remainingSeconds: 3600,
-        durationSec: 3600,
+        remainingSeconds: 900,
+        durationSec: 900,
         sourceId: 'social-platform',
       },
       {
         field: 'reprobateGenMul',
         factor: 0.5,
-        remainingSeconds: 3600,
-        durationSec: 3600,
+        remainingSeconds: 900,
+        durationSec: 900,
         sourceId: 'social-platform',
       },
     ]);

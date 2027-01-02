@@ -110,7 +110,7 @@ describe('Buffs HUD', () => {
     ]);
     expect(ring(0).getAttribute('aria-label')).toBe('Defixio, +50% suicide rate, 18m remaining');
     expect(ring(2).getAttribute('aria-label')).toBe(
-      'Social Platform, Influence regeneration doubles, Reprobate generation halves, 1h 0m remaining',
+      'Social Platform, Influence regeneration doubles, Reprobate generation halves, 15m remaining',
     );
   });
 
@@ -146,7 +146,7 @@ describe('Buffs HUD', () => {
       'Reprobate generation halves',
     ]);
     expect(effects.map((e) => e.classList.contains('is-debuff'))).toEqual([false, true]);
-    expect(card()?.querySelector('.tip-card-foot')?.textContent).toBe('1h 0m 0s remaining');
+    expect(card()?.querySelector('.tip-card-foot')?.textContent).toBe('15m 0s remaining');
     unhover(tiles()[0]!);
     expect(card()).toBeNull();
   });

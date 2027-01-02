@@ -57,8 +57,8 @@ The quoted text after a take-option (— "…") is the **player-facing sub-label
 - Caller: Gideon Reyes
 - Requirements: none
 - Choices:
-    - [Press the advantage] -> buff(goldGainMul, ×1.33, 1 hour) — "Gold gain increases for 1 hour"
-    - [Spend it on marketing] -> buff(reprobateGenMul, ×1.33, 1 hour) — "Reprobate generation increases for 1 hour"
+    - [Press the advantage] -> buff(goldGainMul, ×1.33, 15 minutes) — "Gold gain increases for 15 minutes"
+    - [Spend it on marketing] -> buff(reprobateGenMul, ×1.33, 15 minutes) — "Reprobate generation increases for 15 minutes"
     - [Let it go] -> nothing()
 
 ### eager-hands
@@ -67,8 +67,8 @@ The quoted text after a take-option (— "…") is the **player-facing sub-label
 - Caller: Acolyte
 - Requirements: none
 - Choices:
-    - [Take the hungry ones] -> buff(reprobateGenMul, ×1.33, 1 hour) — "Reprobate generation increases for 1 hour"
-    - [Take the frightened ones] -> buff(influenceGainMul, ×1.33, 1 hour) — "Influence gain increases for 1 hour"
+    - [Take the hungry ones] -> buff(reprobateGenMul, ×1.33, 15 minutes) — "Reprobate generation increases for 15 minutes"
+    - [Take the frightened ones] -> buff(influenceGainMul, ×1.33, 15 minutes) — "Influence gain increases for 15 minutes"
     - [Let it go] -> nothing()
 
 ### a-good-find
@@ -77,8 +77,8 @@ The quoted text after a take-option (— "…") is the **player-facing sub-label
 - Caller: Acolyte
 - Requirements: none
 - Choices:
-    - [Keep digging] -> buff(indagatioEfficiencyMul, ×2, 1 hour) — "Search efficiency doubles for 1 hour"
-    - [Sell the rumour] -> buff(goldGainMul, ×1.25, 1 hour) — "Gold gain increases for 1 hour"
+    - [Keep digging] -> buff(indagatioEfficiencyMul, ×2, 15 minutes) — "Search efficiency doubles for 15 minutes"
+    - [Sell the rumour] -> buff(goldGainMul, ×1.25, 15 minutes) — "Gold gain increases for 15 minutes"
     - [Let it go] -> nothing()
 
 ### the-discipline-swells
@@ -87,8 +87,8 @@ The quoted text after a take-option (— "…") is the **player-facing sub-label
 - Caller: Gideon Reyes
 - Requirements: none
 - Choices:
-    - [There could be something there...] -> buff(playerEfficiencyMul, ×1.33, 1 hour) — "Your efficiency increases for 1 hour"
-    - [I will apply to the acolytes] -> buff(acolyteEfficiencyMul, ×1.33, 1 hour) — "Acolyte efficiency increases for 1 hour"
+    - [There could be something there...] -> buff(playerEfficiencyMul, ×1.33, 15 minutes) — "Your efficiency increases for 15 minutes"
+    - [I will apply to the acolytes] -> buff(acolyteEfficiencyMul, ×1.33, 15 minutes) — "Acolyte efficiency increases for 15 minutes"
     - [Let it go] -> nothing()
  
 ### doing-nothing
@@ -96,7 +96,7 @@ The quoted text after a take-option (— "…") is the **player-facing sub-label
 - Class: buff-positive
 - Caller: Mai
 - Requirements: none
-    - [I will join them] -> buff(desidiaGainMul, ×3.0, 8 hours). — "Desidia generation triples for 8 hours"   (offline progression was retired in ADR-032; this offline buff is re-homed onto the Desidia-generation rate of ADR-034, so it multiplies the Desidia banked while away)
+    - [I will join them] -> buff(desidiaGainMul, ×3.0, 75 seconds). — "Desidia generation triples for 75 seconds"   (offline progression was retired in ADR-032; this offline buff is re-homed onto the Desidia-generation rate of ADR-034, so it multiplies the Desidia banked while away)
     - [Kill them] -> Kills 10% current reprobates. — "Kills 10% of your reprobates"
     - [Let it go] -> nothing()
 
@@ -110,7 +110,7 @@ The quoted text after a take-option (— "…") is the **player-facing sub-label
 - Caller: Gideon Reyes
 - Requirements: katabasisCount≥1
 - Choices:
-    - [Make an example] -> buff(acolyteEfficiencyMul, ×2.0, 1 hour); resource(influenceRegen, /1.5, 1 hour) — "Acolyte efficiency doubles for 1 hour, but influence regeneration drops"
+    - [Make an example] -> buff(acolyteEfficiencyMul, ×2.0, 15 minutes); resource(influenceRegen, /1.5, 15 minutes) — "Acolyte efficiency doubles for 15 minutes, but influence regeneration drops"
     - [Let it go] -> nothing()
 
 ### blood-in-the-cage
@@ -119,7 +119,7 @@ The quoted text after a take-option (— "…") is the **player-facing sub-label
 - Caller: Acolyte
 - Requirements: none
 - Choices:
-    - [Show me the money] -> buff(goldGainMul, ×2.0, 1 hour); resource(reprobates, -10%) — "Gold gain doubles for 1 hour, but you lose 10% of your reprobates"
+    - [Show me the money] -> buff(goldGainMul, ×2.0, 15 minutes); resource(reprobates, -10%) — "Gold gain doubles for 15 minutes, but you lose 10% of your reprobates"
     - [Let it go] -> nothing()
 
 ### the-shipment
@@ -128,7 +128,7 @@ The quoted text after a take-option (— "…") is the **player-facing sub-label
 - Caller: Acolyte
 - Requirements: none
 - Choices:
-    - [Flood a place] -> buff(reprobateGenMul, ×2, 1 hour); resource(gold, -16.5%) — "Reprobate generation doubles for 1 hour, but costs a sixth of your gold and reserve"
+    - [Flood a place] -> buff(reprobateGenMul, ×2, 15 minutes); resource(gold, -16.5%) — "Reprobate generation doubles for 15 minutes, but costs a sixth of your gold and reserve"
     - [Let it go] -> nothing()
 
 ### a-name-to-burn
@@ -145,8 +145,8 @@ The quoted text after a take-option (— "…") is the **player-facing sub-label
 - Class: buff-tradeoff
 - Caller: Acolyte
 - Requirements: none
-    - [Work behind the light] -> buff(reprobateGenMul, ×2.0, 1 hour); debuff(influenceRegenRate, -50%, 1 hour). — "Reprobate generation doubles for 1 hour, but influence regeneration halves"
-    - [Patronize] -> buff(reprobateGenMul, ×2.0, 1 hour); resource(gold, -25%). — "Reprobate generation doubles for 1 hour, but costs a quarter of your gold and reserve"
+    - [Work behind the light] -> buff(reprobateGenMul, ×2.0, 15 minutes); debuff(influenceRegenRate, -50%, 15 minutes). — "Reprobate generation doubles for 15 minutes, but influence regeneration halves"
+    - [Patronize] -> buff(reprobateGenMul, ×2.0, 15 minutes); resource(gold, -25%). — "Reprobate generation doubles for 15 minutes, but costs a quarter of your gold and reserve"
     - [Let it go] -> nothing()
  
 ### ministry
@@ -154,7 +154,7 @@ The quoted text after a take-option (— "…") is the **player-facing sub-label
 - Class: buff-tradeoff
 - Caller: Mai
 - Requirements: none
-    - [Let's push it] -> buff(influenceRegenRate, ×2.0, 1 hour); debuff(reprobateGenMul, -50%, 1 hour). — "Influence regeneration doubles for 1 hour, but reprobate generation halves"
+    - [Let's push it] -> buff(influenceRegenRate, ×2.0, 15 minutes); debuff(reprobateGenMul, -50%, 15 minutes). — "Influence regeneration doubles for 15 minutes, but reprobate generation halves"
     - [Let them kill everyone] -> Kills 15% of current reprobates. — "Kills 15% of your reprobates"
     - [Let it go] -> nothing()
  
@@ -163,8 +163,8 @@ The quoted text after a take-option (— "…") is the **player-facing sub-label
 - Class: buff-tradeoff
 - Caller: Mai
 - Requirements: none
-    - [Keep these retards hooked] -> buff(influenceRegenRate, ×2.0, 1 hour); debuff(reprobateGenMul, -50%, 1 hour). — "Influence regeneration doubles for 1 hour, but reprobate generation halves"
-    - [New features!] -> buff(influenceRegenRate, ×2.0, 1 hour); resource(gold, -25%). — "Influence regeneration doubles for 1 hour, but costs a quarter of your gold and reserve"
+    - [Keep these retards hooked] -> buff(influenceRegenRate, ×2.0, 15 minutes); debuff(reprobateGenMul, -50%, 15 minutes). — "Influence regeneration doubles for 15 minutes, but reprobate generation halves"
+    - [New features!] -> buff(influenceRegenRate, ×2.0, 15 minutes); resource(gold, -25%). — "Influence regeneration doubles for 15 minutes, but costs a quarter of your gold and reserve"
     - [Let it go] -> nothing()
 
 * * *

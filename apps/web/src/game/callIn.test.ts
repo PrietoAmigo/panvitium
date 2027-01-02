@@ -49,8 +49,8 @@ describe('buildCallInView', () => {
     expect(v!.line).toBe(''); // recordings carry their words in the mp3
     expect(v!.choices).toHaveLength(3);
     expect(v!.choices[2]!.dim).toBe(true); // "Let it go"
-    // The sub-label is generated from the effect (buff(goldGainMul, ×1.33, 1 hour)).
-    expect(v!.choices[0]!.sub).toBe('Gold gain increases for 1 hour');
+    // The sub-label is generated from the effect (buff(goldGainMul, ×1.33, 15 minutes)).
+    expect(v!.choices[0]!.sub).toBe('Gold gain increases for 15 minutes');
     expect(v!.choices[2]!.sub).toBeUndefined(); // decline option has no effect, no sub
   });
 
@@ -68,23 +68,23 @@ describe('buildCallInView', () => {
 
   it('doing-nothing re-homes its retired offline buff onto Desidia generation', () => {
     const v = buildCallInView('doing-nothing');
-    expect(v!.choices[0]!.sub).toBe('Desidia generation triples for 5 minutes');
+    expect(v!.choices[0]!.sub).toBe('Desidia generation triples for 75 seconds');
     expect(v!.choices[1]!.sub).toBe('Kills 10% of your reprobates');
     expect(v!.choices[2]!.dim).toBe(true); // "Let it go"
   });
 
   it('generates the halved gold costs of the catalogue calls (gold and reserve alike)', () => {
     expect(buildCallInView('the-shipment')!.choices[0]!.sub).toBe(
-      'Reprobate generation doubles for 1 hour, but costs a sixth of your gold and reserve',
+      'Reprobate generation doubles for 15 minutes, but costs a sixth of your gold and reserve',
     );
     expect(buildCallInView('a-name-to-burn')!.choices[0]!.sub).toBe(
       'Permanently raises maximum influence by 10%, but costs half your gold and reserve',
     );
     expect(buildCallInView('parish')!.choices[1]!.sub).toBe(
-      'Reprobate generation doubles for 1 hour, but costs a quarter of your gold and reserve',
+      'Reprobate generation doubles for 15 minutes, but costs a quarter of your gold and reserve',
     );
     expect(buildCallInView('social-platform')!.choices[1]!.sub).toBe(
-      'Influence regeneration doubles for 1 hour, but costs a quarter of your gold and reserve',
+      'Influence regeneration doubles for 15 minutes, but costs a quarter of your gold and reserve',
     );
   });
 

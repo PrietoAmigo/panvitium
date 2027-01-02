@@ -72,8 +72,8 @@ describe('buildBuffs: the answered calls', () => {
       kind: 'call',
       name: 'The Shipment',
       glyph: '×2',
-      remainingSec: 3600,
-      durationSec: 3600,
+      remainingSec: 900,
+      durationSec: 900,
     });
     expect(ring.img).toBeUndefined();
     expect(ring.effects).toEqual([{ text: 'Reprobate generation doubles', debuff: false }]);
@@ -100,9 +100,9 @@ describe('buildBuffs: the answered calls', () => {
     ]);
   });
 
-  it('reads the short Desidia buff against its own five minutes', () => {
+  it('reads the short Desidia buff against its own 75 seconds', () => {
     const ring = only(buildBuffs(answer(withLifetime({}), 'doing-nothing')));
-    expect(ring.durationSec).toBe(300);
+    expect(ring.durationSec).toBe(75);
     expect(ring.effects[0]!.text).toBe('Desidia generation triples');
   });
 
@@ -113,7 +113,7 @@ describe('buildBuffs: the answered calls', () => {
     const rings = buildBuffs(s);
     expect(rings).toHaveLength(2);
     expect(new Set(rings.map((r) => r.id)).size).toBe(2);
-    expect(rings.map((r) => r.remainingSec)).toEqual([3000, 3600]);
+    expect(rings.map((r) => r.remainingSec)).toEqual([300, 900]);
     expect(rings.every((r) => r.effects.length === 2)).toBe(true);
   });
 
@@ -142,7 +142,7 @@ describe('buildBuffs: order and identity', () => {
       maleficiaBuffs: { black_salt_pouch: 2537, defixio: 1084, crossroads_dirt: 411 },
     });
     s = answer(s, 'social-platform');
-    s = advanceCallBuffs(s, 1368);
+    s = advanceCallBuffs(s, 342);
     s = answer(s, 'the-shipment');
     expect(buildBuffs(s).map((r) => r.name)).toEqual([
       'Crossroads Dirt',
@@ -184,7 +184,7 @@ describe('the accessible name', () => {
   it('names a ring by its source, every effect and the short time left', () => {
     const ring = only(buildBuffs(answer(withLifetime({}), 'social-platform')));
     expect(buffAriaLabel(ring)).toBe(
-      'Social Platform, Influence regeneration doubles, Reprobate generation halves, 1h 0m remaining',
+      'Social Platform, Influence regeneration doubles, Reprobate generation halves, 15m remaining',
     );
   });
 });
