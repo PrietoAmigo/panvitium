@@ -664,11 +664,15 @@ function sinLevelEffectValue(sin: Sin, level: number): string {
   }
 }
 
-// One Cardinal Sin's row in the Ledger: Latin/English name, rank pips, Prince + souls devoted, and
-// the two effect lines (the always-on Skill, and the per-rank Level effect) — each carries its live
-// magnitude (the Skill's +X% intensity bonus, the rank's natural-unit value) beside the nominal
-// effect. Dormant (Rank 0) sins dim their level row, matching the handoff.
-function SinLedgerCard({ sinKey, state }: { sinKey: Sin; state: GameState }): ReactElement {
+/** An effect's text with its "1 + intensity" held together, so a line never breaks inside the sum. */
+const unbroken = (text: string): string => text.replace('1 + intensity', '1\u00a0+\u00a0intensity');
+
+// One Cardinal Sin's entry in the Ledger, set as plain text: the Latin name with its Prince beside it
+// and the level pips at the far edge, the souls devoted beneath, then the two effect lines (the
+// always-on Skill, and the per-rank Level effect). Each effect's live magnitude (the Skill's +X%
+// intensity bonus, the rank's natural-unit value) stands in its own column at the right edge.
+// Dormant (Rank 0) sins dim their name and level row.
+function SinLedgerEntry({ sinKey, state }: { sinKey: Sin; state: GameState }): ReactElement {
   const info = strings.sins[sinKey];
   const devotion = state.devotion[sinKey];
   const level = sinLevel(devotion);
@@ -677,19 +681,15 @@ function SinLedgerCard({ sinKey, state }: { sinKey: Sin; state: GameState }): Re
   const soulsToNext =
     level >= MAX_SIN_LEVEL ? null : devotionForLevel(level + 1).sub(floor(devotion));
   // Every Sin skill couples as ×(1 + intensity) in the engine, so its live magnitude is +intensity%.
-  const skillValue = `+${(skillIntensity(devotion) * 100).toFixed(1)}%`;
-  const levelValue = sinLevelEffectValue(sinKey, level);
+  const intensity = skillIntensity(devotion);
   return (
     <div className={`ledger-sin${dormant ? ' is-dormant' : ''}`}>
       <div className="ledger-sin-top">
-        <div className="ledger-sin-name">
-          <span className="ls-latin">{info.latin}</span>
-          <span className="ls-eng">{info.english}</span>
-        </div>
+        <h3 className="ls-latin">{info.latin}</h3>
+        <span className="ls-prince">{info.prince}</span>
         <Pips level={level} max={MAX_SIN_LEVEL} />
       </div>
-      <div className="ledger-sin-prince">
-        {info.prince} <span aria-hidden="true">&middot;</span>{' '}
+      <div className="ledger-sin-souls">
         <span className="ls-devoted">{formatBigNum(devotion)} devoted souls</span>
         {soulsToNext !== null && (
           <span className="ls-tonext">
@@ -699,25 +699,16 @@ function SinLedgerCard({ sinKey, state }: { sinKey: Sin; state: GameState }): Re
         )}
       </div>
       <div className="ledger-sin-effects">
-        <div className="ledger-eff">
-          <span className="ls-tag">Skill</span>
-          <span className="ls-txt">
-            <span className="ls-skill">{info.skill}</span>: {info.skillEffect}{' '}
-            <b className="ls-now">{skillValue}</b>
-          </span>
-        </div>
-        <div className="ledger-eff is-lvl">
-          <span className="ls-tag is-lvl">Level {toRoman(level) || '0'}</span>
-          <span className="ls-txt">
-            {info.levelEffect}
-            {levelValue && (
-              <>
-                {' '}
-                <b className="ls-now">{levelValue}</b>
-              </>
-            )}
-          </span>
-        </div>
+        <span className="ls-tag">Skill</span>
+        <span className="ls-txt">
+          <span className="ls-skill">{info.skill}:</span> {unbroken(info.skillEffect)}
+        </span>
+        <b className={`ls-now${intensity === 0 ? ' is-nil' : ''}`}>
+          {`+${(intensity * 100).toFixed(1)}%`}
+        </b>
+        <span className="ls-tag is-lvl">Level {toRoman(level) || '0'}</span>
+        <span className="ls-txt is-lvl">{info.levelEffect}</span>
+        <b className="ls-now">{sinLevelEffectValue(sinKey, level)}</b>
       </div>
     </div>
   );
@@ -843,11 +834,10 @@ function Ledger({ state }: { state: GameState }): ReactElement {
         <div className="ledger-section-head">
           <h2>Cardinal Sins</h2>
           <div className="ls-rule" aria-hidden="true" />
-          <div className="ls-count">levels &amp; effects</div>
         </div>
         <div className="ledger-sins">
           {SINS.map((key) => (
-            <SinLedgerCard key={key} sinKey={key} state={state} />
+            <SinLedgerEntry key={key} sinKey={key} state={state} />
           ))}
         </div>
 
@@ -880,7 +870,6 @@ function Ledger({ state }: { state: GameState }): ReactElement {
         <div className="ledger-section-head">
           <h2>Unbound Sigils</h2>
           <div className="ls-rule" aria-hidden="true" />
-          <div className="ls-count">no souls allocated</div>
         </div>
         {unboundSigils.length === 0 ? (
           <p className="ledger-sigils-empty">
